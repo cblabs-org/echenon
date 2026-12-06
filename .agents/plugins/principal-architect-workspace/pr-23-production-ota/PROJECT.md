@@ -39,9 +39,9 @@ work_orders:
   slug: wo1-framework-build-keys
   title: Framework Bump, Build/SDKConfig Hardening & RSA-2048 Key Generation
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 12bf9b285fc2e0e58814fe0edfd61f036ed63876
 - id: WO-23.2
   slug: wo2-ota-wiring-mcp-schemas
   title: OTA Application Wiring, Active-Ride Deferral, BLE Coexistence & Flash-Resident
