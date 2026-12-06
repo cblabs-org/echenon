@@ -31,10 +31,39 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: b1e905f0f5405c2741f3363592f64e3c30388b027bc5fb78e0556007852b3383
-status: PLANNED
-approved_at: null
+status: APPROVED
+approved_at: '2026-12-06T21:50:35.467782Z'
 github_pr: null
-work_orders: []
+work_orders:
+- id: WO-23.1
+  slug: wo1-framework-build-keys
+  title: Framework Bump, Build/SDKConfig Hardening & RSA-2048 Key Generation
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-23.2
+  slug: wo2-ota-wiring-mcp-schemas
+  title: OTA Application Wiring, Active-Ride Deferral, BLE Coexistence & Flash-Resident
+    MCP Schemas
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-23.3
+  slug: wo3-track3-ota-e2e-verification
+  title: Track 3 On-Device E2E Verification (ex3-waveshare-nano) & Coexistence Benchmark
+  complexity: interactive
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-23.4
+  slug: wo4-doc-sync
+  title: Documentation Sync (SPEC.md, README.md, CHANGELOG.md, docs/)
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-23 — Production OTA, BLE Coexistence & Track 3 E2E Verification
@@ -128,4 +157,37 @@ Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` `main` 
 
 ## 3. Implementation Plan & Work Order Breakdown
 
+### WO-23.1 — Framework Bump, Build/SDKConfig Hardening & RSA-2048 Key Generation
+- **Slug:** `wo1-framework-build-keys`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Allowed Files:** `framework`, `CMakeLists.txt`, `platformio.ini`, `.gitignore`, `hardware/ex3-waveshare-nano/sdkconfig.defaults`, `include/publicKey.hpp`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Bump `framework` submodule to `919eb4ceb758a5abc017d49f4ecc23aa2cee8d83`, add Gate 3 `.pio/ota_project_ver.cmake` include to `CMakeLists.txt`, add PSRAM lwIP/mbedTLS offload flags to `hardware/ex3-waveshare-nano/sdkconfig.defaults`, enable `-D WITH_OTA` and `OTAUpdateManager` in `platformio.ini`, add `release/` to `.gitignore`, generate Echenon's AES-256 RSA-2048 keypair (`private_key.pem` gitignored + `include/publicKey.hpp` committed) via `key-manager` (`echenon-ota-signing-passphrase`), and verify clean `pio_build` across all 3 ESP32-S3 targets.
+
+### WO-23.2 — OTA Application Wiring, Active-Ride Deferral, BLE Coexistence & Flash-Resident MCP Schemas
+- **Slug:** `wo2-ota-wiring-mcp-schemas`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Allowed Files:** `src/main.cpp`, `src/echenon/EchenonModule.h`, `src/echenon/EchenonModule.cpp`, `test/test_native/`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Wire `OTAUpdateManager`, `FrameworkConfig` (`otaPublicKey`, single-repo `otaManifestUrl`, `otaReleaseNotesUrl`), `setDefaultAutoCheck(true)` / `setDefaultCheckOnBoot(false)`, zero-heap `isRideActiveForOta` & `preRebootForOta`, and `bleManager.setOtaMode(BLEOtaMode::Pause)` in `src/main.cpp`; migrate all 5 parameterized MCP tools in `EchenonModule.cpp` to flash-resident `constexpr char[]` schemas (`#320`); add native unit tests in `test/test_native/test_ota_deferral_and_mcp.cpp`; verify `pio_test` (`native`) and clean `pio_build` across all 3 ESP32-S3 targets.
+
+### WO-23.3 — Track 3 On-Device E2E Verification (`ex3-waveshare-nano`) & Coexistence Benchmark
+- **Slug:** `wo3-track3-ota-e2e-verification`
+- **Complexity:** `interactive` (`Model: "inherit"`)
+- **Allowed Files:** `src/main.cpp`, `docs/measurements/phase3/evidence/`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Execute Track 3 of `framework/docs/developer/ota-e2e-test-plan.md` on `ex3-waveshare-nano`: manual signed push-OTA (`400` -> `403` -> `200` -> `app1`), verified rollback (`403` -> `200` -> `app0`), two-step live HTTPS pull-OTA under `BLEOtaMode::Pause` and `BLEOtaMode::FullTeardown` (+ abort-recovery reboot and `tmp/releases-main` worktree publishing), active-ride deferral veto check, dual-partition 5-min stability soaks on `app0` and `app1`, lock data-backed `BLEOtaMode` default, and commit evidence under `docs/measurements/phase3/evidence/`.
+
+### WO-23.4 — Documentation Sync (`SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/`)
+- **Slug:** `wo4-doc-sync`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Allowed Files:** `SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/`
+- **Required Skills:** `framework-expert`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Sync `SPEC.md` (§3.5, §8.5, §12/§15), `README.md`, `docs/beta-build-guide.md`, and `CHANGELOG.md` (`## [Unreleased]`) with enabled `WITH_OTA`, active-ride deferral, `BLEOtaMode` benchmark decision, release workflow, Track 3 E2E evidence, and `PR-04a` closure.
+
 ## 4. Outcome & Session Log
+- **2026-12-06:** User approved 4-Work-Order decomposition (`WO-23.1`–`WO-23.4`) and unlocked dedicated `echenon-ota-signing-passphrase` (`OTA_SIGN_PASS`) in `key-manager`; Tier 2 PA authored Part II and `wo1`–`wo4` specs.
