@@ -24,3 +24,6 @@
 
 ### [docseed-13d2b9cc] Per `WO-09.14`, `echenonModule.intervalsUploader().begin()` and `echenonModule.wahooUploader().begin()` execute post-`app.begin(config)` alongside `stravaUploader.begin()` ([`src/main.cpp:238-242`](../src/main.cpp#L238-L242)), guaranteeing `DeviceCrypto` / `KeyManager` initialization before secret reads (`0` `KeyManager: DeviceCrypto not initialized.` errors observed in `v0.3.0-dev.51` live boo...
 `failure-signature · kind: procedural · anchors: src/main.cpp:238-242, src/main.cpp · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
+
+### [docseed-e36aa69b] Echenon wires `BLEManager` in [`src/main.cpp:218-227`](../src/main.cpp#L218-L227) with `FTMSServer`, `HRMRepeater`, and `HRMClient`, without enabling `advertiseInConfiguring`. Even if Echenon enabled `advertiseInConfiguring` via config JSON, `HRMClient` (BLE HR strap discovery and reconnect) would still be blocked in `Configuring`, and a sustained WiFi outage during a ride would still regress `...
+`gotcha · kind: semantic · anchors: src/main.cpp:218-227, src/main.cpp · source_doc: docs/upstream-ble-without-wifi-assessment.md · evidence: doc:docs/upstream-ble-without-wifi-assessment.md`
