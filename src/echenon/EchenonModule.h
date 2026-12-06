@@ -8,6 +8,8 @@
  */
 
 #include "AppFoundation.h"
+#include <cmath>
+#include <cstddef>
 #include "echenon/CadenceSensor.h"
 #include "echenon/ResistanceSensor.h"
 #include "echenon/LevelMapping.h"
@@ -135,6 +137,14 @@ public:
 
     /// Return the current crank cadence in RPM.
     float getCadenceRPM() const { return _cadenceSensor.getRPM(); }
+
+    // --- OTA Safety Deferral ---
+    /// Return true when automatic OTA checks/installs must defer for rider safety (#226).
+    static bool shouldDeferOta(bool sessionActiveOrPaused, float cadenceRpm, size_t pendingUploads) {
+        return sessionActiveOrPaused
+            || (std::isfinite(cadenceRpm) && cadenceRpm > 0.0f)
+            || (pendingUploads > 0u);
+    }
     /// Return the current normalized cam position p̃ in [0.0, 1.0].
     float getNormalizedPosition() const {
         return _calibrationWizard.wiperToNormalized(_resistanceSensor.getFilteredWiperFloat());
@@ -280,3 +290,22 @@ private:
     echenon::WahooUploader _wahooUploader;
 #endif
 };
+
+namespace echenon::mcp_schemas {
+
+inline constexpr char kCalibrationSchemaJson[] =
+    R"({"type":"object","properties":{"action":{"type":"string","enum":["start","stop","record","reset"]},"level":{"type":"integer","minimum":1,"maximum":32}},"required":["action"]})";
+
+inline constexpr char kRecalibrationSchemaJson[] =
+    R"({"type":"object","properties":{"action":{"type":"string","enum":["add_point","reset"]},"level":{"type":"integer","minimum":1,"maximum":32},"power":{"type":"number","minimum":0}},"required":["action"]})";
+
+inline constexpr char kUploadPowerTableSchemaJson[] =
+    R"({"type":"object","properties":{"csv":{"type":"string"}},"required":["csv"]})";
+
+inline constexpr char kSetFtmsSmoothingSchemaJson[] =
+    R"({"type":"object","properties":{"seconds":{"type":"number","minimum":0,"maximum":10}},"required":["seconds"]})";
+
+inline constexpr char kRigCommandSchemaJson[] =
+    R"({"type":"object","properties":{"command":{"type":"string"}},"required":["command"]})";
+
+} // namespace echenon::mcp_schemas

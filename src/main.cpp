@@ -41,6 +41,13 @@ static TimeManager timeManager;
 static TimePreconditionContributor timePrecondition{timeManager};
 #endif
 
+#ifdef WITH_OTA
+#include "OTAUpdateManager.hpp"
+#include "include/publicKey.hpp"
+#include <esp_log.h>
+static OTAUpdateManager otaManager;
+#endif
+
 static Application app;
 static EchenonModule echenonModule;
 static MCPServer mcpServer;
@@ -92,6 +99,37 @@ static void onSessionEndPersist(const char*, const void* data, void*) {
 }
 #endif
 
+#ifdef WITH_OTA
+/// Zero-heap OTA deferral veto callback (GRAVE-05 safe).
+/// Defers automatic OTA checks/installs during active/paused rides,
+/// crank rotation (including the 5 s auto-start delay), or pending uploads.
+static bool isRideActiveForOta(void*) {
+#ifdef WITH_SESSION
+    const echenon::SessionState st = sessionManager.getState();
+    const bool sessionBusy = (st == echenon::SessionState::ACTIVE ||
+                              st == echenon::SessionState::PAUSED);
+    const size_t pendingUploads = uploadQueue.getPendingCount();
+#else
+    const bool sessionBusy = false;
+    const size_t pendingUploads = 0;
+#endif
+    return EchenonModule::shouldDeferOta(
+        sessionBusy, echenonModule.getCadenceRPM(), pendingUploads);
+}
+
+/// Zero-heap pre-reboot hook for OTA restarts (GRAVE-05 safe).
+/// Flushes active ride checkpoint and serial buffer before restart.
+static void preRebootForOta(void*) {
+    ESP_LOGI("Echenon", "preRebootForOta: flushing active state before restart");
+#ifdef WITH_SESSION
+    if (rideStore.isSessionActive()) {
+        rideStore.flushCheckpoint();
+    }
+#endif
+    Serial.flush();
+}
+#endif
+
 /// Arduino firmware entry point: wires modules, initializes framework, and subscribes event handlers.
 void setup() {
     Serial.begin(115200);
@@ -124,6 +162,7 @@ void setup() {
 
 #ifdef WITH_BLE
     bleManager.setDefaultAdvertisedName("Echenon");
+    bleManager.setOtaMode(BLEOtaMode::Pause);
     bleManager.registerServiceProvider(&echenonModule.hrmRepeater());
     bleManager.registerClientProvider(&echenonModule.hrmClient());
 #ifdef WITH_FTMS
@@ -191,7 +230,19 @@ void setup() {
 
     app.disableDefaultAppTab();
 
+#ifdef WITH_OTA
+    otaManager.setDefaultAutoCheck(true);
+    otaManager.setDefaultCheckOnBoot(false);
+    app.registerModule(&otaManager);
+#endif
+
     FrameworkConfig config;
+#ifdef WITH_OTA
+    config.otaPublicKey       = reinterpret_cast<const char*>(public_key_pem);
+    config.otaManifestUrl     = "https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json";
+    config.otaReleaseNotesUrl = "https://github.com/cblabs-org/echenon/releases/tag/{version}";
+    config.otaToken           = nullptr;
+#endif
     app.begin(config);
 
     // Initialize diagnostics event log and record boot event
@@ -260,6 +311,13 @@ void setup() {
         });
     // Subscribe ride persistence trigger — static free function (GRAVE-05 safe)
     app.getEventBus().subscribe(echenon::EVENT_SESSION_TOPIC, onSessionEndPersist);
+#endif
+
+#ifdef WITH_OTA
+    otaManager.begin(app);
+    otaManager.setDeferralCheck(isRideActiveForOta, nullptr);
+    otaManager.setPreRebootHook(preRebootForOta, nullptr);
+    otaManager.markAppValid();
 #endif
 }
 
