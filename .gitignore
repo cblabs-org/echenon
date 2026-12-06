@@ -14,6 +14,7 @@ dependencies.lock
 
 # ── Build output ─────────────────────────────────
 include/portal_assets/
+release/
 *.bin
 *.elf
 *.map

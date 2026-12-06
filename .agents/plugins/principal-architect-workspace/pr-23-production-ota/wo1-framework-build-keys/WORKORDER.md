@@ -4,7 +4,7 @@ wo_id: WO-23.1
 pr_id: PR-23
 title: Framework Bump, Build/SDKConfig Hardening & RSA-2048 Key Generation
 complexity: standard
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 - CMakeLists.txt
@@ -28,7 +28,24 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 5a9aef108c60423f5e75d0fe2ca323a6f7a5385fa33162cccfd9c602f94670a6
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_7817fc493304
+  commit_sha: 12bf9b285fc2e0e58814fe0edfd61f036ed63876
+  files_modified:
+  - .gitignore
+  - CMakeLists.txt
+  - framework
+  - hardware/ex3-waveshare-nano/sdkconfig.defaults
+  - include/publicKey.hpp
+  - platformio.ini
+  verification_summary: 'pio test -e native --verbose: ================ 271 test cases:
+    271 succeeded in 00:00:03.354 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-23.1 — Framework Bump, Build/SDKConfig Hardening & RSA-2048 Key Generation

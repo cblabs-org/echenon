@@ -24,3 +24,9 @@ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 # Activity slots: 4 connections + advertising + scanning = 6
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=4
 CONFIG_BT_CTRL_BLE_MAX_ACT=6
+
+# Offload WiFi/lwIP buffers and mbedTLS dynamic allocations to PSRAM on ESP32-S3,
+# reclaiming internal DRAM while keeping NimBLE and flash-writing task stacks
+# strictly in internal DRAM for SPI XIP-cache safety (#321).
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
