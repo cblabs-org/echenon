@@ -47,9 +47,9 @@ work_orders:
   title: OTA Application Wiring, Active-Ride Deferral, BLE Coexistence & Flash-Resident
     MCP Schemas
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 40e2cd51e47c8671fa0573bc9acdce5f898d1785
 - id: WO-23.3
   slug: wo3-track3-ota-e2e-verification
   title: Track 3 On-Device E2E Verification (ex3-waveshare-nano) & Coexistence Benchmark
