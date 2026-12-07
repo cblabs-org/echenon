@@ -30,7 +30,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: b1e905f0f5405c2741f3363592f64e3c30388b027bc5fb78e0556007852b3383
+  charter_hash: 57dd997a5f502df19b6e89e183f0539741e7fadca9e9cd0e993b9e27a4c4fcd9
 status: APPROVED
 approved_at: '2026-12-06T21:50:35.467782Z'
 github_pr: null
@@ -71,19 +71,21 @@ work_orders:
 > **Programme:** Echenon Firmware (`Track A, Thread 2` — Production OTA & `v1.0.0` readiness)
 > **Target Base:** `feat/pr-22-v1-polish` (`9a332a0`, stacked on `PR-22` to inherit `WO-22.5`'s `pioarduino 55.03.313` toolchain bump)
 > **Branch:** `feat/pr-23-production-ota`
-> **Upstream Reference:** `cblabs-org/esp32-app-foundation` PR #335 (`919eb4ceb758a5abc017d49f4ecc23aa2cee8d83`, closing `#103`, `#104`, `#226`, `#227`, `#230`, `#320`, `#321`)
+> **Upstream Reference:** `cblabs-org/esp32-app-foundation` PR #335 (`919eb4ceb758a5abc017d49f4ecc23aa2cee8d83`, closing `#103`, `#104`, `#226`, `#227`, `#230`, `#320`, `#321`) + PR #338 (**`v1.0.1-beta.6`** = `0cc9108e1a425bf1faa0d4c5dc275a594df59523` on `main`, closing Echenon-found `#336`, `#337`, plus `#339` and the `AuditModule::auditSync()` semaphore use-after-free)
+> **Charter Amendment (2026-12-07):** Framework pin moved from `919eb4ce` to `v1.0.1-beta.6` (`0cc9108e`) after Track 3 on `919eb4ce` hit `#336` (manual push-OTA stall-guard `millis()` underflow) and `#337` (pull-OTA 5 s TWDT panic). All WO-23.3 evidence captured on `919eb4ce` firmware (`v0.3.0-dev.52`/`dev.53`) is void; Track 3 restarts from Phase 0 on `v1.0.1-beta.6`.
 > **Closes:** Remaining `WITH_OTA` half of `PR-04a`
 
 ## 1. PR Charter: Scope, Goals, & Non-Goals
 
 ### 1.1 Goal & Background
 
-Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` `main` at commit `919eb4ceb758a5abc017d49f4ecc23aa2cee8d83` (or `v1.0.1` tag if cut prior to WO1), enable production signed HTTPS Pull-OTA (`WITH_OTA`), wire BLE-safe memory coexistence and active-ride deferral (`#226`, `#230`, `#320`, `#321`), configure Echenon's dedicated RSA-2048 signing pipeline, and execute **Track 3** on-device E2E verification on `ex3-waveshare-nano` including 5-minute stability soaks on both `app0` and `app1`.
+Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` tag **`v1.0.1-beta.6`** (`0cc9108e1a425bf1faa0d4c5dc275a594df59523` on `main`; supersedes the original `919eb4ce` pin), enable production signed HTTPS Pull-OTA (`WITH_OTA`), wire BLE-safe memory coexistence and active-ride deferral (`#226`, `#230`, `#320`, `#321`), configure Echenon's dedicated RSA-2048 signing pipeline, and execute **Track 3** on-device E2E verification on `ex3-waveshare-nano` including 5-minute stability soaks on both `app0` and `app1`.
 
 ### 1.2 Core Scope & Deliverables
 
 1. **Framework Upgrade & Developer Doc Review:**
-   - Bump the `framework` git submodule from `v1.0.0-beta.4` (`cc05a422`) to `919eb4ceb758a5abc017d49f4ecc23aa2cee8d83` (or `v1.0.1` if tagged before WO1).
+   - Bump the `framework` git submodule from `v1.0.0-beta.4` (`cc05a422`) to `v1.0.1-beta.6` (`0cc9108e1a425bf1faa0d4c5dc275a594df59523`). (`WO-23.1` landed the interim `919eb4ce` pin; a follow-up framework-bump Work Order must move it to `v1.0.1-beta.6` before Track 3 resumes.)
+   - `v1.0.1-beta.6` changes only framework internals (`OTADownloadEngine`, `OTAUpdateManager`, `AuditModule`, `BLEManager`/`BLESerialization`) with no consumer API changes; re-verify native tests and all 3 ESP32-S3 builds after the bump.
    - Review updated framework references before editing: `framework/docs/developer/ota-update-system.md`, `framework/docs/developer/ota-e2e-test-plan.md` (**Track 3**), `framework/docs/developer/security.md`, and `framework/docs/developer/performance-guide.md`.
 
 2. **Gate 3 `PROJECT_VER` Propagation (`CMakeLists.txt`):**
