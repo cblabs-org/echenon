@@ -54,9 +54,9 @@ work_orders:
   slug: wo5-framework-beta6-bump
   title: Framework Submodule Bump to v1.0.1-beta.6 (0cc9108e) & Build Verification
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 380557cbd12aa46ef66c8f03b188c2a44295d7ef
 - id: WO-23.3
   slug: wo3-track3-ota-e2e-verification
   title: Track 3 On-Device E2E Verification (ex3-waveshare-nano) & Coexistence Benchmark
