@@ -28,7 +28,7 @@ programme phases (numbering as in the programme plan and SPEC §1.5):
 |---|---|---|---|---|
 | 1 | **Breadboard observer** | 0 Observe (PR-01), 1 Calibrate (PR-02) | ESP32 on a breadboard, powered from USB-C. Y / back-probe harness on the looms, series-resistor taps, ÷4 motor-sense dividers. | Read-only. The bike is unmodified. |
 | 2 | **HR-only (USB)** | 2 HR relay (PR-03) | Just the ESP32 on USB-C. BLE only. | None |
-| 3 | **Passive tap board** (**v1**) | 3 Passive tap + FTMS telemetry (PR-04a, PR-05), 4 Session / upload (PR-06), 7 v1 Integration (PR-09) | Permanent board in the console housing: J1–J4 pass-through, high-impedance taps, ESP32 on the bike's 9 V via VIN or on USB-C, never both (mechanical `SW0` `VIN`/`USB-C` interlock, no buck), all ten PR-01 taps, UART0 reserved (`WITH_OTA` deferred post-beta in `v0.3.0-beta.1` — USB-C updates only; see standalone builder guide [`beta-build-guide.md`](beta-build-guide.md)). **Design frozen at DR-1** (§6.2). | Pass-through. No wires split. |
+| 3 | **Passive tap board** (**v1**) | 3 Passive tap + FTMS telemetry (PR-04a, PR-05), 4 Session / upload (PR-06), 7 v1 Integration (PR-09), Production OTA (PR-23) | Permanent board in the console housing: J1–J4 pass-through, high-impedance taps, ESP32 on the bike's 9 V via VIN or on USB-C, never both (mechanical `SW0` `VIN`/`USB-C` interlock, no buck), all ten PR-01 taps, UART0 reserved, signed wireless OTA (`WITH_OTA` enabled in `PR-23`, closing `PR-04a`; see standalone builder guide [`beta-build-guide.md`](beta-build-guide.md)). **Design frozen at DR-1** (§6.2). | Pass-through. No wires split. |
 | 4 | **Active intercept board** (**v2**) | 5 (PR-07, PR-10), 6 (PR-08, PR-11, PR-12), 7 v2 Integration (PR-13) | Perfboard with ESP32, H-bridge, NC bypasses, encoder emulation, switchable standalone supplies with a pot-reference replica. Motor wires split. **PROVISIONAL — redesigned at DR-2** (§7–§8). | Motor split (MITM). |
 
 PR-05 (FTMS telemetry) needs no new hardware: the breadboard observer is
@@ -216,7 +216,7 @@ the L9110S on the SoC's 3.3V rail, plus bulk capacitance near the SoC
 > condition 2.3). **Set the mechanical `SW0` interlock to the USB position (+9 V disconnected) before
 > plugging in USB-C, and unplug USB-C completely before switching `SW0` to VIN.** PR-04a WO1 confirms from the Waveshare schematic
 > whether VIN and VBUS are isolated and adds a diode on the VIN path if they
-> are not (§6.2.3). Note that in **`v0.3.0-beta.1`**, `WITH_OTA` is deferred post-beta pending upstream framework hardening; all beta firmware flashes happen over **USB-C** with `SW0` isolating `VIN`.
+> are not (§6.2.3). Initial flashing, LittleFS updates, and bench recovery use **USB-C** with `SW0` isolating `VIN`; routine firmware updates run wirelessly via signed OTA (`WITH_OTA`, enabled in `PR-23`).
 
 ---
 
@@ -646,7 +646,7 @@ the Phase 0/1 rig (§5.3; SPEC §4.4.1–§4.4.2).
 - **UART0 reserved:** GPIO 43/44 unconnected, header pads accessible (§1).
 - **Power: +9 V (`J1-8` VIN) or USB-C, NEVER both simultaneously** (DR-1 §4, condition 2.3), enforced via
   the mechanical **SW0** `VIN`/`USB-C` interlock (§6.2.3). No external buck converter.
-- **OTA (`WITH_OTA` deferred in `v0.3.0-beta.1`).** In the `v0.3.0-beta.1` beta release, `WITH_OTA` is deferred post-beta pending upstream framework hardening; beta firmware flashes over **USB-C** with `SW0` in the USB (`VIN` disconnected) position. Once `WITH_OTA` is enabled post-beta, manual OTA (`autoCheck = false` enforced after config load and factory reset) provides updates without opening the console housing.
+- **Signed Wireless OTA (`WITH_OTA` enabled in `PR-23`, closing `PR-04a`).** Routine firmware updates run wirelessly without opening the console housing via signed HTTPS Pull-OTA (daily `03:00` auto-check with `checkOnBoot = false` and active-ride deferral `#226`) or Dedicated OTA Maintenance Boot portal upload (`BootMode::OtaMaintenance`, `#341`/`#340`). Initial flashing, LittleFS updates, and bench recovery use **USB-C** with `SW0` in the USB (`VIN` disconnected) position.
 - **No resistance control, no interception** (v1). The stock console runaway
   cannot be prevented by this board; the firmware detects and reports it
   (SPEC §5.2).
@@ -721,7 +721,7 @@ by opening the housing) for recovery.
       pin is configured with no internal pulls
 - [ ] Switch to VIN (USB unplugged); confirm boot and all ten taps on the
       dashboard against §5.8
-- [ ] Note: in `v0.3.0-beta.1`, `WITH_OTA` is deferred post-beta (updates via USB-C with `SW0` in USB position); once enabled post-beta, test manual OTA (and rollback) before permanently sealing the housing
+- [x] Verify signed wireless OTA (pull + portal upload via `BootMode::OtaMaintenance`) and rollback (`PR-23` Track 3 E2E, [`docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md)) before permanently sealing the housing
 - [ ] Ride test: stock behaviour unchanged (§6.2.7)
 
 #### 6.2.7 Verification (from PR-04a)
@@ -729,7 +729,7 @@ by opening the housing) for recovery.
 - A stock ride with the board fitted is indistinguishable from no board.
 - All ten taps read correctly against §5.8 and the PR-02 calibration.
 - The board fits in the console housing.
-- In `v0.3.0-beta.1`, USB-C updates with `SW0` isolating `VIN` succeed (`WITH_OTA` manual OTA deferred post-beta).
+- Signed wireless OTA (`WITH_OTA`, `PR-23` Track 3 E2E) and rollback succeed, and USB-C recovery with `SW0` isolating `VIN` succeeds.
 - Runs from VIN (SW0 in the VIN position, USB-C unplugged) and from USB (SW0 in the USB
   position, 9 V disconnected); the WO1 power-path finding is documented.
 - GPIO 43/44 are unconnected and reserved.

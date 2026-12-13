@@ -1,0 +1,661 @@
+# PR-23 / WO-23.3 Track 3 On-Device OTA E2E Verification — Redacted Serial Log Excerpts
+# Framework: cblabs-org/esp32-app-foundation PR #343 (fb548c85bf1216b704ffb2902eeeed2fba98236a)
+# Hardware: Waveshare ESP32-S3-Nano (ex3-waveshare-nano), 16 MB Flash / 8 MB OPI PSRAM
+# Firmware Tags: Version A = v0.3.0-dev.60 (app0), Version B = v0.3.0-dev.61 (app1)
+
+================================================================================
+=== Phase 0 — Baseline Boot (app0, 0.3.0-dev.60, BootMode::Normal)
+================================================================================
+I (395) boot: Loaded app from partition at offset 0x10000
+I (399) esp_psram: Found 8MB PSRAM device
+I (399) esp_psram: Speed: 80MHz
+I (822) esp_psram: SPI SRAM memory test OK
+I (832) app_init: App version:      0.3.0-dev.60
+I (832) app_init: Compile time:     Dec 13 2026 21:11:27
+I (832) app_init: ELF file SHA256:  05e164351...
+I (832) app_init: ESP-IDF:          5.5.6.261115
+I (833) heap_init: Initializing. RAM available for dynamic allocation:
+I (833) heap_init: At 3FCB16B0 len 00038060 (224 KiB): RAM
+I (833) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (833) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (834) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (834) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (839) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (867) ConfigManager: Registered module 'echenon' (slot 1)
+I (867) ConfigManager: Registered module 'mcp' (slot 2)
+I (871) ConfigManager: Registered module 'ble' (slot 3)
+I (872) ConfigManager: Registered module 'echenon_strava' (slot 4)
+I (872) ConfigManager: Registered module 'echenon_intervals' (slot 5)
+I (873) ConfigManager: Registered module 'echenon_wahoo' (slot 6)
+I (874) ConfigManager: Registered module 'echenon_session' (slot 7)
+I (875) ConfigManager: Registered module 'echenon_upload' (slot 8)
+I (876) ConfigManager: Registered module 'time' (slot 9)
+I (877) ConfigManager: Registered module 'ota' (slot 10)
+I (877) Application: ESP32 App Foundation v0.3.0-dev.60 — Echenon — booting
+I (879) Application: State → BOOT
+I (889) Application: LittleFS (storage) mounted successfully
+I (901) Application: LittleFS (config) mounted successfully
+I (901) Application: FrameworkConfig stored
+I (906) ConfigManager: Registered module 'wifi' (slot 11)
+I (906) ConfigManager: Registered module 'auth' (slot 12)
+I (945) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1046) MCPServer: Config applied: enabled=1 readOnly=1
+I (1416) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1471) WifiManager: Config applied — SSID: <REDACTED_SSID>
+I (1472) WifiManager: Config applied — Hostname: echenon
+I (1473) WifiManager: Config applied — password retrieved from KeyManager
+I (1580) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1583) WifiManager: WiFi Manager initialized in NON-BLOCKING mode. Hostname: echenon
+I (1584) Application: WiFi setup initiated
+I (1590) WebServerManager: Initializing WebServerManager (apMode=0)
+I (1614) WebServerManager: Dynamic maxUploadSize=4194304 bytes (freeSketch=6291456)
+I (1625) WebServerManager: Global auth middleware registered
+I (1626) WebServerManager: Global body-size middleware registered (default=4096, 11 overrides)
+I (1627) WebServerManager: WebServer configured (TLS=0, AP=0), registered 13 contributors
+I (1628) Application: Registry locked — tickables=11 webContributors=13 mcpContributors=7 dataSources=1 statusReporter=registered
+I (1634) Application: ✅ Firmware self-test PASSED — (app validation delegated to consumer)
+I (1636) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202103 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1637) Application: State → CONFIGURING
+I (1638) Application: Precondition unsatisfied: WiFi Station (cause=1, severity=0)
+I (1639) Application: Boot sequence complete — awaiting configuration
+I (1650) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1652) BLEManager: BLEManager wired to Application. Providers locked.
+I (1654) FTMSServer: FTMSServer started — subscribed to HR topic
+I (2085) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2087) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2088) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2109) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2169) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2170) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (2173) Application: Precondition unsatisfied: WiFi Station (cause=2, severity=0)
+I (3585) WifiManager: Connecting to <REDACTED_SSID> (attempt 1)...
+I (7227) esp_netif_handlers: sta ip: <REDACTED_IP>, mask: 255.255.255.0, gw: <REDACTED_IP>
+I (7236) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7237) WifiManager: Connected successfully. IP: <REDACTED_IP>
+I (7257) WifiManager: mDNS started: echenon.local
+I (7258) WifiManager: Published WIFI_CONNECTED to 1 subscribers
+I (7266) WebServerManager: HTTP server started on port 80
+I (7270) Application: State → RUNNING
+I (7271) Application: All startup preconditions satisfied — entering RUNNING state
+I (7273) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7274) BLEStack: Initializing NimBLE stack as 'Echenon'...
+I (7313) BLEStack: NimBLE stack initialized successfully. Host task running.
+I (7314) HRMRepeater: Registering Heart Rate Service (0x180D)...
+I (7316) HRMRepeater: Heart Rate Service (0x180D) registered successfully
+I (7316) FTMSServer: Registering FTMS Service (0x1826)...
+I (7317) FTMSServer: FTMS Service (0x1826) registered successfully
+I (7319) DeviceInfoService: Device Information Service (0x180A) registered
+I (7335) BLEManager: BLE stack active and ready.
+I (7455) BLEStack: >>> Central connected: handle=1, addr=<REDACTED_PEER_MAC>, itvl=39 (48.75ms), latency=0, timeout=500 (5000ms), MTU=23
+
+================================================================================
+=== Test 1A — Normal-Boot Upload Gate (HTTP 409 ota_boot_required)
+================================================================================
+W (205599) OTAUpdateManager: Upload rejected: POST /api/ota/upload requires OTA maintenance boot
+I (210848) Application: ♥ uptime=210s  free_heap=8308123B  dram=60999B  dram_min=43132B
+W (230877) OTAUpdateManager: Upload rejected: POST /api/ota/upload requires OTA maintenance boot
+W (230878) OTAUpdateManager: Upload rejected: POST /api/ota/upload requires OTA maintenance boot
+
+================================================================================
+=== Test 1B Part 1 — prepareUpload -> BootMode::OtaMaintenance -> Missing .sig (HTTP 400) & OtaBootResult Recovery
+================================================================================
+I (244981) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x10000
+I (828) app_init: App version:      0.3.0-dev.60
+I (828) app_init: Compile time:     Dec 13 2026 21:11:27
+I (828) app_init: ELF file SHA256:  05e164351...
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) EncoderModule: OTA Maintenance Boot: skipping EncoderModule initialization
+I (866) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (867) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (869) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (871) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (875) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (876) Application: OTA Maintenance Boot active (intent=2)
+I (878) Application: State → BOOT
+I (952) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1036) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1210) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1215) Application: OTA Maintenance Boot: skipping DataManager initialization
+I (1243) Application: Heap report — free: 8621707 B  min-free: 8578928 B  dram_free: 235583 B  dram_max_block: 147456 B  psram_free: 8386124 B
+I (1244) Application: State → CONFIGURING
+I (1253) MCPServer: OTA Maintenance Boot: skipping MCPServer initialization
+I (1254) BLEManager: OTA Maintenance Boot: BLE disabled (BT controller memory released)
+I (1255) OTAUpdateManager: OTA Maintenance Boot active (intent=upload)
+I (1256) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=231451 B)
+I (1257) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (1258) OTAUpdateManager: OTA Maintenance Boot: skipping markAppValid() (app blessing reserved for Normal boot)
+I (6868) Application: State → RUNNING
+I (9501) OTAUpdateManager: Upload: receiving firmware 'firmware-ex3-waveshare-nano.bin'
+I (9514) OTAUpdateManager: Upload: signature verifier initialized
+I (9515) ConfigManifest: Snapshot: Active → Previous for 12 slot(s)
+I (9576) ConfigManifest: Manifest saved with 12 module slot(s)
+I (9578) OTAUpdateManager: Upload: flash write started (OTA partition ready)
+I (11824) OTAUpdateManager: Upload: 128 KB written to flash
+I (12792) OTAUpdateManager: Upload: 256 KB written to flash
+I (14783) OTAUpdateManager: Upload: 384 KB written to flash
+I (16803) OTAUpdateManager: Upload: 512 KB written to flash
+I (18796) OTAUpdateManager: Upload: 640 KB written to flash
+I (20748) OTAUpdateManager: Upload: 768 KB written to flash
+I (22593) OTAUpdateManager: Upload: 896 KB written to flash
+I (24180) OTAUpdateManager: Upload: 1024 KB written to flash
+I (25202) OTAUpdateManager: Upload: 1152 KB written to flash
+I (28606) OTAUpdateManager: Upload: 1280 KB written to flash
+I (30947) OTAUpdateManager: Upload: 1408 KB written to flash
+I (31069) Application: ♥ uptime=30s  free_heap=8508267B  dram=150599B  dram_min=116268B
+I (32934) OTAUpdateManager: Upload: 1536 KB written to flash
+I (35360) OTAUpdateManager: Upload: 1664 KB written to flash
+I (36737) OTAUpdateManager: Upload: 1792 KB written to flash
+I (37879) OTAUpdateManager: Upload: firmware transfer complete — 1908928 bytes received
+E (37881) OTAUpdateManager: Upload: SECURITY ABORT — no signature provided
+E (38086) OTAUpdateManager: OTA Maintenance Boot failing back to Normal (outcome=1, code=400): Signature file required
+I (38238) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x10000
+I (828) app_init: App version:      0.3.0-dev.60
+I (828) app_init: Compile time:     Dec 13 2026 21:11:27
+I (828) app_init: ELF file SHA256:  05e164351...
+I (866) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (875) Application: State → BOOT
+I (953) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1053) MCPServer: Config applied: enabled=1 readOnly=1
+I (1422) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1585) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1641) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202123 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1642) Application: State → CONFIGURING
+I (1655) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1657) BLEManager: BLEManager wired to Application. Providers locked.
+E (2153) OTAUpdateManager: Recovered OTA maintenance boot failure (outcome=1, code=400): Signature file required
+I (2155) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2156) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2156) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2159) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2212) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2213) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7239) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7273) Application: State → RUNNING
+I (7276) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7338) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 1B Part 2 — prepareUpload -> Corrupted bad.sig (HTTP 403) & OtaBootResult Recovery
+================================================================================
+I (26550) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x10000
+I (828) app_init: App version:      0.3.0-dev.60
+I (828) app_init: Compile time:     Dec 13 2026 21:11:27
+I (828) app_init: ELF file SHA256:  05e164351...
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) EncoderModule: OTA Maintenance Boot: skipping EncoderModule initialization
+I (866) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (867) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (869) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (871) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (874) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (876) Application: OTA Maintenance Boot active (intent=2)
+I (877) Application: State → BOOT
+I (962) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1046) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1215) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1220) Application: OTA Maintenance Boot: skipping DataManager initialization
+I (1248) Application: Heap report — free: 8621707 B  min-free: 8578928 B  dram_free: 235603 B  dram_max_block: 147456 B  psram_free: 8386124 B
+I (1249) Application: State → CONFIGURING
+I (1258) MCPServer: OTA Maintenance Boot: skipping MCPServer initialization
+I (1259) BLEManager: OTA Maintenance Boot: BLE disabled (BT controller memory released)
+I (1260) OTAUpdateManager: OTA Maintenance Boot active (intent=upload)
+I (1261) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=231451 B)
+I (1262) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (1263) OTAUpdateManager: OTA Maintenance Boot: skipping markAppValid() (app blessing reserved for Normal boot)
+I (6871) Application: State → RUNNING
+I (9126) OTAUpdateManager: Upload: receiving firmware 'firmware-ex3-waveshare-nano.bin'
+I (9132) OTAUpdateManager: Upload: signature verifier initialized
+I (9133) ConfigManifest: Snapshot: Active → Previous for 12 slot(s)
+I (9160) ConfigManifest: Manifest saved with 12 module slot(s)
+I (9161) OTAUpdateManager: Upload: flash write started (OTA partition ready)
+I (10695) OTAUpdateManager: Upload: 128 KB written to flash
+I (12880) OTAUpdateManager: Upload: 256 KB written to flash
+I (15867) OTAUpdateManager: Upload: 384 KB written to flash
+I (16408) OTAUpdateManager: Upload: 512 KB written to flash
+I (18167) OTAUpdateManager: Upload: 640 KB written to flash
+I (20393) OTAUpdateManager: Upload: 768 KB written to flash
+I (21478) OTAUpdateManager: Upload: 896 KB written to flash
+I (23752) OTAUpdateManager: Upload: 1024 KB written to flash
+I (24960) OTAUpdateManager: Upload: 1152 KB written to flash
+I (25556) OTAUpdateManager: Upload: 1280 KB written to flash
+I (26307) OTAUpdateManager: Upload: 1408 KB written to flash
+I (27022) OTAUpdateManager: Upload: 1536 KB written to flash
+I (27694) OTAUpdateManager: Upload: 1664 KB written to flash
+I (29447) OTAUpdateManager: Upload: 1792 KB written to flash
+I (29789) OTAUpdateManager: Upload: firmware transfer complete — 1908928 bytes received
+I (29791) OTAUpdateManager: Upload: receiving signature file 'bad.sig'
+I (29791) OTAUpdateManager: Upload: signature received — 256 bytes
+I (29792) OTAUpdateManager: Upload: verifying RSA-2048 signature (256 sig bytes, 1908928 firmware bytes)...
+E (29816) OTAUpdateManager: Upload: RSA-2048 verification FAILED — firmware rejected
+E (30020) OTAUpdateManager: OTA Maintenance Boot failing back to Normal (outcome=1, code=403): Signature verification failed
+I (30170) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (389) boot: Loaded app from partition at offset 0x10000
+I (826) app_init: App version:      0.3.0-dev.60
+I (826) app_init: Compile time:     Dec 13 2026 21:11:27
+I (826) app_init: ELF file SHA256:  05e164351...
+I (864) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (873) Application: State → BOOT
+I (961) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1062) MCPServer: Config applied: enabled=1 readOnly=1
+I (1432) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1604) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1660) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202123 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1661) Application: State → CONFIGURING
+I (1674) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1676) BLEManager: BLEManager wired to Application. Providers locked.
+E (2239) OTAUpdateManager: Recovered OTA maintenance boot failure (outcome=1, code=403): Signature verification failed
+I (2241) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2242) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2243) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2245) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2302) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2304) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7252) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7273) Application: State → RUNNING
+I (7280) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7340) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 1C — prepareUpload -> Valid Signed Upload (app0 dev.60 -> app1 dev.61) & Normal-Boot Blessing
+================================================================================
+I (25469) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x10000
+I (828) app_init: App version:      0.3.0-dev.60
+I (828) app_init: Compile time:     Dec 13 2026 21:11:27
+I (828) app_init: ELF file SHA256:  05e164351...
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) EncoderModule: OTA Maintenance Boot: skipping EncoderModule initialization
+I (866) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (867) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (869) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (871) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (875) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (876) Application: OTA Maintenance Boot active (intent=2)
+I (878) Application: State → BOOT
+I (973) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1057) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1238) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1244) Application: OTA Maintenance Boot: skipping DataManager initialization
+I (1272) Application: Heap report — free: 8621707 B  min-free: 8578928 B  dram_free: 235603 B  dram_max_block: 147456 B  psram_free: 8386124 B
+I (1273) Application: State → CONFIGURING
+I (1282) MCPServer: OTA Maintenance Boot: skipping MCPServer initialization
+I (1282) BLEManager: OTA Maintenance Boot: BLE disabled (BT controller memory released)
+I (1284) OTAUpdateManager: OTA Maintenance Boot active (intent=upload)
+I (1284) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=231451 B)
+I (1285) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (1286) OTAUpdateManager: OTA Maintenance Boot: skipping markAppValid() (app blessing reserved for Normal boot)
+I (6903) Application: State → RUNNING
+I (9197) OTAUpdateManager: Upload: receiving firmware 'firmware-ex3-waveshare-nano.bin'
+I (9201) OTAUpdateManager: Upload: signature verifier initialized
+I (9202) ConfigManifest: Snapshot: Active → Previous for 12 slot(s)
+I (9232) ConfigManifest: Manifest saved with 12 module slot(s)
+I (9233) OTAUpdateManager: Upload: flash write started (OTA partition ready)
+I (11213) OTAUpdateManager: Upload: 128 KB written to flash
+I (12626) OTAUpdateManager: Upload: 256 KB written to flash
+I (14255) OTAUpdateManager: Upload: 384 KB written to flash
+I (17576) OTAUpdateManager: Upload: 512 KB written to flash
+I (19332) OTAUpdateManager: Upload: 640 KB written to flash
+I (19986) OTAUpdateManager: Upload: 768 KB written to flash
+I (23078) OTAUpdateManager: Upload: 896 KB written to flash
+I (25531) OTAUpdateManager: Upload: 1024 KB written to flash
+I (27515) OTAUpdateManager: Upload: 1152 KB written to flash
+I (28070) OTAUpdateManager: Upload: 1280 KB written to flash
+I (29593) OTAUpdateManager: Upload: 1408 KB written to flash
+I (30831) Application: ♥ uptime=30s  free_heap=8508187B  dram=150615B  dram_min=116396B
+I (31297) OTAUpdateManager: Upload: 1536 KB written to flash
+I (33328) OTAUpdateManager: Upload: 1664 KB written to flash
+I (34634) OTAUpdateManager: Upload: 1792 KB written to flash
+I (35828) OTAUpdateManager: Upload: firmware transfer complete — 1908928 bytes received
+I (35831) OTAUpdateManager: Upload: receiving signature file 'firmware-ex3-waveshare-nano.bin.sig'
+I (35831) OTAUpdateManager: Upload: signature received — 256 bytes
+I (35832) OTAUpdateManager: Upload: verifying RSA-2048 signature (256 sig bytes, 1908928 firmware bytes)...
+I (35856) OTAUpdateManager: Upload: RSA-2048 verification PASSED ✓
+I (35856) ConfigManifest: Snapshot: Active → Previous for 12 slot(s)
+I (35886) ConfigManifest: Manifest saved with 12 module slot(s)
+I (36170) OTAUpdateManager: Upload: firmware flashed successfully — rebooting in 500ms
+I (36170) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (409) boot: Loaded app from partition at offset 0x610000
+I (846) app_init: App version:      0.3.0-dev.61
+I (846) app_init: Compile time:     Dec 13 2026 21:14:17
+I (846) app_init: ELF file SHA256:  78d887d8f...
+I (903) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (912) Application: State → BOOT
+I (1014) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1114) MCPServer: Config applied: enabled=1 readOnly=1
+I (1481) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1681) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1738) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202123 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1739) Application: State → CONFIGURING
+I (1752) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1754) BLEManager: BLEManager wired to Application. Providers locked.
+I (2382) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2383) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2384) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2387) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2460) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2462) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7337) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7371) Application: State → RUNNING
+I (7374) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7436) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 2 — Verified Rollback (app1 dev.61 -> app0 dev.60) & preRebootForOta
+================================================================================
+W (25110) OTAUpdateManager: Firmware rollback triggered
+I (25827) OTAUpdateManager: Executing pre-reboot hook before rollback restart
+I (25829) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (410) boot: Loaded app from partition at offset 0x10000
+I (847) app_init: App version:      0.3.0-dev.60
+I (847) app_init: Compile time:     Dec 13 2026 21:11:27
+I (847) app_init: ELF file SHA256:  05e164351...
+I (905) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (914) Application: State → BOOT
+I (1018) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1118) MCPServer: Config applied: enabled=1 readOnly=1
+I (1487) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1801) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1857) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202103 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1859) Application: State → CONFIGURING
+I (1872) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1874) BLEManager: BLEManager wired to Application. Providers locked.
+I (2281) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2283) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2283) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2286) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2330) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2331) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7470) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7504) Application: State → RUNNING
+I (7507) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7568) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 5A — app0 (0.3.0-dev.60) 5-Minute Coexistence Soak Heartbeats
+================================================================================
+I (60855) Application: ♥ uptime=60s  free_heap=8327063B  dram=78383B  dram_min=42508B
+I (90856) Application: ♥ uptime=90s  free_heap=8327063B  dram=78383B  dram_min=42508B
+I (120857) Application: ♥ uptime=120s  free_heap=8327063B  dram=78383B  dram_min=42508B
+I (150857) Application: ♥ uptime=150s  free_heap=8325511B  dram=78383B  dram_min=42508B
+I (180860) Application: ♥ uptime=180s  free_heap=8327115B  dram=78407B  dram_min=42508B
+I (210862) Application: ♥ uptime=210s  free_heap=8327123B  dram=78407B  dram_min=42508B
+I (240863) Application: ♥ uptime=240s  free_heap=8327103B  dram=78407B  dram_min=42508B
+I (270866) Application: ♥ uptime=270s  free_heap=8327095B  dram=78379B  dram_min=42508B
+I (300868) Application: ♥ uptime=300s  free_heap=8327051B  dram=78355B  dram_min=42508B
+I (330868) Application: ♥ uptime=330s  free_heap=8327095B  dram=78379B  dram_min=42508B
+
+================================================================================
+=== Test 3A/3B — Two-Step Live HTTPS Pull-OTA via BootMode::OtaMaintenance (app0 dev.60 -> app1 dev.61)
+================================================================================
+I (355848) OTAUpdateManager: Checking for updates — local: 0.3.0-dev.60, channel: 'dev'
+I (355850) OTAUpdateManager: fetchAndVerifyManifest_: attempting URL 1/1 (learned) — https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+I (357334) OTAUpdateManager: downloadRawFile_: fetched 687 bytes from https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+I (358940) OTAUpdateManager: downloadRawFile_: fetched 256 bytes from https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json.sig
+I (359000) OTAUpdateManager: fetchAndVerifyManifest_: signature verified successfully
+I (359005) OTAUpdateManager: fetchAndVerifyManifest_: manifest parsed — version=1, channels=1
+I (359008) OTAUpdateManager: Update available: v0.3.0-dev.61 (channel='dev', secVer=1, size=1908928)
+I (360868) Application: ♥ uptime=360s  free_heap=8327555B  dram=78547B  dram_min=42112B
+I (364698) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x10000
+I (828) app_init: App version:      0.3.0-dev.60
+I (828) app_init: Compile time:     Dec 13 2026 21:11:27
+I (828) app_init: ELF file SHA256:  05e164351...
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) EncoderModule: OTA Maintenance Boot: skipping EncoderModule initialization
+I (866) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (867) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (869) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (871) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (875) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (876) Application: OTA Maintenance Boot active (intent=1)
+I (878) Application: State → BOOT
+I (950) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1034) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1192) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1197) Application: OTA Maintenance Boot: skipping DataManager initialization
+I (1225) Application: Heap report — free: 8621707 B  min-free: 8578928 B  dram_free: 235603 B  dram_max_block: 147456 B  psram_free: 8386124 B
+I (1226) Application: State → CONFIGURING
+I (1235) MCPServer: OTA Maintenance Boot: skipping MCPServer initialization
+I (1236) BLEManager: OTA Maintenance Boot: BLE disabled (BT controller memory released)
+I (1237) OTAUpdateManager: OTA Maintenance Boot active (intent=pull)
+I (1238) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=231451 B)
+I (1239) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (1240) OTAUpdateManager: OTA Maintenance Boot: skipping markAppValid() (app blessing reserved for Normal boot)
+I (6851) OTAUpdateManager: OTA Maintenance Boot (PullUpdate): Wi-Fi connected — starting update
+I (6852) OTAUpdateManager: Notifying OTA worker task to begin pipeline
+I (6853) OTAUpdateManager: OTA task started (manifest-first flow)
+I (6853) OTAUpdateManager: Fetching manifest — channel: 'dev', local: 0.3.0-dev.60
+I (6854) OTAUpdateManager: fetchAndVerifyManifest_: attempting URL 1/1 (learned) — https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+I (6939) Application: State → RUNNING
+I (7701) OTAUpdateManager: downloadRawFile_: fetched 687 bytes from https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+I (8616) OTAUpdateManager: downloadRawFile_: fetched 256 bytes from https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json.sig
+I (8643) OTAUpdateManager: fetchAndVerifyManifest_: signature verified successfully
+I (8645) OTAUpdateManager: fetchAndVerifyManifest_: manifest parsed — version=1, channels=1
+I (8645) OTAUpdateManager: Channel 'dev' found — manifest version: v0.3.0-dev.61, securityVersion: 1
+I (8646) OTAUpdateManager: Update available: v0.3.0-dev.61 > 0.3.0-dev.60 (channel='dev') — proceeding
+I (8647) OTAUpdateManager: Asset resolved — board: 'ex3-waveshare-nano', firmware: https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.61/firmware-ex3-waveshare-nano.bin, signature: https://github.com/cblabs-org/echenon/releases/download/I (8648) ConfigManifest: Snapshot: Active → Previous for 12 slot(s)
+I (8671) ConfigManifest: Manifest saved with 12 module slot(s)
+I (8672) OTAUpdateManager: Config manifest: Active → Previous snapshot saved
+I (8678) OTAUpdateManager: Verifier initialized with public key
+I (8679) OTAUpdateManager: FrameworkSecureClient allocated on heap
+I (8680) OTAUpdateManager: Download engine configured
+I (8680) OTADownloadEngine: Fetching signature from: https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.61/firmware-ex3-waveshare-nano.bin.sig
+I (14036) OTADownloadEngine: Signature fetched successfully (256 bytes)
+I (14037) OTAUpdateManager: Fetched firmware signature: 256 bytes
+I (14039) OTADownloadEngine: Beginning firmware download from: https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.61/firmware-ex3-waveshare-nano.bin
+I (18240) OTADownloadEngine: Binary size reported: 1908928 bytes
+I (18241) OTADownloadEngine: Partition space OK: 6291456 free, 1908928 needed
+I (18443) OTADownloadEngine: Binary version validated: '0.3.0-dev.61' matches expected
+I (18444) OTADownloadEngine: Streaming firmware (1908928 bytes) in 1024-byte chunks...
+I (30858) Application: ♥ uptime=30s  free_heap=8483283B  dram=163519B  dram_min=126352B
+I (40784) OTADownloadEngine: Download complete — 1908928 bytes written to flash
+I (40785) OTADownloadEngine: SHA-256 checksum verification PASSED
+I (40808) OTADownloadEngine: Cryptographic signature verification PASSED
+I (41093) OTADownloadEngine: OTA update finalized successfully
+I (41093) OTAUpdateManager: Firmware downloaded and verified successfully
+I (41094) OTAUpdateManager: OTA update complete — rebooting in 2 seconds
+I (43094) OTAUpdateManager: Executing pre-reboot hook before restart
+I (43094) Echenon: preRebootForOta: flushing active state before restart
+I (43094) OTAUpdateManager: OTA task stack high-water mark: 9728 bytes free
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (409) boot: Loaded app from partition at offset 0x610000
+I (846) app_init: App version:      0.3.0-dev.61
+I (846) app_init: Compile time:     Dec 13 2026 21:14:17
+I (846) app_init: ELF file SHA256:  78d887d8f...
+I (905) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (914) Application: State → BOOT
+I (989) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1091) MCPServer: Config applied: enabled=1 readOnly=1
+I (1458) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1622) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1679) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202123 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1680) Application: State → CONFIGURING
+I (1694) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1695) BLEManager: BLEManager wired to Application. Providers locked.
+I (2166) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2168) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2169) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2172) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2222) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2223) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7277) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7311) Application: State → RUNNING
+I (7314) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7376) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 3C — UploadWindow 120s Idle Timeout -> OtaBootResult(UploadTimeout) Recovery
+================================================================================
+I (29344) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x610000
+I (828) app_init: App version:      0.3.0-dev.61
+I (828) app_init: Compile time:     Dec 13 2026 21:14:17
+I (828) app_init: ELF file SHA256:  78d887d8f...
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (864) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (865) EncoderModule: OTA Maintenance Boot: skipping EncoderModule initialization
+I (866) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (867) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (867) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (868) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (869) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (869) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (870) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (871) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (872) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (875) Application: OTA Maintenance Boot: skipping non-allowlisted module
+I (876) Application: OTA Maintenance Boot active (intent=2)
+I (877) Application: State → BOOT
+I (961) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1045) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1214) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1220) Application: OTA Maintenance Boot: skipping DataManager initialization
+I (1249) Application: Heap report — free: 8621707 B  min-free: 8578928 B  dram_free: 235603 B  dram_max_block: 147456 B  psram_free: 8386124 B
+I (1250) Application: State → CONFIGURING
+I (1258) MCPServer: OTA Maintenance Boot: skipping MCPServer initialization
+I (1259) BLEManager: OTA Maintenance Boot: BLE disabled (BT controller memory released)
+I (1260) OTAUpdateManager: OTA Maintenance Boot active (intent=upload)
+I (1261) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=231451 B)
+I (1262) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (1263) OTAUpdateManager: OTA Maintenance Boot: skipping markAppValid() (app blessing reserved for Normal boot)
+I (6896) Application: State → RUNNING
+I (30831) Application: ♥ uptime=30s  free_heap=8539983B  dram=172579B  dram_min=137172B
+I (60831) Application: ♥ uptime=60s  free_heap=8539983B  dram=172579B  dram_min=137172B
+I (90831) Application: ♥ uptime=90s  free_heap=8539987B  dram=172579B  dram_min=137172B
+I (120831) Application: ♥ uptime=120s  free_heap=8539991B  dram=172579B  dram_min=137172B
+E (121260) OTAUpdateManager: OTA Maintenance Boot failing back to Normal (outcome=3, code=0): OTA upload window expired without upload
+I (121412) Echenon: preRebootForOta: flushing active state before restart
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x610000
+I (828) app_init: App version:      0.3.0-dev.61
+I (828) app_init: Compile time:     Dec 13 2026 21:14:17
+I (828) app_init: ELF file SHA256:  78d887d8f...
+I (866) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (875) Application: State → BOOT
+I (958) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1057) MCPServer: Config applied: enabled=1 readOnly=1
+I (1426) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1592) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1649) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202123 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1650) Application: State → CONFIGURING
+I (1663) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1665) BLEManager: BLEManager wired to Application. Providers locked.
+E (2194) OTAUpdateManager: Recovered OTA maintenance boot failure (outcome=3, code=0): OTA upload window expired without upload
+I (2196) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2197) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2198) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2200) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2255) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2256) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7261) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7295) Application: State → RUNNING
+I (7298) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7360) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 4 & Phase 6 — Active-Ride Deferral, Policy Checks & Upstream #344 (HTTP MCP ota_check_now Panic)
+================================================================================
+I (40636) SessionManager: Session 2 started (epoch=1797197374)
+I (40851) SessionManager: Session 2 paused
+I (41053) OTAUpdateManager: Checking for updates — local: 0.3.0-dev.61, channel: 'dev'
+I (41055) OTAUpdateManager: fetchAndVerifyManifest_: attempting URL 1/1 (learned) — https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+I (42542) OTAUpdateManager: downloadRawFile_: fetched 687 bytes from https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+I (43975) OTAUpdateManager: downloadRawFile_: fetched 256 bytes from https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json.sig
+I (44037) OTAUpdateManager: fetchAndVerifyManifest_: signature verified successfully
+I (44042) OTAUpdateManager: fetchAndVerifyManifest_: manifest parsed — version=1, channels=1
+I (44045) OTAUpdateManager: No update needed — local 0.3.0-dev.61 is current or newer than remote v0.3.0-dev.61 (channel='dev')
+I (44760) OTAUpdateManager: Updates-enabled changed to: 0
+I (44928) OTAUpdateManager: OTA install triggered via API
+I (44929) OTAUpdateManager: Notifying OTA worker task to begin pipeline
+I (44930) OTAUpdateManager: OTA task started (manifest-first flow)
+W (44931) OTAUpdateManager: Firmware updates are disabled in config
+I (45463) OTAUpdateManager: Updates-enabled changed to: 1
+I (45982) MCPServer: MCP read-only mode disabled via runtime toggle
+I (46162) OTAUpdateManager: Checking for updates — local: 0.3.0-dev.61, channel: 'dev'
+I (46164) OTAUpdateManager: fetchAndVerifyManifest_: attempting URL 1/1 (learned) — https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json
+Guru Meditation Error: Core  1 panic'ed (LoadProhibited). Exception was unhandled.
+EXCVADDR: 0x00000065  LBEG    : 0x400556d5  LEND    : 0x400556e5  LCOUNT  : 0xfffffff0  
+Backtrace: 0x4213186d:0x3fcda360 0x421318b9:0x3fcda3a0 0x42045ded:0x3fcda3c0 0x420456d2:0x3fcda3e0 0x4204577a:0x3fcda410 0x403899c5:0x3fcda540 0x420dd128:0x3fcda5a0 0x420d2191:0x3fcda5e0 0x420dac6a:0x3fcda600 0x420db991:0x3fcda630 0x420db9f0:0x3fcda660 0x420d8bf9:0x3fcda680 0x420d88b2:0x3fcda6b0 0x420d88d2:0x3fcda6e0 0x420d89a9:0x3fcda710 0x420e6a9e:0x3fcda750 0x420e6c22:0x3fcda850 0x420e36ee:0x3fcda880 0x420e394c:0x3fcda8d0 0x420e4c8f:0x3fcda900 0x420e3f34:0x3fcda990 0x420e27a6:0x3fcda9b0 0x420e27f6:0x3fcda9d0 0x42057760:0x3fcda9f0 0x42056a99:0x3fcdac20 0x42056b91:0x3fcdac60 0x42056c6a:0x3fcdacd0 0x4213ab85:0x3fcdacf0 0x420584db:0x3fcdad10 0x42059840:0x3fcdad30 0x42059a87:0x3fcdad80 0x4205df84:0x3fcdada0 0x4205fde6:0x3fcdafd0 0x42060252:0x3fcdb400 0x42061430:0x3fcdb5b0 0x420615d5:0x3fcdb740 0x42036495:0x3fcdb760 0x42036cad:0x3fcdb8e0 0x42036da4:0x3fcdb9b0 0x42029a26:0x3fcdb9f0 0x420276b3:0x3fcdba50 0x420274cb:0x3fcdba80 0x42027cab:0x3fcdbaa0 0x42027cd5:0x3fcdbad0 0x42028582:0x3fcdbaf0 0x420286c2:0x3fcdbb10 0x42028582:0x3fcdbb40 0x42043ffe:0x3fcdbb60 0x4202855f:0x3fcdbbe0 0x420286e7:0x3fcdbc20 0x42028582:0x3fcdbc50 0x420440bc:0x3fcdbc70 0x4202855f:0x3fcdbcb0 0x420286e7:0x3fcdbcf0 0x42028582:0x3fcdbd20 0x42043f14:0x3fcdbd40 0x4202855f:0x3fcdbd80 0x420286e7:0x3fcdbdc0 0x42028582:0x3fcdbdf0 0x420287bb:0x3fcdbe10 0x420283f2:0x3fcdbe80 0x4209a60d:0x3fcdbf60 0x420990b0:0x3fcdbfa0 0x42099898:0x3fcdc050 0x42098050:0x3fcdc070 0x4213c14a:0x3fcdc090 0x4209826e:0x3fcdc0b0
+ELF file SHA256: 78d887d8f
+Rebooting...
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (391) boot: Loaded app from partition at offset 0x610000
+I (828) app_init: App version:      0.3.0-dev.61
+I (828) app_init: Compile time:     Dec 13 2026 21:14:17
+I (828) app_init: ELF file SHA256:  78d887d8f...
+I (866) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (875) Application: State → BOOT
+I (960) ConfigManifest: Loaded manifest with 12 module slot(s)
+I (1022) MCPServer: Config applied: enabled=1 readOnly=0
+I (1278) OTAUpdateManager: Config applied — channel='dev' autoCheck=1 checkOnBoot=0 updatesEnabled=1 checkHour=3 lastCheckedChannel='dev' learnedManifestUrl='https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json'
+I (1446) ConfigManifest: Manifest saved with 12 module slot(s)
+I (1503) Application: Heap report — free: 8588031 B  min-free: 8547124 B  dram_free: 202123 B  dram_max_block: 118784 B  psram_free: 8385928 B
+I (1504) Application: State → CONFIGURING
+I (1517) MCPServer: MCP Server started with 30 tools (8 built-in)
+I (1519) BLEManager: BLEManager wired to Application. Providers locked.
+I (2080) OTAUpdateManager: Creating OTA worker task (stack=16384 B, free DRAM=185135 B)
+I (2082) OTAUpdateManager: OTA worker task created (persistent, DRAM stack)
+I (2082) OTAUpdateManager: Marking firmware as valid (blessing app)
+I (2085) ConfigManifest: Snapshot: Active → Golden for 12 slot(s)
+I (2142) ConfigManifest: Manifest saved with 12 module slot(s)
+I (2143) OTAUpdateManager: Config manifest: Active → Golden snapshot saved (firmware blessed)
+I (7106) OTAUpdateManager: Auto-check: boot trigger skipped (checkOnBoot=false)
+I (7142) Application: State → RUNNING
+I (7145) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (7208) BLEManager: BLE stack active and ready.
+
+================================================================================
+=== Test 5B — app1 (0.3.0-dev.61) 5-Minute Coexistence Soak Heartbeats
+================================================================================
+I (120844) Application: ♥ uptime=120s  free_heap=8326871B  dram=78171B  dram_min=41568B
+I (150844) Application: ♥ uptime=150s  free_heap=8327035B  dram=78311B  dram_min=41568B
+I (180850) Application: ♥ uptime=180s  free_heap=8323883B  dram=78287B  dram_min=41568B
+I (210850) Application: ♥ uptime=210s  free_heap=8327035B  dram=78311B  dram_min=41568B
+I (240850) Application: ♥ uptime=240s  free_heap=8327035B  dram=78311B  dram_min=41568B
+I (270850) Application: ♥ uptime=270s  free_heap=8323907B  dram=78311B  dram_min=41568B
+I (300853) Application: ♥ uptime=300s  free_heap=8323883B  dram=78287B  dram_min=41568B
+I (330853) Application: ♥ uptime=330s  free_heap=8327035B  dram=78311B  dram_min=41568B
+I (360854) Application: ♥ uptime=360s  free_heap=8327035B  dram=78311B  dram_min=41568B
+I (390854) Application: ♥ uptime=390s  free_heap=8326895B  dram=78171B  dram_min=41568B
+

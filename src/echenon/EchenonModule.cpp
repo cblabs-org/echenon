@@ -824,25 +824,10 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     );
 
     // 2. echenon_calibration (mutatesState = true)
-    JsonDocument calSchema;
-    calSchema["type"] = "object";
-    JsonObject calProps = calSchema["properties"].to<JsonObject>();
-    calProps["action"]["type"] = "string";
-    JsonArray calEnum = calProps["action"]["enum"].to<JsonArray>();
-    calEnum.add("start");
-    calEnum.add("stop");
-    calEnum.add("record");
-    calEnum.add("reset");
-    calProps["level"]["type"] = "integer";
-    calProps["level"]["minimum"] = 1;
-    calProps["level"]["maximum"] = 32;
-    JsonArray calReq = calSchema["required"].to<JsonArray>();
-    calReq.add("action");
-
     registry.addTool(
         "echenon_calibration",
         "Control Echenon resistance level calibration wizard (start, stop, record, reset)",
-        calSchema,
+        echenon::mcp_schemas::kCalibrationSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
             auto* self = static_cast<EchenonModule*>(ctx);
             const char* action = params["action"] | "";
@@ -886,25 +871,10 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     );
 
     // 3. echenon_recalibration (mutatesState = true)
-    JsonDocument recalSchema;
-    recalSchema["type"] = "object";
-    JsonObject recalProps = recalSchema["properties"].to<JsonObject>();
-    recalProps["action"]["type"] = "string";
-    JsonArray recalEnum = recalProps["action"]["enum"].to<JsonArray>();
-    recalEnum.add("add_point");
-    recalEnum.add("reset");
-    recalProps["level"]["type"] = "integer";
-    recalProps["level"]["minimum"] = 1;
-    recalProps["level"]["maximum"] = 32;
-    recalProps["power"]["type"] = "number";
-    recalProps["power"]["minimum"] = 0;
-    JsonArray recalReq = recalSchema["required"].to<JsonArray>();
-    recalReq.add("action");
-
     registry.addTool(
         "echenon_recalibration",
         "Manage Echenon power recalibration reference points (add_point, reset)",
-        recalSchema,
+        echenon::mcp_schemas::kRecalibrationSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
             auto* self = static_cast<EchenonModule*>(ctx);
             const char* action = params["action"] | "";
@@ -943,17 +913,10 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     );
 
     // 4. echenon_upload_power_table (mutatesState = true)
-    JsonDocument ptSchema;
-    ptSchema["type"] = "object";
-    JsonObject ptProps = ptSchema["properties"].to<JsonObject>();
-    ptProps["csv"]["type"] = "string";
-    JsonArray ptReq = ptSchema["required"].to<JsonArray>();
-    ptReq.add("csv");
-
     registry.addTool(
         "echenon_upload_power_table",
         "Upload a custom CSV power table into the active PowerEngine",
-        ptSchema,
+        echenon::mcp_schemas::kUploadPowerTableSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
             auto* self = static_cast<EchenonModule*>(ctx);
             const char* csv = params["csv"] | "";
@@ -978,19 +941,10 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
 
 #ifdef WITH_FTMS
     // 5. echenon_set_ftms_smoothing (mutatesState = true)
-    JsonDocument ftmsSchema;
-    ftmsSchema["type"] = "object";
-    JsonObject ftmsProps = ftmsSchema["properties"].to<JsonObject>();
-    ftmsProps["seconds"]["type"] = "number";
-    ftmsProps["seconds"]["minimum"] = 0;
-    ftmsProps["seconds"]["maximum"] = 10;
-    JsonArray ftmsReq = ftmsSchema["required"].to<JsonArray>();
-    ftmsReq.add("seconds");
-
     registry.addTool(
         "echenon_set_ftms_smoothing",
         "Set FTMS BLE power smoothing window in seconds (0-10)",
-        ftmsSchema,
+        echenon::mcp_schemas::kSetFtmsSmoothingSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
             auto* self = static_cast<EchenonModule*>(ctx);
             if (!params["seconds"].is<float>() && !params["seconds"].is<int>()) {
@@ -1064,17 +1018,10 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     );
 
     // 7. echenon_rig_command (mutatesState = true)
-    JsonDocument rigCmdSchema;
-    rigCmdSchema["type"] = "object";
-    JsonObject rigCmdProps = rigCmdSchema["properties"].to<JsonObject>();
-    rigCmdProps["command"]["type"] = "string";
-    JsonArray rigCmdReq = rigCmdSchema["required"].to<JsonArray>();
-    rigCmdReq.add("command");
-
     registry.addTool(
         "echenon_rig_command",
         "Send a control command (SET, HOME, STOP, STATUS) to the CalibrationRig",
-        rigCmdSchema,
+        echenon::mcp_schemas::kRigCommandSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
             auto* self = static_cast<EchenonModule*>(ctx);
             String cmd = String(params["command"] | "");

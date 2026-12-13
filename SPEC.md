@@ -130,11 +130,14 @@ fetch pipeline, the module composition architecture and the optional
   fix for framework issue #236 (WiFi fallback to an open AP).
 - PR-03 turns BLE on (`WITH_BLE`, `h2zero/esp-nimble-cpp@^2.1.0`) once its
   entry gates close (§8.3).
-- OTA is manual-only until framework issue #226 lands (§8.5). For **`v0.3.0-beta.1`**,
-  `WITH_OTA` is intentionally omitted/disabled in `platformio.ini` while
-  framework OTA undergoes stabilisation; beta firmware updates are performed
-  over **USB-C** with the mechanical `SW0` `VIN`/`USB-C` interlock set to USB
-  ([`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
+- OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining
+  `WITH_OTA` half of `PR-04a` via `PR-23`) on `cblabs-org/esp32-app-foundation`
+  **PR #343** (`fb548c85`, tree-identical to `v1.0.1-beta.9`). Production
+  firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`,
+  `checkOnBoot = false`) gated by the zero-heap active-ride deferral veto
+  (`#226`), Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`,
+  `#341`/`#340`), and manual portal upload alongside `SW0` USB-C flashing
+  (§8.5, [`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
 
 ### 1.4 Out of Scope (v1)
 
@@ -173,7 +176,7 @@ is canonical for sequencing. This specification uses its numbering.
 | — | v1 Passive Design Freeze | **DR-1** | — |
 | 1 | Calibrate | PR-02 (gated on DR-1) | Same fly-wire rig |
 | 2 | HR relay | PR-03 | Same rig (BLE only) |
-| 3 | Passive tap board (VIN or USB via a selector, manual OTA, UART0 reserved) | PR-04a | Passive tap board, permanent install |
+| 3 | Passive tap board (VIN or USB via a selector, signed OTA via `PR-23`, UART0 reserved) | PR-04a / PR-23 ✅ | Passive tap board, permanent install |
 | 3 | FTMS telemetry, read-only | PR-05 | Fly-wire rig is sufficient |
 | 4 | Session + TCX + Strava | PR-06 | Any of the above |
 | 4 | Diagnostics & run-data persistence (save-to-flash option, default off; paged query interface) | PR-14 | Any of the above |
@@ -435,7 +438,7 @@ the EventBus (§8.2).
 | `AuthManager` | Portal login; protects mutations, downloads and motor commands |
 | `DataManager` | Background fetch task with deadlines and health state for `UploadQueue` |
 | `EventBus` | HR samples, session events, encoder events |
-| `OTAUpdateManager` (`WITH_OTA`) | Manual firmware updates without opening the console (from PR-04a; intentionally disabled in `v0.3.0-beta.1` while framework OTA undergoes stabilisation — beta updates use USB-C with the `SW0` `VIN`/`USB-C` interlock set to USB) |
+| `OTAUpdateManager` (`WITH_OTA`) | Signed HTTPS Pull-OTA (daily `03:00` auto-check with `checkOnBoot = false` and active-ride deferral `#226`) and Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`) portal uploads without opening the console (`PR-23`, closing the `WITH_OTA` half of `PR-04a`) |
 
 **Coupling rules (Service Module Pattern):**
 
@@ -451,17 +454,32 @@ the EventBus (§8.2).
 
 **Composition (ADR-16, static scope).** Every module instance is declared at
 static or global scope. `Application::begin(const FrameworkConfig&)` boots the
-framework. BLE providers are owned by `EchenonModule` and exposed through
-accessors. They are registered with `BLEManager` before `app.begin(config)`,
-and `bleManager.begin(app)` follows it; this is the order given in the
-framework's `docs/developer/bluetooth.md` at `v0.0.12-dev.82`. After
-`bleManager.begin(app)` provider registration is locked and further
-`registerServiceProvider()` / `registerClientProvider()` calls return `false`.
+framework (pinned in `PR-23` / `WO-23.7` to `cblabs-org/esp32-app-foundation`
+**PR #343** commit `fb548c85`, tree-identical to `v1.0.1-beta.9`). BLE
+providers are owned by `EchenonModule` and exposed through accessors. They are
+registered with `BLEManager` before `app.begin(config)`, and
+`bleManager.begin(app)` follows it. After `bleManager.begin(app)` provider
+registration is locked and further `registerServiceProvider()` /
+`registerClientProvider()` calls return `false`.
+
+Under Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`),
+`app.isOtaMaintenanceBoot()` returns `true`: the framework releases BT
+controller ROM/BSS pre-`setup()` (`bleInUse() == false`), skips `BLEManager` /
+`DataManager` / `MCPServer` / `EncoderModule`, and `src/main.cpp` wraps all
+consumer post-`app.begin(config)` initialization (`diagnostics`, BLE `slowRetryMs`
+config / `hrmClient` / `hrmRepeater` / `ftmsServer`, and the `#ifdef WITH_SESSION`
+storage/uploader/EventBus block) in `if (!app.isOtaMaintenanceBoot())`.
+`timeManager.begin()`, `mcpServer.begin(...)`, `bleManager.begin(app)`, and
+`otaManager.begin(app)` / `setDeferralCheck` / `setPreRebootHook` /
+`markAppValid()` stay outside the guard (the framework itself skips
+`markAppValid()` during maintenance boot so new firmware is blessed strictly in
+`BootMode::Normal`).
 
 ```cpp
-// src/main.cpp
+// src/main.cpp (excerpt — OTA & maintenance-boot wiring)
 #include "AppFoundation.h"
 #include "echenon/EchenonModule.h"
+#include "MCPServer.hpp"
 
 #ifdef WITH_BLE
 #include "BLEManager/BLEManager.hpp"
@@ -470,57 +488,88 @@ static BLEManager bleManager;
 
 #ifdef WITH_OTA
 #include "OTAUpdateManager.hpp"
+#include "include/publicKey.hpp"
 static OTAUpdateManager otaManager;
 #endif
 
 static Application   app;
-static EchenonModule echenon;
+static EchenonModule echenonModule;
+static MCPServer     mcpServer;
+
+#ifdef WITH_OTA
+// Zero-heap GRAVE-05 deferral veto (#226): defers auto-OTA during ACTIVE/PAUSED
+// sessions, positive finite cadence (including 5 s auto-start delay), or pending uploads.
+static bool isRideActiveForOta(void*) {
+    const bool sessionBusy = (sessionManager.getState() == echenon::SessionState::ACTIVE ||
+                              sessionManager.getState() == echenon::SessionState::PAUSED);
+    return EchenonModule::shouldDeferOta(
+        sessionBusy, echenonModule.getCadenceRPM(), uploadQueue.getPendingCount());
+}
+
+// Zero-heap GRAVE-05 pre-reboot hook: flushes active ride checkpoint and serial log.
+static void preRebootForOta(void*) {
+    if (rideStore.isSessionActive()) {
+        rideStore.flushCheckpoint();
+    }
+    Serial.flush();
+}
+#endif
 
 void setup() {
     app.setAppName("Echenon");
     app.getWifiManager().setDefaultHostname("echenon");
 
     // Narrow references only (ADR-39); no Application* is stored.
-    echenon.setConfigManager(&app.getConfigManager());
-    echenon.setEventBus(&app.getEventBus());
-    echenon.setKeyManager(&app.getKeyManager());
-    app.registerModule(&echenon);
-    app.registerModule(&echenon.uploadQueue());      // IDataSource (PR-06)
-
-#ifdef WITH_BLE
-    bleManager.setDefaultAdvertisedName("Echenon");  // advertises Echenon-XXXX
-    bleManager.registerServiceProvider(&echenon.ftmsServer());
-    bleManager.registerServiceProvider(&echenon.hrmRepeater());
-    bleManager.registerClientProvider(&echenon.hrmClient());
-    app.registerModule(&bleManager);
-#endif
+    echenonModule.setConfigManager(&app.getConfigManager());
+    echenonModule.setAuthManager(&app.getAuthManager());
+    echenonModule.setEventBus(&app.getEventBus());
+    app.registerModule(&echenonModule);
+    app.registerModule(&mcpServer);
+    // ... register EncoderModule, BLEManager + providers, Session/UploadQueue/Uploaders, TimeManager ...
 
 #ifdef WITH_OTA
+    otaManager.setDefaultAutoCheck(true);            // §8.5: daily 03:00 auto-check
+    otaManager.setDefaultCheckOnBoot(false);         // §8.5: never flash on Wi-Fi boot
     app.registerModule(&otaManager);
 #endif
 
     FrameworkConfig config;
+#ifdef WITH_OTA
+    config.otaPublicKey       = reinterpret_cast<const char*>(public_key_pem);
+    config.otaManifestUrl     = "https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json";
+    config.otaReleaseNotesUrl = "https://github.com/cblabs-org/echenon/releases/tag/{version}";
+    config.otaToken           = nullptr;
+#endif
     app.begin(config);
 
-#ifdef WITH_BLE
-    bleManager.begin(app);                           // locks provider registration
-#endif
+    // Core infrastructure outside the maintenance-boot guard:
+    timeManager.begin();
+    mcpServer.begin(...);
+    bleManager.begin(app);                           // locks provider registration (no-op in OtaMaintenance)
+
+    // Consumer runtime services skipped during BootMode::OtaMaintenance (#341):
+    if (!app.isOtaMaintenanceBoot()) {
+        echenonModule.diagnostics().begin();
+        // BLE slowRetryMs = 15000, hrmClient, hrmRepeater, ftmsServer,
+        // rideStore, ridePersistence, sessionManager, uploaders, uploadQueue, EventBus subscriptions
+    }
 
 #ifdef WITH_OTA
     otaManager.begin(app);
-    otaManager.markAppValid();
+    otaManager.setDeferralCheck(isRideActiveForOta, nullptr);
+    otaManager.setPreRebootHook(preRebootForOta, nullptr);
+    otaManager.markAppValid();                       // blesses app only in BootMode::Normal
 #endif
-
-    echenon.enforceManualOta();                      // §8.5: autoCheck = false
 }
 
 void loop() {
     app.tick();
+    echenonModule.updateEpoch(getValidEpoch());
     delay(1);   // yield to the idle task, which feeds the TWDT
 }
 ```
 
-Framework API facts relied on (checked against `v0.0.12-dev.82` headers):
+Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` PR #343 `fb548c85` / `v1.0.1-beta.9`):
 
 - `IDataSource::fetchUpdate(const FetchContext&)` returns `UpdateStatus`
   (`Success`, `NoChange`, `RateLimited`, `FetchError`, `ParseError`,
@@ -528,10 +577,17 @@ Framework API facts relied on (checked against `v0.0.12-dev.82` headers):
   and a framework-owned `WiFiClient* client`; the total budget per fetch is
   15 s (`FETCH_TOTAL_TIMEOUT_MS`).
 - `IWebContributor::registerRoutes()` takes `PsychicHttpServer&`.
+- `IMCPContributor::registerMCPTools()` supports static flash-resident
+  `constexpr char[]` JSON Schema literals (`#320`); all 5 parameterized Echenon
+  MCP tools (`echenon_calibration`, `echenon_recalibration`,
+  `echenon_upload_power_table`, `echenon_set_ftms_smoothing`,
+  `echenon_rig_command`) use `echenon::mcp_schemas::k*SchemaJson` with zero
+  heap `JsonDocument` schema allocations.
 - `Redactor::registerSecret()` returns a `RegisterResult`, which callers
   check. Redactor storage is append-only.
 - `Application` has no `getBLEManager()` accessor; `BLEManager` is composed
-  explicitly in `main.cpp`.
+  explicitly in `main.cpp`. `Application::isOtaMaintenanceBoot()` reports
+  whether the current boot entered `BootMode::OtaMaintenance` (`#341`).
 
 **Tick budget (ADR-17).** Every `tick()` completes within **10 ms**; the Task
 Watchdog panics if the main loop blocks for more than 5 s.
@@ -780,10 +836,11 @@ standalone DIY beta board construction):
   two motor wires.
 - **No R3, R4, R5 and no Green–GND link** (DR-1 §2.9): the board never sources
   current into a bike line.
-- **Power:** VIN **or** USB, never both (below). **Manual OTA** for routine
-  updates (§8.5, PR-04a; for **`v0.3.0-beta.1`**, `WITH_OTA` is intentionally
-  disabled in `platformio.ini` and beta updates are performed over **USB-C**
-  with the mechanical `SW0` `VIN`/`USB-C` interlock set to USB). UART0 pads left free.
+- **Power:** VIN **or** USB, never both (below). **Signed HTTPS Pull-OTA &
+  Dedicated OTA Maintenance Boot portal upload** (`WITH_OTA`, §8.5, shipped in
+  `PR-23` closing the remaining `WITH_OTA` half of `PR-04a`) provide wireless
+  updates without opening the console; USB-C recovery remains available with
+  the mechanical `SW0` `VIN`/`USB-C` interlock set to USB. UART0 pads left free.
 
 **Connectors:**
 
@@ -2038,19 +2095,70 @@ measures Echenon's figure with the 4-connection override.
   duration. The call is compiled under `#ifdef WITH_BLE`, so PR-06 does not
   depend on PR-03. Connections and advertising are unaffected; the
   DataManager's backoff absorbs deferred fetches.
-- **OTA download.** BLEManager pauses the stack on OTA progress and, with
-  `otaDisconnectPeers = true` (the framework default), disconnects peers. The
-  rider is not riding during an OTA.
-- **OTA is manual-only.** The framework's `OTAUpdateManager` with
-  `autoCheck = true` runs a full update, including a reboot, as soon as WiFi
-  connects after boot, which is exactly when a rider powers on the bike.
-  Until framework [issue #226](https://github.com/cblabs-org/esp32-app-foundation/issues/226)
-  adds `checkOnBoot` and a runtime "busy" guard, Echenon forces
-  **`autoCheck = false`** after config load and again after every factory
-  reset (the framework's OTA `resetConfig()` restores `true`). The framework
-  exposes no public setter at `v0.0.12-dev.82`, so Echenon applies the value
-  through the OTA module's configuration; PR-04a verifies the mechanism. OTA
-  runs only from the System portal tab.
+- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`).**
+  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation` PR #343
+  (`fb548c85`, tree-identical to `v1.0.1-beta.9`) with the following production
+  architecture:
+  - **Schedule & boot guard (`#226`):** `otaManager.setDefaultAutoCheck(true)`
+    schedules a daily unattended check at `03:00` local time, while
+    `otaManager.setDefaultCheckOnBoot(false)` prevents unexpected firmware
+    flashes when the bike powers on and joins Wi-Fi before a ride.
+  - **Active-ride deferral veto (`isRideActiveForOta`):** Registered via
+    `otaManager.setDeferralCheck(isRideActiveForOta, nullptr)` (zero-heap static
+    free function, GRAVE-05 compliant, calling `EchenonModule::shouldDeferOta()`).
+    Returns `true` (defer, `HTTP 409` `code: "ota_deferred"` for `prepareUpload`
+    and unattended auto-installs) whenever:
+    1. `sessionManager.getState()` is `SessionState::ACTIVE` or `SessionState::PAUSED`, **or**
+    2. `echenonModule.getCadenceRPM() > 0.0f` (finite positive RPM — catches
+       pedalling during the 5 s auto-start delay or with auto-start disabled), **or**
+    3. `uploadQueue.getPendingCount() > 0` (ride cloud upload in flight).
+    Manual `POST /api/ota/check` bypasses deferral so riders/admins can inspect
+    available releases without touching flash. `otaManager.setPreRebootHook(preRebootForOta, nullptr)`
+    flushes any active `rideStore` checkpoint and `Serial` buffer before restart.
+  - **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`):**
+    Replaces runtime BLE teardown (`BLEOtaMode::Pause` / `FullTeardown`). Direct
+    `POST /api/ota/upload` in `BootMode::Normal` is rejected (`HTTP 409`
+    `code: "ota_boot_required"`). Both manual portal upload
+    (`POST /api/ota {"action":"prepareUpload"}` → `HTTP 202`, 120 s `UploadWindow`)
+    and live HTTPS pull-OTA (`POST /api/ota {"action":"install"}` → `HTTP 202`,
+    `PullUpdate`) reboot cleanly into `BootMode::OtaMaintenance`, where
+    `bleInUse() == false` releases BT controller ROM/BSS pre-`setup()` and
+    `!app.isOtaMaintenanceBoot()` skips all consumer runtime services.
+    - **Measured `Normal` vs `OtaMaintenance` DRAM headroom** (`ex3-waveshare-nano`,
+      [`docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md)):
+      `UploadWindow` gains **`+93,344 B` (`+91.2 KiB`)** steady free internal DRAM
+      (`76,783 B → 170,127 B`) and **`2.97x`** largest contiguous block
+      (`31,744 B → 94,208 B`); during live HTTPS TLS streaming + flash writes
+      (`PullUpdate`), internal DRAM holds **`163,519 B`** steady and never drops
+      below **`126,352 B` (`123.4 KiB`)** minimum (`ota_worker` stack HWM
+      `9,728 B` free of `16,384 B`).
+    - Any failed upload (`400` missing `.sig`, `403` bad `.sig`), failed pull, or
+      120 s `UploadWindow` idle timeout persists an `OtaBootResult` and
+      auto-reboots back to `BootMode::Normal`, restoring BLE (`Active` +
+      advertising) and `/ws/echenon/live`.
+  - **PSRAM TLS/lwIP offload (`#321`):** `hardware/ex3-waveshare-nano/sdkconfig.defaults`
+    enables `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` and
+    `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y` while keeping NimBLE
+    (`CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y`) and flash-writing / OTA task
+    stacks in internal DRAM for SPI XIP-cache safety.
+  - **Gate 1–3 cryptographic & anti-rollback verification:** Single-repo hosting
+    at `https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json`
+    with strict `esp_crt_bundle` TLS (no `setInsecure()`), dedicated RSA-2048
+    signing (`include/publicKey.hpp` `.rodata` public key, gitignored
+    AES-256-encrypted `private_key.pem`), SHA-256 binary digest, Gate 3
+    `esp_app_desc_t.version` validation (via `.pio/ota_project_ver.cmake` in root
+    `CMakeLists.txt`), `-DSECURITY_VERSION=1` anti-rollback, and
+    `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` blessing strictly in
+    `BootMode::Normal` (with verified `confirm: "ROLLBACK"` rollback).
+  - **Track 3 E2E verification & upstream follow-up:** Verified end-to-end on
+    `ex3-waveshare-nano` (`v0.3.0-dev.60` / `v0.3.0-dev.61`), including
+    dual-partition 5-minute full-workload coexistence soaks (`app0`: `300.58 s`,
+    `600` WS frames, `0` faults; `app1`: `300.37 s`, `599` WS frames, `0 B` DRAM
+    drift, `0` faults). One non-blocking upstream issue was filed as
+    [`cblabs-org/esp32-app-foundation#344`](https://github.com/cblabs-org/esp32-app-foundation/issues/344)
+    (invoking mutating MCP tool `ota_check_now` over HTTP overflows the `8,192 B`
+    `httpd` stack during synchronous TLS handshake; Echenon ships with MCP
+    `readOnly: true` by default and `POST /api/ota/check` runs cleanly).
 
 **NimBLE connection parameters.** BLEManager applies them from `BLEConfig`:
 
@@ -2087,7 +2195,7 @@ the coexistence arbiter works per event type and priority.
 | Initial `/ride` load | ~15 KB gzipped | FTMS may miss one notification | Acceptable; happens before riding |
 | Portal tab navigation | ~5 KB per tab script | Negligible | gzip + PROGMEM assets |
 | Strava upload | ~30–50 KB `tcx.gz` over HTTPS | 2–3 FTMS notifications may jitter | Runs after the session ends |
-| OTA update | ~1.5 MB sustained | BLE paused | Rider is not riding |
+| OTA update | ~1.9 MB sustained (`PullUpdate` / `UploadWindow`) | BLE disabled (`BootMode::OtaMaintenance`, `bleInUse() == false`) | Active-ride deferral (`#226`) blocks OTA during rides; Dedicated OTA Maintenance Boot reclaims `+93 KB` DRAM and restores BLE on return to `Normal` |
 
 **Coexistence verification.** PR-03 (HR relay) and PR-05 (FTMS) each run a
 progressive check of the scenario below at their own configuration. The final
@@ -3092,14 +3200,17 @@ build_flags =
     -DBOARD_HAS_PSRAM
     -DARDUINO_USB_MODE=1
     -DARDUINO_USB_CDC_ON_BOOT=1
-    -D WITH_OTA            ; from PR-04a
-    -D WITH_HR_RELAY       ; from PR-03
-    -D WITH_FTMS           ; from PR-05
-    -D WITH_SESSION        ; from PR-06
-    -D WITH_STRAVA         ; from PR-06
+    -DWITH_ENCODER
+    -D WITH_OTA            ; enabled in PR-23 (closes PR-04a)
+    -DWITH_HR_RELAY        ; from PR-03
+    -DWITH_FTMS            ; from PR-05
+    -DWITH_SESSION         ; from PR-06
+    -DWITH_STRAVA          ; from PR-06
+    -DWITH_TIME
 lib_deps =
     ${env:echenon_base.lib_deps}
     ${ble.lib_deps}
+    OTAUpdateManager
 
 ; ── Host-side unit tests (pattern: framework/template-app env:native) ──
 [env:native]
@@ -3140,12 +3251,22 @@ lib_ignore = U8G2Display, LVGLDisplay, OTAUpdateManager
   application `WITH_*` flags. Each flag is added by the PR shown in its
   comment. `WITH_ENCODER`, `WITH_MOTOR_CONTROL` and `WITH_ERG` are added by
   PR-07 and PR-08 in a MITM build.
-- **SDK config chain.** The project-root `sdkconfig.defaults` holds the
-  project-level defaults. The framework's `sync_sdkconfig.py` pre-script keeps
-  it in step with the framework root file, as it does for the template app.
-  The framework BLE defaults follow, and the target's own
-  `sdkconfig.defaults` comes last, so the target's octal-PSRAM, 16 MB flash,
-  USB-console and NimBLE slot settings win.
+- **SDK config chain & Gate 3 `PROJECT_VER`.** The project-root
+  `sdkconfig.defaults` holds the project-level defaults (including
+  `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, PR-29 mbedTLS tuning with
+  `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y`, and
+  `CONFIG_ESP_TASK_WDT_PANIC=y`). The framework's `sync_sdkconfig.py`
+  pre-script keeps it in step with the framework root file, as it does for the
+  template app. The framework BLE defaults (`CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y`)
+  follow, and `hardware/ex3-waveshare-nano/sdkconfig.defaults` comes last, so
+  the target's octal-PSRAM, 16 MB flash, USB-console, NimBLE slot settings, and
+  PSRAM TLS/lwIP offload flags (`CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y`,
+  `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y`, `#321`) win. Root `CMakeLists.txt`
+  includes `.pio/ota_project_ver.cmake` immediately before
+  `include($ENV{IDF_PATH}/tools/cmake/project.cmake)` so `inject_version.py`
+  propagates `BUILD_VERSION` into `esp_app_desc_t.version` (Gate 3) alongside
+  `-DSECURITY_VERSION=1` and dual `6 MiB` OTA slots in
+  `hardware/ex3-waveshare-nano/partitions.csv`.
 - **Verification.** PR-01 WO1 proves the env builds against the bumped
   submodule, including that `-I .` resolves `BOARD_HEADER` and that the
   pre-scripts run correctly from the project root.
@@ -3570,8 +3691,8 @@ fitted.
 | 3.1b | Inspect GPIO 43/44. | Unconnected and marked reserved (UART0). |
 | 3.2 | Echelon class with knob changes (UC1). | Class, resistance changes and motor behaviour identical to stock; ride page tracks cadence and level. |
 | 3.3 | Compare console behaviour with and without the board. | No difference at power-on, during rides or in sleep (taps are invisible). |
-| 3.4 | Manual OTA from the System tab. | Update applies; device reboots into the new firmware. |
-| 3.5 | Reboot, then factory reset. | `autoCheck` is `false` after each; no automatic update at boot. |
+| 3.4 | Signed Push-OTA & Pull-OTA via Dedicated OTA Maintenance Boot (`PR-23` Track 3 E2E, [`pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md)). | ✅ **Verified (`WO-23.3`, closes `PR-04a`):** Normal-boot upload rejected (`409 ota_boot_required`); `prepareUpload` / `install` enter `BootMode::OtaMaintenance` (`+93,344 B` DRAM, `bleInUse() == false`); missing/bad `.sig` (`400`/`403`) & 120 s timeout recover cleanly via `OtaBootResult`; valid signed push & live HTTPS pull (`dev.60 → dev.61`) pass Gate 3 + SHA-256 + RSA-2048 and bless only in `BootMode::Normal`; `confirm: "ROLLBACK"` reverts `app1 → app0`; dual-partition 5-min soaks pass with `0` faults. |
+| 3.5 | Boot guard & active-ride deferral (`#226`). | ✅ **Verified (`WO-23.3` & 276 native tests):** `autoCheck = true` (daily `03:00`) with `checkOnBoot = false` (no boot-time flash); `ACTIVE`/`PAUSED` sessions veto `prepareUpload` (`409 ota_deferred`), cadence `> 0 RPM` and pending uploads defer auto-OTA, while manual `POST /api/ota/check` bypasses deferral cleanly. |
 
 **PR-05 — FTMS telemetry (fly-wire rig is sufficient):**
 
@@ -3651,7 +3772,7 @@ fitted.
 | 7.4 | Dual-app: Xert EBC + Zwift (visuals) over read-only FTMS. | Both receive telemetry; neither can change resistance. |
 | 7.5 | Ride in Zwift, which also uploads to Strava. | Echenon auto-upload disabled for the session, or Strava reports a duplicate that Echenon treats as success. |
 | 7.6 | Power-cycle mid-ride. | Reboot; session recovered; no corruption. |
-| 7.7 | Manual OTA. | Update applies; new version runs; no automatic check at boot. |
+| 7.7 | Signed OTA (push, HTTPS pull, rollback & deferral). | ✅ Verified in `PR-23` Track 3 E2E ([`pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md)): updates apply via `BootMode::OtaMaintenance`, bless in `Normal` boot, rollback cleanly, skip boot-time check (`checkOnBoot = false`), and defer during active rides. |
 | 7.8 | UC1–UC3 end-to-end runs from [`docs/use_case_analysis.md`](docs/use_case_analysis.md). | Each use case passes on the installed passive tap board. |
 | 7.9 | **P12 Split-Screen Acceptance**: Open `/ride` on the Lenovo Tab P12 in Android split-screen with the Echelon app. | Metrics update at 2 Hz; session start/stop works from the ride page; PWA "Add to Home Screen" installs and launches in standalone mode. |
 
@@ -3675,7 +3796,12 @@ Test 7.2 (mode switching) moved to §15.12 (v2).
 - **v2:** pot calibration differs between console-referenced and standalone
   (replica-referenced) operation. Echenon keeps both, but a change of console
   connection state needs the matching calibration to exist.
-- OTA is manual-only until framework issue #226 lands.
+- **HTTP MCP `ota_check_now` stack depth (upstream `#344`):** Calling the
+  mutating MCP tool `ota_check_now` over HTTP (`POST /api/mcp`) overflows the
+  `8,192 B` `httpd` task stack during synchronous TLS handshake
+  ([`cblabs-org/esp32-app-foundation#344`](https://github.com/cblabs-org/esp32-app-foundation/issues/344)).
+  Non-blocking in production because Echenon ships with MCP `readOnly: true` by
+  default and `POST /api/ota/check` executes cleanly.
 - **v2:** any BLE Central in range can take FTMS control.
 
 ### 15.12 PR-13 — Phase 7: v2 Integration and Release — v2
@@ -3878,22 +4004,33 @@ on its own.
 
 ---
 
-### Journey 7 — OTA Firmware Update (Manual)
+### Journey 7 — Wireless OTA Firmware Update (HTTPS Pull-OTA & Portal Upload)
 
-> Update the firmware without opening the console.
+> Update the firmware wirelessly without opening the console.
 
 > [!NOTE]
-> Automatic OTA is **disabled** (`autoCheck = false`, forced after config load
-> and after factory reset) until framework
-> [issue #226](https://github.com/cblabs-org/esp32-app-foundation/issues/226)
-> adds a boot-time guard. Without it, an update could start mid-warm-up.
+> Production firmware (`PR-23`, `framework` PR #343 `fb548c85`) enables daily
+> `03:00` automatic update checks (`autoCheck = true`, `checkOnBoot = false`)
+> gated by the active-ride deferral check (`#226` — never interrupts an active
+> or paused ride, crank rotation, or pending cloud upload). Both automatic
+> pull-OTA and manual portal uploads execute inside **Dedicated OTA Maintenance
+> Boot (`BootMode::OtaMaintenance`)** with BLE disabled (`+93 KB` internal DRAM
+> headroom) and full RSA-2048 + SHA-256 + Gate 3 verification.
 
 1. Open `http://echenon.local` → **System** tab (logged in).
-2. Click **Check for Updates**.
-3. If an update is available, review the changelog and click **Update**.
-4. BLE pauses; a progress bar shows download and verification; Echenon
-   reboots.
-5. The dashboard reconnects; the new firmware is running.
+2. Click **Check for Updates** (`POST /api/ota/check` — non-flashing, safe even
+   while inspecting status).
+3. If an update is available, review the release notes and click **Install**
+   (`POST /api/ota {"action":"install"}`) — or click **Upload Firmware** to
+   trigger `prepareUpload` and upload a signed `.bin` + `.sig` pair.
+4. Echenon flushes active state (`preRebootForOta`), reboots into
+   `BootMode::OtaMaintenance` (BLE off, `+93 KB` DRAM free), streams and
+   verifies the signed firmware, and reboots into the updated partition.
+5. On return to `BootMode::Normal`, Echenon blesses the new firmware
+   (`markAppValid()`), restores BLE FTMS/HR and `/ws/echenon/live`, and the
+   dashboard reconnects on the new version. If verification fails or an upload
+   window times out after 120 s, Echenon automatically returns to the previous
+   working firmware and surfaces the error on the System tab.
 
 No USB cable, no laptop, no console disassembly: the ESP32 stays inside the
-bike permanently.
+bike permanently (with `SW0` + USB-C retained for bench recovery).

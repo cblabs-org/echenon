@@ -49,10 +49,14 @@ Echenon turns your **Echelon EX-3** indoor bike into an open, self-contained tra
 - **Autonomous Ride Recording & Multi-Sink Cloud Sync:**
   - Automatically starts recording on sustained pedalling, buffers 1 Hz anti-aliased `RideRecord` telemetry in 8 MB OPI PSRAM with 30 s LittleFS crash-recovery checkpoints (`/ride_active.bin`), and streams gzipped `.tcx.gz` files (`TCXGenerator`) with 1 Hz `<Watts>` and `<Speed>` extensions.
   - Multi-sink background `UploadQueue` (`IDataSource`) with `BLEManager::ScanInhibit` radio coexistence pushes completed sessions to **Strava** (`StravaUploader`, BYOA OAuth 2.0 — setup guide includes a one-click `/icon-512.png` download of the Concept A app icon, also at [`docs/assets/echenon-icon-512.png`](docs/assets/echenon-icon-512.png)), **Intervals.icu** (`IntervalsIcuUploader`, API key), and **Wahoo Cloud** (`WahooUploader`, BYOA OAuth 2.0), plus optional LittleFS `.ride.gz` persistence (`RidePersistence`).
+- **Signed Wireless OTA Updates (`WITH_OTA` & Dedicated OTA Maintenance Boot):**
+  - Supports **signed HTTPS Pull-OTA** (single-repo manifest at `cblabs-org/echenon` `main` with strict `esp_crt_bundle` TLS, RSA-2048 + SHA-256 + Gate 3 `esp_app_desc_t.version` + `SECURITY_VERSION=1` anti-rollback) and **manual portal `.bin` + `.sig` uploads** without opening the console housing.
+  - Daily `03:00` auto-check (`autoCheck = true`, `checkOnBoot = false`) is gated by a zero-heap **active-ride deferral check (`#226`)** that vetoes OTA whenever a session is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending.
+  - Both pull and portal uploads reboot into **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`)** with BLE disabled (`+93 KB` internal DRAM headroom, `126 KB` min DRAM during live TLS streaming), automatic rollback protection (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, blessed strictly in `BootMode::Normal`), and automatic `OtaBootResult` recovery back to normal operation if verification fails or an upload window times out.
 - **Live Web Cockpit (`/ride`), Portal & JSON-RPC MCP Tools (`/api/mcp`):**
   - **Standalone `/ride` page** (installable as a mobile/tablet split-screen PWA via `/manifest.json` with Concept A `"Telemetry Dial"` icons `/icon-192.png`, `/icon-512.png`, `/favicon.svg`, and `/favicon.ico`) with 2 Hz WebSocket telemetry (`/ws/echenon/live`), rolling 5-minute power chart, HR zones, session start/pause/resume/stop controls, and multi-sink sync prompts (`"Save to device and sync to connected apps"`), backed by `SessionOverlay` REST routes (`/api/session/*`, `/api/upload/*`, `/api/strava/*`, `/api/intervals/*`, `/api/wahoo/*`).
-  - **Main Web Portal (`http://echenon.local`)** with live dashboard, Calibration Wizard, Power Tuning, Stored Rides history (`/stored_rides.js`), and Diagnostics event/run viewer (`DiagnosticsRoutes`), protected by **`AuthManager` portal authentication** (`WO-09.1`).
-  - **Model Context Protocol (`POST /api/mcp` via `IMCPContributor`):** Exposes structured JSON-RPC tools (`echenon_get_telemetry`, `echenon_calibration`, `echenon_recalibration`, `echenon_upload_power_table`, `echenon_set_ftms_smoothing`, plus `echenon_rig_status` and `echenon_rig_command` when built with `-DWITH_CALIBRATION_RIG` — migrated 100% off legacy HTTP endpoints).
+  - **Main Web Portal (`http://echenon.local`)** with live dashboard, Calibration Wizard, Power Tuning, Stored Rides history (`/stored_rides.js`), System OTA management, and Diagnostics event/run viewer (`DiagnosticsRoutes`), protected by **`AuthManager` portal authentication** (`WO-09.1`).
+  - **Model Context Protocol (`POST /api/mcp` via `IMCPContributor`):** Exposes structured JSON-RPC tools with static flash-resident schemas (`#320`: `echenon_get_telemetry`, `echenon_calibration`, `echenon_recalibration`, `echenon_upload_power_table`, `echenon_set_ftms_smoothing`, plus `echenon_rig_status` and `echenon_rig_command` when built with `-DWITH_CALIBRATION_RIG` — migrated 100% off legacy HTTP endpoints).
 
 ---
 
@@ -84,7 +88,7 @@ Full circuit schematics, pin-by-pin wire colour tables, and multimeter checklist
    git clone --recurse-submodules https://github.com/cblabs-org/echenon.git
    cd echenon
    ```
-   *(Note: Echenon builds on the public [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) submodule (`v1.0.0-beta.2`) under `framework/`.)*
+   *(Note: Echenon builds on the public [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) submodule pinned to **PR #343** (`fb548c85`, tree-identical to `v1.0.1-beta.9`) under `framework/`.)*
 3. **Isolate `VIN` (`SW0` → USB) & Flash Over USB-C:**
    Verify `SW0` is in the **USB / VIN-OFF** position (or the board is unplugged from the bike), seat `U1` into `J5`, connect a USB-C data cable, and flash both the firmware and LittleFS portal image:
    ```bash
@@ -98,15 +102,33 @@ Full circuit schematics, pin-by-pin wire colour tables, and multimeter checklist
 
 ---
 
+## Wireless OTA Updates & Maintainer Release Workflow (`WITH_OTA`)
+
+Once initially flashed over USB-C, routine firmware updates do **not** require opening the console housing or flipping `SW0`:
+
+- **Signed HTTPS Pull-OTA (Automatic or On-Demand):** Open `http://echenon.local` → **System** tab to check (`POST /api/ota/check`) and install (`POST /api/ota {"action":"install"}`) signed GitHub Releases published to `cblabs-org/echenon` (`manifest.json` on `main`). Echenon also checks automatically once daily at `03:00` (`autoCheck = true`, `checkOnBoot = false`), automatically deferring if a ride is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending (`#226`).
+- **Manual Portal Upload (Dedicated OTA Maintenance Boot):** From the **System** tab, clicking **Upload Firmware** triggers `POST /api/ota {"action":"prepareUpload"}`, rebooting into `BootMode::OtaMaintenance` (`120 s` upload window, BLE disabled, `+93 KB` internal DRAM headroom) to accept a signed `firmware-ex3-waveshare-nano.bin` + `.sig` pair. Direct uploads in normal mode are rejected (`HTTP 409`), and unsigned/tampered binaries or timeouts auto-recover cleanly to normal operation.
+- **USB-C Bench Recovery (`SW0`):** Initial flashing, LittleFS web-portal updates (`-t uploadfs`), and bench recovery use USB-C with **`SW0` flipped to `USB / VIN-OFF`**.
+- **Maintainer RSA-2048 Release Signing (`deploy_release.py`):** Firmware images are signed with Echenon's AES-256-encrypted RSA-2048 private key (`private_key.pem` at project root, `chmod 600`, gitignored; matching public key compiled into `include/publicKey.hpp`). After tagging and clean-building `ex3-waveshare-nano`, clear any stale files from `./release/` and publish a signed release + `manifest.json` / `manifest.json.sig`:
+  ```bash
+  rm -f release/*.bin release/*.sig release/*.sha256
+  python3 framework/scripts/deploy_release.py \
+      --local \
+      --private-key private_key.pem \
+      --boards ex3-waveshare-nano \
+      --repo cblabs-org/echenon
+  ```
+  *(Pass `--passphrase-env <VAR>` for non-interactive key-manager signing, or omit it for an interactive OpenSSL prompt. After pushing `manifest.json` to `main`, allow up to 300 s for `raw.githubusercontent.com` Fastly CDN propagation before triggering an OTA check. Track 3 E2E evidence is recorded in [`docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md).)*
+
+---
+
 ## Known Beta Limitations & Roadmap (`v1` → `v2`)
 
 1. **Passive Read-Only Tap in `v1` (No ERG / Active Resistance Control Yet):**
    - The `v1` board is strictly an inline passive observer. You adjust resistance manually with the red handlebar knob while Echenon broadcasts live watts, cadence, resistance level, and heart rate over BLE FTMS (`0x1826`). Closed-loop motor control (`ERG` mode, FTMS Control Point `0x2AD9`, HR-zone auto-resistance, and console-off standalone mode) is planned for the **v2 Active Intercept (MITM) Board**.
-2. **`WITH_OTA` Disabled in `v0.3.0-beta.1` (USB-C Updates Only):**
-   - Over-the-air firmware updating (`WITH_OTA`) is intentionally disabled in `v0.3.0-beta.1` while upstream framework OTA boot-guard hardening is finalised. All firmware and LittleFS updates during beta are performed over **USB-C with `SW0` flipped to `USB / VIN-OFF`**.
-3. **Stock Console Motor Control & Power-Off Best Practice:**
+2. **Stock Console Motor Control & Power-Off Best Practice:**
    - Because the stock EX-3 console drives the motor directly in `v1`, stock console firmware quirks remain unchanged (including the stock EX-3 behaviour where unplugging power while parked at a high resistance level can misindex the console's step counter). Echenon detects out-of-range potentiometer travel (`RunawayDetector`) and logs a portal alert, but passive hardware cannot cut motor power. **Best practice:** return the knob to **Level 1** before unplugging the bike.
-4. **Verified Bike Model Scope:**
+3. **Verified Bike Model Scope:**
    - Verified on the **Echelon EX-3** (`ECHEX-3` / `S1001O-A03` console PCB). Other Echelon Connect models (EX-1, EX-4s, EX-5, Sport) may share similar harness pinouts but are currently untested — hardware reports and pull requests are welcome!
 
 ---
