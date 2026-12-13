@@ -4,6 +4,7 @@ wo_id: WO-23.5
 pr_id: PR-23
 title: Framework Submodule Bump to v1.0.1-beta.6 (0cc9108e) & Build Verification
 complexity: standard
+depends_on: []
 status: COMPLETED
 allowed_files:
 - framework

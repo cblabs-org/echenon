@@ -4,6 +4,7 @@ wo_id: WO-23.1
 pr_id: PR-23
 title: Framework Bump, Build/SDKConfig Hardening & RSA-2048 Key Generation
 complexity: standard
+depends_on: []
 status: COMPLETED
 allowed_files:
 - framework

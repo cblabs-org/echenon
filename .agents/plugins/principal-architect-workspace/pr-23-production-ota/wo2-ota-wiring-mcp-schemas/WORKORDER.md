@@ -5,6 +5,7 @@ pr_id: PR-23
 title: OTA Application Wiring, Active-Ride Deferral, BLE Coexistence & Flash-Resident
   MCP Schemas
 complexity: standard
+depends_on: []
 status: COMPLETED
 allowed_files:
 - src/main.cpp
