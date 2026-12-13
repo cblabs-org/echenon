@@ -4,7 +4,7 @@ wo_id: WO-23.6
 pr_id: PR-23
 title: Framework Submodule Bump to v1.0.1-beta.7 (d795a9aa) & Build Verification
 complexity: standard
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 forbidden_files:
@@ -28,7 +28,19 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: a227cdaaacd4a705b19f130f7d7bc62091fd3596558b2a72c70524129e209e36
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_16638d551cda
+  commit_sha: bce7bdc1e41d8d6310f07cff81b0d9d1060b74c6
+  files_modified:
+  - framework
+  verification_summary: 'pio test -e native --verbose: ================ 276 test cases:
+    276 succeeded in 00:00:00.486 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-23.6 — Framework Submodule Bump to v1.0.1-beta.7 (`d795a9aa`) & Build Verification
