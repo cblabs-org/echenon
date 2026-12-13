@@ -23,9 +23,6 @@
 ### [docseed-5c68dcae] EX-3 internal sensors, looms, connectors and actuators: [`docs/ex3_specification.md`](docs/ex3_specification.md)
 `invariant · kind: semantic · anchors: docs/ex3_specification.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
-### [docseed-62da0984] OTA is manual-only until framework issue #226 lands (§8.5). For **`v0.3.0-beta.1`**, `WITH_OTA` is intentionally omitted/disabled in `platformio.ini` while framework OTA undergoes stabilisation; beta firmware updates are performed over **USB-C** with the mechanical `SW0` `VIN`/`USB-C` interlock set to USB ([`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
-`invariant · kind: semantic · anchors: platformio.ini, docs/beta-build-guide.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
-
 ### [docseed-678b3000] The cadence, potentiometer and encoder signals operate at 3.3 V logic (see [`docs/ex3_specification.md` §10](docs/ex3_specification.md#10-voltage-summary)). They reach the ESP32 only through series resistors (§4.4).
 `invariant · kind: semantic · anchors: docs/ex3_specification.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 

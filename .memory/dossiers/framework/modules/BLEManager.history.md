@@ -1,4 +1,4 @@
-# framework/modules/BLEManager
+# framework/modules/BLEManager (History)
 
 ## Invariants & contracts
 

@@ -44,9 +44,6 @@
 ### [docseed-568c71d3] **Auto-Start (`4.1`):** With `auto_start_enabled: true` (`GET /api/session/status`), pedal continuously for `> 5 s`. Verify `/ws/echenon/live` transitions `session_state: "IDLE" -> "ACTIVE"` and `session_elapsed_s` increments at 1 Hz.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
-### [docseed-5c1d6641] **Power:** VIN **or** USB, never both (below). **Manual OTA** for routine updates (§8.5, PR-04a; for **`v0.3.0-beta.1`**, `WITH_OTA` is intentionally disabled in `platformio.ini` and beta updates are performed over **USB-C** with the mechanical `SW0` `VIN`/`USB-C` interlock set to USB). UART0 pads left free.
-`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
-
 ### [docseed-73a5436e] Replay the same `/api/strava/callback` URL in the browser and confirm it returns `HTTP 403 Forbidden` (single-use `state` consumed).
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
@@ -103,9 +100,6 @@
 
 ### [docseed-f89b5b84] **Inactivity Auto-End (`4.4`) or Manual End (`4.2`):** Stop pedalling for `180 s` (or click **End Session**). Verify trailing zero-cadence records from the final stop are stripped and the completed ride appears in `GET /api/session/history`.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
-
-### [docseed-fa409e1c] **SDK config chain.** The project-root `sdkconfig.defaults` holds the project-level defaults. The framework's `sync_sdkconfig.py` pre-script keeps it in step with the framework root file, as it does for the template app. The framework BLE defaults follow, and the target's own `sdkconfig.defaults` comes last, so the target's octal-PSRAM, 16 MB flash, USB-console and NimBLE slot settings win.
-`invariant · kind: semantic · anchors: sdkconfig.defaults · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-fccc16af] Trigger **Upload to Strava** (`POST /api/session/upload?id=<id>`) or end a ride with auto-upload enabled:
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
