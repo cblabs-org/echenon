@@ -28,7 +28,7 @@ required_skills:
 verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
-spec_hash: fbeaaed7d56236ad303e3b3e9cf20c86d8e7de30a58070e74b4227dcca6932c4
+spec_hash: 330c7cc8e4765ac685f88478322d429cd0a86c8ce06f39be40674ed800637e0c
 completion: null
 ---
 
@@ -36,9 +36,11 @@ completion: null
 
 ## 1. Role & Objective
 
-Execute **Track 3** of `framework/docs/developer/ota-e2e-test-plan.md` from **Phase 0** on `ex3-waveshare-nano` running `framework` **`v1.0.1-beta.6`** (`0cc9108e1a425bf1faa0d4c5dc275a594df59523`, landed by `WO-23.5`) under Echenon's full production workload (Wi-Fi + BLE FTMS/HR peripheral+central + Portal WebSocket `/ws/echenon/live` + Session/Uploaders + `OTAUpdateManager`), benchmark `BLEOtaMode::Pause` vs `BLEOtaMode::FullTeardown` (`#230`) to lock the data-backed default in `src/main.cpp` if needed, run 5-minute stability soaks on both `app0` and `app1`, and commit captured evidence under `docs/measurements/phase3/evidence/`.
+Execute **Track 3** of `framework/docs/developer/ota-e2e-test-plan.md` from **Phase 0** on `ex3-waveshare-nano` running `framework` **`v1.0.1-beta.7`** (`d795a9aa5ea17d139f22451fae187f139cd53b11`, upstream PR #342 fixing `#340`, landed by `WO-23.6`) under Echenon's full production workload (Wi-Fi + BLE FTMS/HR peripheral+central + Portal WebSocket `/ws/echenon/live` + Session/Uploaders + `OTAUpdateManager`), benchmark `BLEOtaMode::Pause` vs `BLEOtaMode::FullTeardown` (`#230` & `#340`) to lock the data-backed default in `src/main.cpp` if needed, run 5-minute stability soaks on both `app0` and `app1`, and commit captured evidence under `docs/measurements/phase3/evidence/`.
 
-> **Charter Amendment Notice (2026-12-07):** Prior Track 3 evidence captured on `919eb4ce` firmware (`v0.3.0-dev.52`/`v0.3.0-dev.53`, which hit upstream `#336` and `#337`) is **void**. Track 3 restarts cleanly from Phase 0 on `v1.0.1-beta.6` (`0cc9108e`) using fresh tags starting at **`v0.3.0-dev.54+`**.
+> **Charter Amendment Notices:**
+> - **2026-12-07:** Prior Track 3 evidence captured on `919eb4ce` (`v0.3.0-dev.52`/`v0.3.0-dev.53`, `#336`/`#337`) is **void**.
+> - **2026-12-13:** Framework bumped to **`v1.0.1-beta.7`** (`d795a9aa`) after `v1.0.1-beta.6` (`v0.3.0-dev.54`–`dev.56`) passed Tests 1, 2, 3A (`Pause`), and 5A (`app1` soak) but hit upstream `#340` (`BLEOtaMode::FullTeardown` deadlock during active `hr_client` central reconnect). Execute clean Track 3 verification on `v1.0.1-beta.7` using fresh tags starting at **`v0.3.0-dev.57+`** (verifying `#340` `FullTeardown` + abort-recovery reboot alongside full Track 3 E2E).
 
 ## 2. Strict Boundary Box & Constraints
 
@@ -56,9 +58,9 @@ Execute **Track 3** of `framework/docs/developer/ota-e2e-test-plan.md` from **Ph
 
 ## 3. Line-Item Instructions
 
-- [ ] **Phase 0 — Baseline Flash (`app0`, Version A on `v1.0.1-beta.6`):**
-  - Tag fresh `v0.3.0-dev.54` (or next sequential `v0.3.0-dev.N` >= `54`) on `HEAD` (post-`WO-23.5` `v1.0.1-beta.6` `0cc9108e`), push tag, run `pio_clean` + `pio_build` (`ex3-waveshare-nano`), flash via `pio_flash`, and capture continuous serial via `pio_serial_monitor`.
-  - Confirm `/api/system` (`firmware_version` == tag, `ota_running_partition == "app0"`, `heap_free`, `dram_max_alloc`, `psram_free`), `/api/ble/status == Active`, and `POST /api/ota {"action":"rollback","confirm":"ROLLBACK"}` -> `HTTP 409`.
+- [ ] **Phase 0 — Baseline Flash (`app0`, Version A on `v1.0.1-beta.7`):**
+  - Tag fresh `v0.3.0-dev.57` (or next sequential `v0.3.0-dev.N` >= `57`) on `HEAD` (post-`WO-23.6` `v1.0.1-beta.7` `d795a9aa`), push tag, run `pio_clean` + `pio_build` (`ex3-waveshare-nano`), flash via `pio_flash`, and capture continuous serial via `pio_serial_monitor`.
+  - Confirm `/api/system` (`firmware_version` == tag, `ota_running_partition == "app0"`, `heap_free`, `dram_max_alloc`, `psram_free`), `/api/ble/status == Active`, and `POST /api/ota {"action":"rollback","confirm":"ROLLBACK"}` -> `HTTP 409` (skip triggering rollback if `app1` holds a prior non-empty image from earlier test runs and document clearly).
 - [ ] **Test 1 — Manual Signed Push-OTA (`app0` -> `app1`, Phase 1):**
   - Build & sign Version B (`release/firmware-ex3-waveshare-nano.bin` + `.sig`).
   - Missing sig -> `HTTP 400` (`"Signature file required"`), BLE returns to `Active`.
