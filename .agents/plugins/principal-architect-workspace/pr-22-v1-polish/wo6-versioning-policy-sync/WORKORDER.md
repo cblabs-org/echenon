@@ -4,7 +4,8 @@ wo_id: WO-22.6
 pr_id: PR-22
 title: Sync Versioning Policy Rule & Flash-Tag-Gate Hook with Framework
 complexity: standard
-status: PENDING
+depends_on: []
+status: COMPLETED
 allowed_files:
 - .agents/rules/03-versioning.md
 - .agents/scripts/flash-tag-gate.py
@@ -26,7 +27,20 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 0145fd4a6367ff123472751f0a437b4c819dc8091fe8acff17d197f9c3da3438
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_16a6dc1cca36
+  commit_sha: ac6e82031f57738bf93ee71b87e8c9260b577cdb
+  files_modified:
+  - .agents/rules/03-versioning.md
+  - .agents/scripts/flash-tag-gate.py
+  verification_summary: 'pio test -e native --verbose: ================ 271 test cases:
+    271 succeeded in 00:00:04.473 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-22.6 — Sync Versioning Policy Rule & Flash-Tag-Gate Hook with Framework

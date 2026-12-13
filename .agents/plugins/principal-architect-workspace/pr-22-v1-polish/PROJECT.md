@@ -65,9 +65,9 @@ work_orders:
   slug: wo6-versioning-policy-sync
   title: Sync Versioning Policy Rule & Flash-Tag-Gate Hook with Framework
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: ac6e82031f57738bf93ee71b87e8c9260b577cdb
 - id: WO-22.4
   slug: wo4-hw-verification-and-ride-evidence
   title: Hardware Verification, Live Asset Check & Installed-Board Ride Evidence
