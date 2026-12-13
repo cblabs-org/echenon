@@ -433,9 +433,12 @@ The first soldered board, built to the DR-1 design
 - **UART0 (GPIO 43/44) left free**, reserved for a future ANT+ add-on.
 - **No resistance control, no interception.** The stock console runaway
   cannot be prevented by this board (v1 known limitation).
-- **Manual OTA enabled and tested** before the board is sealed in the
-  console housing. `autoCheck` is forced to `false` after config load and
-  after factory reset, until framework #226 lands.
+- **Signed wireless OTA (`WITH_OTA`) enabled and verified** (`PR-23`, closing
+  the `WITH_OTA` half of `PR-04a`) before the board is sealed in the console
+  housing: daily `03:00` auto-check (`checkOnBoot = false`) gated by active-ride
+  deferral (`#226`), Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`,
+  `#341`/`#340`) for both HTTPS pull-OTA and portal uploads, and verified
+  rollback.
 
 **Key test:** a stock ride with the board fitted is indistinguishable from
 no board; all sensor taps read correctly; the board fits in the housing.
@@ -481,7 +484,7 @@ are v2 (PR-08).
 ### Go/No-Go Criteria
 
 - [ ] PR-04a: stock ride indistinguishable from no board; taps read correctly; board fits
-- [ ] PR-04a: manual OTA succeeds with the board installed
+- [x] PR-04a / PR-23: signed wireless OTA (pull + portal upload) and rollback succeed with the board installed ([`pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md))
 - [ ] Zwift sees `Echenon-XXXX` and displays live power/cadence
 - [ ] Xert EBC connects and receives data
 - [ ] All three BLE connections coexist: Echelon tablet (HR) + fitness app (FTMS) + ESP32 Central (armband)

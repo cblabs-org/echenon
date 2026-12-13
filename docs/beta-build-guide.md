@@ -299,10 +299,10 @@ Measure resistance ($\Omega$) with your DMM:
 
 ---
 
-## 6. Initial USB-C Flash, WiFi Onboarding & Calibration (`v0.3.0-beta.1`)
+## 6. Initial USB-C Flash, WiFi Onboarding, Calibration & Wireless OTA
 
-> [!IMPORTANT]
-> **OTA Updates Disabled in `v0.3.0-beta.1`:** Over-the-air firmware updating (`WITH_OTA`) is intentionally disabled in the `v0.3.0-beta.1` beta build pending upstream framework hardening. All beta firmware and LittleFS web-asset updates are performed over **USB-C with `SW0` in the `USB / VIN-OFF` position**.
+> [!TIP]
+> **Initial Flash vs Routine Wireless OTA (`WITH_OTA` Enabled):** Use **USB-C with `SW0` in `USB / VIN-OFF`** for the initial firmware + LittleFS (`uploadfs`) flash and bench recovery. Once installed in the console housing, routine firmware updates run wirelessly over **signed HTTPS Pull-OTA** or **Dedicated OTA Maintenance Boot portal upload** (`http://echenon.local` → **System** tab) — no need to reopen the console or unplug bike power.
 
 ### 6.1 Flash Firmware & LittleFS Web Portal Over USB-C
 
@@ -345,15 +345,22 @@ Because every EX-3 actuator cam and potentiometer exhibits slight mechanical off
    - Advance to the prompted intermediate checkpoints (e.g., **Level 10**, **Level 20**) and **maximum stop (Level 32)**, waiting for the motor to settle at each point before clicking **Record**.
 3. Click **Save Calibration**. Your calibration curve is persisted to NVS/LittleFS (`ConfigManager`) and immediately applied to `PowerEngine` for both the `/ride` dashboard and **BLE FTMS (`0x1826`)** broadcasts (Zwift, TrainerRoad, Xert EBC, Wahoo SYSTM).
 
+### 6.5 Wireless OTA Updates & Maintainer Signing Workflow
+
+Echenon enables production signed OTA (`WITH_OTA`, `SECURITY_VERSION=1`, `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`) on `cblabs-org/esp32-app-foundation` **PR #343** (`fb548c85`, tree-identical to `v1.0.1-beta.9`):
+
+- **Signed HTTPS Pull-OTA:** By default, Echenon checks `https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json` daily at `03:00` (`autoCheck = true`, `checkOnBoot = false`), deferring automatically if a ride session is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending (`#226`). You can also trigger an on-demand check and install from **`http://echenon.local` → System**.
+- **Manual Portal Upload (Dedicated OTA Maintenance Boot):** To flash a locally signed build over Wi-Fi, click **Upload Firmware** on the **System** tab (`POST /api/ota {"action":"prepareUpload"}`). Echenon reboots into `BootMode::OtaMaintenance` (BLE disabled, `+93 KB` internal DRAM headroom, `120 s` upload window) and requires both `firmware-ex3-waveshare-nano.bin` and its RSA-2048 `.sig` file. Unsigned or corrupted images fail closed (`400`/`403`) and auto-return to normal operation; newly flashed images are blessed (`markAppValid()`) strictly on a healthy `BootMode::Normal` boot and can be reverted via verified rollback (`confirm: "ROLLBACK"`).
+- **USB-C Recovery:** Keep `SW0` and the USB-C port accessible if you ever need to re-flash LittleFS (`pio run -e ex3-waveshare-nano -t uploadfs`) or recover a board on the bench — always flip `SW0` to **USB / VIN-OFF** before attaching USB-C.
+- **Maintainer RSA-2048 Signing (`deploy_release.py`):** Clean-build the tagged firmware (`pio run -e ex3-waveshare-nano -t clean && pio run -e ex3-waveshare-nano`), clear stale assets in `./release/`, and publish signed artifacts with `framework/scripts/deploy_release.py --local --private-key private_key.pem --boards ex3-waveshare-nano --repo cblabs-org/echenon` (matching public key in `include/publicKey.hpp`).
+
 ---
 
-## 7. Known v1 Beta Limitations (`v0.3.0-beta.1`)
+## 7. Known v1 Limitations
 
 1. **Passive Read-Only Tap (No BLE FTMS ERG / SIM Motor Control):**
    - The v1 hardware does **not** split the motor wires or include an H-bridge driver. You adjust resistance manually using the bike's red handlebar knob while Echenon broadcasts live power (W) and cadence (RPM) over BLE FTMS (`0x1826`) and relays heart rate (`0x180D`). Active motor control (`ERG` / `SIM` modes) is reserved for the future **v2 Active Intercept Board (DR-2)**.
 2. **Stock Echelon Console Retains Motor Control (Including Stock Power-Off Quirk):**
    - Because the stock console drives the motor directly in v1, the factory EX-3 console firmware behaviour remains unchanged — including the known stock EX-3 quirk where powering down or resetting the console when parked above Level 1 can cause the console to misindex its internal step counter. Echenon's firmware automatically detects out-of-range potentiometer travel (runaway detection) and surfaces a warning in the portal, but v1 passive hardware cannot physically interrupt the console's motor wires. **Best practice:** return the resistance knob to **Level 1** before unplugging the bike after a ride.
-3. **USB-C Firmware Updates Only in `v0.3.0-beta.1` (`WITH_OTA` Deferred):**
-   - Wireless OTA updates (`WITH_OTA`) are disabled in `v0.3.0-beta.1`. Keep the console faceplate screws accessible (or route the `SW0` switch and USB-C port where you can reach them) so you can flip `SW0` to **USB / VIN-OFF** and update over USB-C when subsequent beta builds are released.
-4. **Target Hardware Scope:**
+3. **Target Hardware Scope:**
    - Verified specifically on the **Echelon EX-3** (`ECHEX-3` / `S1001O-A03` console PCB) with the **Waveshare ESP32-S3-Nano** (`ESP32-S3R8`, 16 MB Flash / 8 MB OPI PSRAM).

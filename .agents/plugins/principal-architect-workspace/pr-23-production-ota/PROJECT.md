@@ -68,9 +68,9 @@ work_orders:
   slug: wo4-doc-sync
   title: Documentation Sync (SPEC.md, README.md, CHANGELOG.md, docs/)
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: f173494dc75c8d4655390fec20dedecf52e44cf4
 ---
 
 # PR-23 — Production OTA, BLE Coexistence & Track 3 E2E Verification
