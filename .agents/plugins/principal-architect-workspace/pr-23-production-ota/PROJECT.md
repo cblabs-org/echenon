@@ -1,0 +1,131 @@
+---
+schema_version: 1
+charter:
+  pr_id: PR-23
+  programme_id: prog-default
+  slug: pr-23-production-ota
+  title: Production OTA, BLE Coexistence & Track 3 E2E Verification
+  branch: feat/pr-23-production-ota
+  base_branch: feat/pr-22-v1-polish
+  depends_on:
+  - PR-22
+  allowed_modules:
+  - framework
+  - CMakeLists.txt
+  - platformio.ini
+  - .gitignore
+  - hardware/ex3-waveshare-nano/sdkconfig.defaults
+  - include/publicKey.hpp
+  - src/main.cpp
+  - src/echenon/EchenonModule.cpp
+  - src/echenon/EchenonModule.h
+  - test/test_native/
+  - docs/
+  - SPEC.md
+  - README.md
+  - CHANGELOG.md
+  required_skills:
+  - framework-expert
+  - pio-antigravity
+  verification_floor:
+  - pio test -e native --verbose
+  charter_locked: true
+  charter_hash: b1e905f0f5405c2741f3363592f64e3c30388b027bc5fb78e0556007852b3383
+status: PLANNED
+approved_at: null
+github_pr: null
+work_orders: []
+---
+
+# PR-23 — Production OTA, BLE Coexistence & Track 3 E2E Verification
+
+> **Programme:** Echenon Firmware (`Track A, Thread 2` — Production OTA & `v1.0.0` readiness)
+> **Target Base:** `feat/pr-22-v1-polish` (`9a332a0`, stacked on `PR-22` to inherit `WO-22.5`'s `pioarduino 55.03.313` toolchain bump)
+> **Branch:** `feat/pr-23-production-ota`
+> **Upstream Reference:** `cblabs-org/esp32-app-foundation` PR #335 (`919eb4ceb758a5abc017d49f4ecc23aa2cee8d83`, closing `#103`, `#104`, `#226`, `#227`, `#230`, `#320`, `#321`)
+> **Closes:** Remaining `WITH_OTA` half of `PR-04a`
+
+## 1. PR Charter: Scope, Goals, & Non-Goals
+
+### 1.1 Goal & Background
+
+Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` `main` at commit `919eb4ceb758a5abc017d49f4ecc23aa2cee8d83` (or `v1.0.1` tag if cut prior to WO1), enable production signed HTTPS Pull-OTA (`WITH_OTA`), wire BLE-safe memory coexistence and active-ride deferral (`#226`, `#230`, `#320`, `#321`), configure Echenon's dedicated RSA-2048 signing pipeline, and execute **Track 3** on-device E2E verification on `ex3-waveshare-nano` including 5-minute stability soaks on both `app0` and `app1`.
+
+### 1.2 Core Scope & Deliverables
+
+1. **Framework Upgrade & Developer Doc Review:**
+   - Bump the `framework` git submodule from `v1.0.0-beta.4` (`cc05a422`) to `919eb4ceb758a5abc017d49f4ecc23aa2cee8d83` (or `v1.0.1` if tagged before WO1).
+   - Review updated framework references before editing: `framework/docs/developer/ota-update-system.md`, `framework/docs/developer/ota-e2e-test-plan.md` (**Track 3**), `framework/docs/developer/security.md`, and `framework/docs/developer/performance-guide.md`.
+
+2. **Gate 3 `PROJECT_VER` Propagation (`CMakeLists.txt`):**
+   - Include `.pio/ota_project_ver.cmake` immediately **before** `include($ENV{IDF_PATH}/tools/cmake/project.cmake)` in root `CMakeLists.txt` so `framework/scripts/inject_version.py` propagates `BUILD_VERSION` into `esp_app_desc_t.version`:
+     ```cmake
+     if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/.pio/ota_project_ver.cmake")
+         include("${CMAKE_CURRENT_LIST_DIR}/.pio/ota_project_ver.cmake")
+     endif()
+     include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+     ```
+
+3. **`sdkconfig.defaults` — Rollback, PSRAM TLS/lwIP Offload (`#321`) & PR-29 mbedTLS:**
+   - Add `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` and `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y` to `hardware/ex3-waveshare-nano/sdkconfig.defaults`.
+   - Preserve existing `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, PR-29 mbedTLS (`CONFIG_MBEDTLS_DYNAMIC_BUFFER=y`, `CONFIG_MBEDTLS_SSL_KEEP_PEER_CERTIFICATE=n`, `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y`, `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y` — **never** `DEFAULT_NONE=y`, `CONFIG_MBEDTLS_SSL_ALPN=y`, `CONFIG_MBEDTLS_SSL_RENEGOTIATION=n`, `CONFIG_MBEDTLS_CLIENT_SSL_SESSION_TICKETS=n`, `CONFIG_MBEDTLS_SERVER_SSL_SESSION_TICKETS=n`), and `CONFIG_ESP_TASK_WDT_PANIC=y` in root `sdkconfig.defaults`.
+   - Preserve `CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y` (`framework/hardware/_common/sdkconfig.ble.defaults`) and keep flash-writing / OTA task stacks in internal DRAM for SPI XIP-cache safety.
+
+4. **`platformio.ini` Invariants:**
+   - Enable `-D WITH_OTA` and add `OTAUpdateManager` to `lib_deps` in `[env:ex3-waveshare-nano]` (inherited by `-diag` and `-rig` unless overridden; verify all 3 ESP32-S3 envs build cleanly).
+   - Keep `-DBOARD_ID=\"ex3-waveshare-nano\"` (exact match to PlatformIO env name, 18 chars <= `OTAManifest::kMaxBoardIdLen - 1 = 23`), `-DSECURITY_VERSION=1`, and dual `6 MiB` OTA slots in `hardware/ex3-waveshare-nano/partitions.csv`.
+   - Enforce clean rebuilds (`pio_clean` via `pio-antigravity` MCP) between version tags so `esp_app_desc_t.version` stays strictly in sync with `BUILD_VERSION`.
+
+5. **Dedicated RSA-2048 Signing Keys & Single-Repo Release Hosting:**
+   - Generate Echenon's dedicated AES-256-encrypted RSA-2048 keypair (`private_key.pem` at Echenon root, `chmod 600`, gitignored via `*.pem`; `include/publicKey.hpp` committed as null-terminated `const` `.rodata` array).
+   - **Submodule Path Pitfall:** Do **NOT** execute `framework/scripts/generate_keys.sh` directly inside `framework/` — it computes `PROJECT_ROOT="${SCRIPT_DIR}/.."` and would write `private_key.pem` and `include/publicKey.hpp` inside the `framework/` submodule. Invoke OpenSSL/Python targeting Echenon's root so `framework/` stays completely clean.
+   - Store the private key passphrase in `key-manager` under `echenon-ota-signing-passphrase` (`env_var: OTA_SIGN_PASS`) for non-interactive `framework/scripts/deploy_release.py --passphrase-env OTA_SIGN_PASS` signing during Track 3 E2E (owner explicitly authorized this over `03-versioning.md`'s legacy interactive-hang restriction).
+   - Add `release/` to `.gitignore`; always clear stale `*.bin` / `*.sig` / `*.sha256` from `./release/` before every `--local` deploy (`create_release()` globs all assets in `./release/`).
+   - Single-repo `FrameworkConfig` hosting on `cblabs-org/echenon` `main`:
+     - `otaPublicKey`: null-terminated `const` `.rodata` PEM from `include/publicKey.hpp`
+     - `otaManifestUrl = "https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json"` (strict `OTA_CA_BUNDLE` -> `esp_crt_bundle` TLS validation, no `setInsecure()` fallback)
+     - `otaReleaseNotesUrl = "https://github.com/cblabs-org/echenon/releases/tag/{version}"`
+     - `otaToken = nullptr`
+   - **Pre-Merge Track 3 Single-Repo Workflow:** Because `otaManifestUrl` points to `main` while development occurs on `feat/pr-23-production-ota`, run `deploy_release.py` during Track 3 with a clean `main` git worktree (`--releases-dir tmp/releases-main --repo cblabs-org/echenon`) so `manifest.json` + `manifest.json.sig` publish to `main` without polluting `feat/pr-23-production-ota`. After pushing, wait for `raw.githubusercontent.com` Fastly CDN `x-cache: MISS` (300 s TTL) before triggering `/api/ota/check` (do not curl `manifest.json` right before pushing).
+
+6. **Application C++ Wiring (`src/main.cpp` & `EchenonModule`):**
+   - Declare `static OTAUpdateManager otaManager;` at file scope under `#ifdef WITH_OTA`; call `app.registerModule(&otaManager)` before `app.begin(config)`; call `otaManager.begin(app)` and `otaManager.markAppValid()` post-init.
+   - Configure production defaults: `otaManager.setDefaultAutoCheck(true)` and `otaManager.setDefaultCheckOnBoot(false)` (daily `03:00` unattended check gated by active-ride veto; no unexpected boot-time flash on Wi-Fi connect).
+   - Wire active-ride safety veto (`#226`): `otaManager.setDeferralCheck(isRideActiveForOta, nullptr)` (zero-heap static free function, GRAVE-05 compliant) returning `true` (defer) whenever:
+     - `sessionManager.getState()` is `SessionState::ACTIVE` or `SessionState::PAUSED`, **or**
+     - `echenonModule.getCadenceRPM() > 0.0f` (catches pedaling during the 5 s auto-start delay or with auto-start disabled), **or**
+     - `uploadQueue` has an active upload in flight.
+   - Wire `otaManager.setPreRebootHook(preRebootForOta, nullptr)` to flush diagnostics/state cleanly before reboot.
+   - Wire `bleManager.setOtaMode(...)` / `setOtaTeardownThresholdBytes(...)` (`#230`); benchmark both `BLEOtaMode::Pause` and `BLEOtaMode::FullTeardown` during Track 3 on `ex3-waveshare-nano` to lock the data-backed default for Echenon.
+   - Migrate all 5 parameterized MCP tools in `src/echenon/EchenonModule.cpp` (`echenon_calibration`, `echenon_recalibration`, `echenon_upload_power_table`, `echenon_set_ftms_smoothing`, `echenon_rig_command`) from heap `JsonDocument` schemas to static flash-resident `constexpr char[]` JSON Schema literals (`#320`).
+   - Add native unit tests in `test/test_native/` covering active-ride deferral veto logic and MCP schema registration.
+
+7. **Track 3 On-Device E2E Verification (`ex3-waveshare-nano`) & Doc Sync:**
+   - **Headless Target Note:** Per `hardware/ex3-waveshare-nano/board.h:57-58`, Echenon is headless (no LVGL/display). Track 3 runs against Echenon's full production workload (Wi-Fi + BLE FTMS/HR peripheral+central + Portal WebSocket `/ws/echenon/live` + Session/Uploaders + `OTAUpdateManager`).
+   - Execute Track 3 of `framework/docs/developer/ota-e2e-test-plan.md` and commit captured evidence under `docs/measurements/phase3/evidence/`:
+     1. Manual signed push-OTA (`400` missing sig -> `403` bad sig -> immediate `200` retry without reboot -> boots `app1`).
+     2. Verified rollback (`403` wrong token -> `200` `ROLLBACK` -> cleanly reverts to `app0`).
+     3. Two-step live HTTPS pull-OTA (`POST /api/ota/check` -> `POST /api/ota {"action":"install"}`) under both `BLEOtaMode::Pause` and `BLEOtaMode::FullTeardown` (plus abort-after-teardown recovery reboot), capturing internal DRAM & PSRAM telemetry and verifying BLE (`Active` + advertising) and portal/WS recover cleanly post-reboot.
+     4. Active-ride deferral veto verification (simulate active ride/cadence and confirm `setDeferralCheck` defers unattended auto-OTA cleanly).
+     5. 5-minute post-OTA stability soaks on both `app0` and `app1` (zero reboots/TWDT resets, zero BLE/WS faults, steady heap/PSRAM).
+   - Sync `SPEC.md` (§8.5 OTA architecture/deferral), `README.md` (OTA & release workflow), `CHANGELOG.md`, and `docs/`.
+
+### 1.3 Non-Goals
+
+- No edits inside `framework/` source code (submodule bump only; keep `framework/` clean).
+- No changes to sensor acquisition, calibration tables, power physics, or BLE GATT protocols.
+- No addition of LVGL/display modules (`WITH_DISPLAY_U8G2` / `WITH_DISPLAY_LVGL` / `WITH_BUTTONS` remain excluded per `board.h:57-58`).
+
+## 2. Architectural Requirements, Cross-PR Interfaces, & Required Skills/Tools
+
+1. **Governance & Tooling:**
+   - Follow `.agents/rules/03-versioning.md` (Tag -> Clean Build -> Flash) before every hardware upload; only use `dev` tags (`v0.X.Y-dev.N`) autonomously unless user explicitly approves `beta`/`stable` tags.
+   - Use `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`) with `--passphrase-env OTA_SIGN_PASS` for Track 3 `deploy_release.py` runs as authorized by the owner.
+   - Follow `.agents/rules/04-mcp-tooling.md`: use `pio-antigravity` MCP tools (`pio_test`, `pio_build`, `pio_clean`, `pio_size_report`, `pio_flash`, `pio_serial_monitor`) rather than raw `pio` or `esptool` CLI commands.
+2. **GRAVE-05 Compliance:** `isRideActiveForOta` and `preRebootForOta` hooks must be stateless/zero-heap free functions; no `std::function` heap allocations in hot paths or OTA callbacks.
+3. **Submodule & Clean-Build Discipline:** Keep `framework/` free of untracked key/header artifacts; always run `pio_clean` before building a newly tagged version so `esp_app_desc_t.version` matches `BUILD_VERSION`.
+4. **Required Skills:** `framework-expert`, `pio-antigravity` (assigned per Work Order by Tier 2 PA).
+
+## 3. Implementation Plan & Work Order Breakdown
+
+## 4. Outcome & Session Log

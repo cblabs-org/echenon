@@ -1,0 +1,442 @@
+W (3181) WifiManager: No credentials found. Falling back to AP mode.
+I (3185) WifiManager: Starting Access Point (Captive Portal, first-boot setup)...
+I (3187) pp: pp rom version: e7ae62f
+I (3188) net80211: net80211 rom version: e7ae62f
+I (3190) wifi:wifi driver task: 3fcd5d5c, prio:23, stack:6144, core=0
+I (3201) wifi:wifi firmware version: 13f42f3
+I (3201) wifi:wifi certification version: v7.0
+I (3202) wifi:config NVS flash: enabled
+I (3202) wifi:config nano formatting: enabled
+I (3202) wifi:Init data frame dynamic rx buffer num: 32
+I (3203) wifi:Init static rx mgmt buffer num: 5
+I (3203) wifi:Init management short buffer num: 32
+I (3203) wifi:Init dynamic tx buffer num: 32
+I (3203) wifi:Init static tx FG buffer num: 2
+I (3204) wifi:Init static rx buffer size: 1600
+I (3204) wifi:Init static rx buffer num: 4
+I (3204) wifi:Init dynamic rx buffer num: 32
+I (3206) wifi_init: rx ba win: 6
+I (3206) wifi_init: accept mbox: 6
+I (3207) wifi_init: tcpip mbox: 32
+I (3207) wifi_init: udp mbox: 6
+I (3207) wifi_init: tcp mbox: 12
+I (3208) wifi_init: tcp tx win: 16384
+I (3208) wifi_init: tcp rx win: 32768
+I (3208) wifi_init: tcp mss: 1440
+I (3209) wifi_init: WiFi IRAM OP enabled
+I (3209) wifi_init: WiFi RX IRAM OP enabled
+I (3213) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (3255) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (3268) wifi:mode : softAP (80:65:99:a0:da:71)
+I (3269) wifi:Total power save buffer number: 16
+I (3270) wifi:Init max length of beacon: 752/752
+I (3270) wifi:Init max length of beacon: 752/752
+I (3272) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (3277) wifi:Total power save buffer number: 16
+I (3278) WifiManager: softAP('echenon') returned true
+I (3280) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (3282) WifiManager: Access Point 'echenon' is online. IP: 192.168.4.1
+I (3284) Application: AP started (setup) — AuthManager auth bypass enabled
+W (3284) Application: Module [8] (0x3fca8840) tick budget exceeded: 99 ms (budget: 10 ms)
+I (3288) psychic: Server started on port 80
+I (3289) WebServerManager: HTTP server started on port 80
+I (3296) mdns_mem: mDNS task will be created from internal RAM
+I (3299) EchenonModule: mDNS responder started: http://echenon.local
+I (3320) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (3822) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (4324) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (4825) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (5325) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (5827) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (6329) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (6830) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (7330) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (7831) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (8332) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (8832) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (9334) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (9834) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (10334) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (10834) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (11334) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (11835) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (12336) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (12836) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (13336) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (13837) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (14337) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (14837) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (15338) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (15839) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (16339) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (16839) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (17339) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (17839) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (18339) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (18839) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (19341) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (19842) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (20343) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (20844) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (21345) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (21845) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (22345) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (22845) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (23345) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (23846) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (24346) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (24846) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (25346) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (25846) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (26346) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (26848) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (27348) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (27848) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (28239) wifi:new:<1,0>, old:<1,1>, ap:<1,1>, sta:<255,255>, prof:1, snd_ch_cfg:0x0
+I (28241) wifi:station: YY:YY:YY:YY:YY:YY join, AID=1, bgn, 20
+I (28348) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (28724) wifi:<ba-add>idx:2 (ifx:1, YY:YY:YY:YY:YY:YY), tid:0, ssn:2499, winSize:64
+I (28850) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (29156) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (29195) wifi:<ba-add>idx:3 (ifx:1, YY:YY:YY:YY:YY:YY), tid:6, ssn:560, winSize:64
+I (29352) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (29852) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (30354) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (30822) Application: ♥ uptime=30s  free_heap=8373323B  dram=105791B  dram_min=52456B
+I (30855) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+W (31217) Application: Module [0] (0x3fca7134) tick budget exceeded: 11 ms (budget: 10 ms)
+W (31351) Application: Module [0] (0x3fca7134) tick budget exceeded: 12 ms (budget: 10 ms)
+I (31356) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (31836) temperature_sensor: Range [-10°C ~ 80°C], error < 1°C
+I (31858) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (32359) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (32860) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (33203) wifi:mode : sta (80:65:99:a0:da:70) + softAP (80:65:99:a0:da:71)
+I (33204) wifi:enable tsf
+I (33205) WifiManager: Starting async WiFi scan...
+I (33208) wifi:Set ps type: 1, coexist: 0
+
+I (33362) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (33864) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (34365) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (34865) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (35367) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (35868) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (36369) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (36870) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (37315) WifiManager: Scan complete. Found 14 networks.
+I (37371) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (37871) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (38371) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (38871) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (39371) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (39873) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (40373) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (40875) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (41375) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (41876) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (42376) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (42878) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (43378) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (43878) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (44378) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (44878) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (45379) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (45879) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (46380) Application: Precondition unsatisfied: WiFi Station (cause=8, severity=3)
+I (46451) WifiManager: Executing deferred reconnect with new credentials...
+I (46538) wifi:station: YY:YY:YY:YY:YY:YY leave, AID = 1, reason = 2, bss_flags is 33721443, bss:0x3fce0e18
+I (46539) wifi:<ba-del>idx:2, tid:0
+I (46539) wifi:<ba-del>idx:3, tid:6
+I (46540) wifi:new:<1,1>, old:<1,0>, ap:<1,1>, sta:<0,0>, prof:1, snd_ch_cfg:0x0
+I (46541) wifi:Total power save buffer number: 16
+I (46543) wifi:mode : sta (80:65:99:a0:da:70)
+I (46553) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (46553) KeyManager: Successfully stored encrypted key: wifi_password
+I (46555) WifiManager: WiFi password persisted via KeyManager
+I (46557) ConfigManager: Saving config for 'wifi' to /config/mod/wifi.json
+I (46559) wifi:flush txq
+I (46560) wifi:stop sw txq
+I (46560) wifi:lmac stop hw txq
+I (46570) ConfigManager: Config saved for 'wifi'
+I (46570) WifiManager: Credentials saved — deferred reconnect requested
+I (46571) wifi:Deinit lldesc rx mblock:4
+W (46572) httpd_txrx: httpd_sock_err: error in send : 113
+E (46573) psychic: Send response failed (UNKNOWN ERROR)
+I (46573) WifiManager: Deferred restart scheduled
+W (46574) Application: Module [8] (0x3fca884Guru Meditation Error: Core  0 panic'ed (InstrFetchProhibited). Exception was unhandled.
+
+Core  0 register dump:
+PC      : 0x00000000  PS      : 0x00060630  A0      : 0x82123af8  A1      : 0x3fcdf230  
+A2      : 0x3fcda1f0  A3      : 0x3fce2f44  A4      : 0x00000165  A5      : 0x00000165  
+A6      : 0x3fcdcb38  A7      : 0x3fcac340  A8      : 0x82132900  A9      : 0x3fcdf1f0  
+A10     : 0x00000000  A11     : 0x3fce2f44  A12     : 0x00000000  A13     : 0x00000000  
+A14     : 0x3fcc6aec  A15     : 0x00000000  SAR     : 0x00000008  EXCCAUSE: 0x00000014  
+EXCVADDR: 0x00000000  LBEG    : 0x40056fc5  LEND    : 0x40056fe7  LCOUNT  : 0x00000000  
+
+
+Backtrace: 0xfffffffd:0x3fcdf230 0x42123af5:0x3fcdf250 0x420a1acf:0x3fcdf270 0x4209d7c9:0x3fcdf290 0x4209ecfc:0x3fcdf2d0 0x4209edc6:0x3fcdf320 0x42090f9a:0x3fcdf340 0x420908a1:0x3fcdf360 0x4208fdfc:0x3fcdf390 0x420906b4:0x3fcdf440 0x4208ee6c:0x3fcdf460 0x421327a2:0x3fcdf480 0x4208f08a:0x3fcdf4a0
+
+
+
+
+ELF file SHA256: bd45f1c44
+
+Rebooting...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40383248
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x11c0
+load:0x403c8700,len:0xc4c
+load:0x403cb700,len:0x2e90
+entry 0x403c88e8
+I (24) boot: ESP-IDF 5.5.6.261115 2nd stage bootloader
+I (24) boot: compile time Nov 28 2026 10:18:24
+I (24) boot: chip revision: v0.2
+I (24) boot.esp32s3: Boot SPI Speed : 80MHz
+I (24) boot.esp32s3: SPI Mode       : DIO
+I (25) boot.esp32s3: SPI Flash Size : 16MB
+I (25) boot: Partition Table:
+I (25) boot: ## Label            Usage          Type ST Offset   Length
+I (25) boot:  0 nvs              WiFi data        01 02 00009000 00005000
+I (26) boot:  1 otadata          OTA data         01 00 0000e000 00002000
+I (26) boot:  2 app0             OTA app          00 10 00010000 00600000
+I (26) boot:  3 app1             OTA app          00 11 00610000 00600000
+I (27) boot:  4 config           Unknown data     01 82 00c10000 00100000
+I (27) boot:  5 storage          Unknown data     01 82 00d10000 002c0000
+I (28) boot:  6 coredump         Unknown data     01 03 00fd0000 00010000
+I (28) esp_image: segment 0: paddr=00010020 vaddr=3c140020 size=60458h (394328) map
+I (99) esp_image: segment 1: paddr=00070480 vaddr=3fca0f00 size=04f68h ( 20328) load
+I (104) esp_image: segment 2: paddr=000753f0 vaddr=40374000 size=0ac28h ( 44072) load
+I (114) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=13dffch (1302524) map
+I (348) esp_image: segment 4: paddr=001be024 vaddr=4037ec28 size=12280h ( 74368) load
+I (365) esp_image: segment 5: paddr=001d02ac vaddr=50000000 size=00020h (    32) load
+I (376) boot: Loaded app from partition at offset 0x10000
+I (377) octal_psram: vendor id    : 0x0d (AP)
+I (378) octal_psram: dev id       : 0x02 (generation 3)
+I (378) octal_psram: density      : 0x03 (64 Mbit)
+I (378) octal_psram: good-die     : 0x01 (Pass)
+I (378) octal_psram: Latency      : 0x01 (Fixed)
+I (378) octal_psram: VCC          : 0x01 (3V)
+I (379) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (379) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (379) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (379) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (379) octal_psram: DriveStrength: 0x00 (1/1)
+I (380) MSPI Timing: Enter psram timing tuning
+I (381) esp_psram: Found 8MB PSRAM device
+I (381) esp_psram: Speed: 80MHz
+I (381) cpu_start: Multicore app
+I (804) esp_psram: SPI SRAM memory test OK
+I (813) cpu_start: Pro cpu start user code
+I (813) cpu_start: cpu freq: 160000000 Hz
+I (813) app_init: Application information:
+I (813) app_init: Project name:     echenon
+I (813) app_init: App version:      v0.3.0-beta.1-17-g2a2b64e-dirty
+I (814) app_init: Compile time:     Nov 28 2026 10:17:31
+I (814) app_init: ELF file SHA256:  bd45f1c44...
+I (814) app_init: ESP-IDF:          5.5.6.261115
+I (814) efuse_init: Min chip rev:     v0.0
+I (814) efuse_init: Max chip rev:     v0.99 
+I (815) efuse_init: Chip rev:         v0.2
+I (815) heap_init: Initializing. RAM available for dynamic allocation:
+I (815) heap_init: At 3FCAF880 len 00039E90 (231 KiB): RAM
+I (815) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (815) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (816) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (816) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (817) spi_flash: detected chip: winbond
+I (817) spi_flash: flash io: dio
+I (819) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (820) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (821) main_task: Started on CPU0
+I (821) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (822) main_task: Calling app_main()
+I (840) main_task: Returned from app_main()
+I (840) ConfigManager: Registered module 'echenon' (slot 1)
+I (841) ConfigManager: Registered module 'mcp' (slot 2)
+I (843) EncoderModule: Initialized EncoderModule for 'knob': unit pinA=8, pinB=9, stepsPerDetent=4, reversed=0
+I (844) ConfigManager: Registered module 'ble' (slot 3)
+I (845) ConfigManager: Registered module 'echenon_strava' (slot 4)
+I (846) ConfigManager: Registered module 'echenon_intervals' (slot 5)
+I (847) ConfigManager: Registered module 'echenon_wahoo' (slot 6)
+I (847) ConfigManager: Registered module 'echenon_session' (slot 7)
+I (848) ConfigManager: Registered module 'echenon_upload' (slot 8)
+I (849) ConfigManager: Registered module 'time' (slot 9)
+I (850) Application: ESP32 App Foundation v0.3.0-beta.2 — Echenon — booting
+I (851) Application: State → BOOT
+I (852) EventBus: Initializing EventBus
+I (860) Application: LittleFS (storage) mounted successfully
+I (870) Application: LittleFS (config) mounted successfully
+I (871) Application: FrameworkConfig stored
+I (873) KeyManager: Initialized with DeviceCrypto reference.
+I (873) AuthManager: AuthManager initialised (WO2 — full auth implementation)
+I (874) AuthManager: AuthManager initialised (WO3 — cert generation enabled)
+I (875) ConfigManager: Registered module 'wifi' (slot 10)
+I (876) ConfigManager: Registered module 'auth' (slot 11)
+I (876) ConfigManager: beginAll() — loading config for 11 module(s)
+I (923) ConfigManifest: Loaded manifest with 11 module slot(s)
+I (924) ConfigManager: Loading config for 'echenon' from /config/mod/echenon.json
+I (961) ConfigManager: Loading config for 'mcp' from /config/mod/mcp.json
+I (997) MCPServer: Config applied: enabled=1 readOnly=1
+I (998) ConfigManager: Loading config for 'ble' from /config/mod/ble.json
+I (1035) ConfigManager: Loading config for 'echenon_strava' from /config/mod/echenon_strava.json
+I (1070) ConfigManager: Loading config for 'echenon_intervals' from /config/mod/echenon_intervals.json
+I (1105) ConfigManager: Loading config for 'echenon_wahoo' from /config/mod/echenon_wahoo.json
+I (1139) ConfigManager: Loading config for 'echenon_session' from /config/mod/echenon_session.json
+I (1171) ConfigManager: Loading config for 'echenon_upload' from /config/mod/echenon_upload.json
+I (1203) ConfigManager: Loading config for 'time' from /config/mod/time.json
+I (1233) TimeManager: Config applied — timezone:  (GMT0), NTP: pool.ntp.org, dhcpNtp=1, dhcpTz=1
+I (1235) ConfigManager: Loading config for 'wifi' from /config/mod/wifi.json
+I (1257) WifiManager: Config applied — SSID: <REDACTED_SSID>
+I (1258) WifiManager: Config applied — Hostname: echenon
+I (1273) WifiManager: Config applied — password retrieved from KeyManager
+I (1275) ConfigManager: Loading config for 'auth' from /config/mod/auth.json
+I (1300) AuthManager: Auth config applied — enabled=false tlsEnabled=false passwordSet=false certPresent=false
+I (1442) ConfigManifest: Manifest saved with 11 module slot(s)
+I (1443) ConfigManager: beginAll() complete
+[   627][E][STA.cpp:540] disconnect(): STA disconnect failed! 0x3001: UNKNOWN ERROR
+I (1444) WifiManager: WiFi Manager initialized in NON-BLOCKING mode. Hostname: echenon
+I (1445) Application: WiFi setup initiated
+I (1447) DataManager: Creating worker task (stack=12288, priority=5, core=any, DRAM)
+I (1450) DataManager: Worker stack high water mark: 11636 B free (of 12288)
+I (1451) DataManager: Registered source: echenon.upload
+I (1452) WebServerManager: Initializing WebServerManager (apMode=0)
+I (1468) TimeManager: REST API routes registered
+I (1471) AuthManager: Auth routes registered (WO2 full implementation — 5 routes)
+I (1484) WebServerManager: Global auth middleware registered
+I (1485) WebServerManager: Global body-size middleware registered (default=4096, 10 overrides)
+I (1486) WebServerManager: WebServer configured (TLS=0, AP=0), registered 12 contributors
+I (1487) Application: Registry locked — tickables=10 webContributors=12 mcpContributors=6 dataSources=1 statusReporter=registered
+I (1488) PreconditionEngine: Graph: [BLE Stack]
+I (1489) PreconditionEngine: Graph: [BLE Advertising]
+I (1489) PreconditionEngine: Graph: [BLE: Heart Rate Monitor]
+I (1490) PreconditionEngine: Graph: [strava_configured]
+I (1490) PreconditionEngine: Graph: [ntp_synced]
+I (1491) PreconditionEngine: Graph: [Timezone]
+I (1491) PreconditionEngine: Graph: [Time Sync] -> [WiFi Station]
+I (1492) PreconditionEngine: Graph: [WiFi Station]
+I (1493) PreconditionEngine: Graph: [Redactor Health]
+I (1493) Application: ✅ Firmware self-test PASSED — (app validation delegated to consumer)
+I (1494) Application: Heap report — free: 8597599 B  min-free: 8557040 B
+I (1495) Application: State → CONFIGURING
+I (1496) Application: Precondition unsatisfied: WiFi Station (cause=1, severity=0)
+I (1497) Application: Boot sequence complete — awaiting configuration
+I (1499) TimeManager: Setting timezone: GMT0
+I (1501) TimeManager: Configuring NTP (dhcpNtp=1): pool.ntp.org, time.nist.gov, time.windows.com
+I (1507) MCPBuiltinTools: Registered 8 built-in tools
+I (1512) EchenonModule: Registered MCP tools: echenon_get_telemetry, echenon_calibration, echenon_recalibration, echenon_upload_power_table, echenon_set_ftms_smoothing
+I (1523) MCPServer: MCP Server started with 27 tools (8 built-in)
+I (1525) BLEManager: BLEManager wired to Application. Providers locked.
+I (1527) FTMSServer: FTMSServer started — subscribed to HR topic
+I (1605) RidePersistence: Scanned 0 persisted rides (0 bytes total)
+W (1619) KeyManager: Key not found: strava.client_secret
+W (1633) KeyManager: Key not found: strava.refresh_token
+W (1647) KeyManager: Key not found: strava.access_token
+W (1661) KeyManager: Key not found: intervals.api_key
+W (1675) KeyManager: Key not found: intervals.athlete_id
+W (1689) KeyManager: Key not found: wahoo.client_secret
+W (1703) KeyManager: Key not found: wahoo.client_secret
+W (1717) KeyManager: Key not found: wahoo.refresh_token
+W (1731) KeyManager: Key not found: wahoo.refresh_token
+W (1745) KeyManager: Key not found: wahoo.access_token
+W (1759) KeyManager: Key not found: wahoo.access_token
+I (1790) Application: Precondition unsatisfied: WiFi Station (cause=2, severity=0)
+I (3446) WifiManager: Connecting to <REDACTED_SSID> (attempt 1)...
+I (3448) pp: pp rom version: e7ae62f
+I (3449) net80211: net80211 rom version: e7ae62f
+I (3451) wifi:wifi driver task: 3fcd5f74, prio:23, stack:6144, core=0
+I (3462) wifi:wifi firmware version: 13f42f3
+I (3463) wifi:wifi certification version: v7.0
+I (3463) wifi:config NVS flash: enabled
+I (3463) wifi:config nano formatting: enabled
+I (3464) wifi:Init data frame dynamic rx buffer num: 32
+I (3464) wifi:Init static rx mgmt buffer num: 5
+I (3464) wifi:Init management short buffer num: 32
+I (3465) wifi:Init dynamic tx buffer num: 32
+I (3465) wifi:Init static tx FG buffer num: 2
+I (3465) wifi:Init static rx buffer size: 1600
+I (3465) wifi:Init static rx buffer num: 4
+I (3466) wifi:Init dynamic rx buffer num: 32
+I (3467) wifi_init: rx ba win: 6
+I (3468) wifi_init: accept mbox: 6
+I (3468) wifi_init: tcpip mbox: 32
+I (3469) wifi_init: udp mbox: 6
+I (3469) wifi_init: tcp mbox: 12
+I (3470) wifi_init: tcp tx win: 16384
+I (3470) wifi_init: tcp rx win: 32768
+I (3470) wifi_init: tcp mss: 1440
+I (3471) wifi_init: WiFi IRAM OP enabled
+I (3471) wifi_init: WiFi RX IRAM OP enabled
+I (3476) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (3517) wifi:mode : sta (80:65:99:a0:da:70)
+I (3518) wifi:enable tsf
+I (3521) wifi:Set ps type: 0, coexist: 0
+
+W (3526) Application: Module [8] (0x3fca8840) tick budget exceeded: 79 ms (budget: 10 ms)
+I (6007) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0
+I (6008) wifi:state: init -> auth (0xb0)
+W (6009) Application: Module [0] (0x3fca7134) tick budget exceeded: 70 ms (budget: 10 ms)
+I (7009) wifi:state: auth -> init (0x200)
+I (7012) wifi:state: init -> auth (0xb0)
+I (7031) wifi:state: auth -> assoc (0x0)
+I (8033) wifi:state: assoc -> init (0x400)
+I (8035) wifi:new:<1,0>, old:<11,0>, ap:<255,255>, sta:<1,0>, prof:1, snd_ch_cfg:0x0
+I (8037) wifi:state: init -> auth (0xb0)
+I (8044) wifi:state: auth -> assoc (0x0)
+I (8051) wifi:state: assoc -> run (0x10)
+I (8100) wifi:connected with <REDACTED_SSID>, aid = 1, channel 1, BW20, bssid = XX:XX:XX:XX:XX:XX
+I (8100) wifi:security: WPA2-PSK, phy: bgn, rssi: -77, cipher(pairwise:CCMP, group:CCMP), pmf:0
+I (8101) wifi:pm start, type: 0
+
+I (8101) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (8102) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (8162) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (8446) wifi:<ba-add>idx:0 (ifx:0, XX:XX:XX:XX:XX:XX), tid:5, ssn:0, winSize:64
+I (8448) wifi:<ba-add>idx:1 (ifx:0, XX:XX:XX:XX:XX:XX), tid:7, ssn:0, winSize:64
+I (9462) esp_netif_handlers: sta ip: <REDACTED_IP>, mask: 255.255.255.0, gw: <REDACTED_GW>
+I (9467) mdns_mem: mDNS task will be created from internal RAM
+I (9470) EchenonModule: mDNS responder started: http://echenon.local
+I (9471) WifiManager: Connected successfully. IP: <REDACTED_IP>
+I (9487) mdns_mem: mDNS task will be created from internal RAM
+I (9489) WifiManager: mDNS started: echenon.local
+I (9490) WifiManager: Published WIFI_CONNECTED to 1 subscribers
+W (9491) Application: Module [8] (0x3fca8840) tick budget exceeded: 20 ms (budget: 10 ms)
+I (9498) psychic: Server started on port 80
+I (9499) WebServerManager: HTTP server started on port 80
+I (9503) Application: State → RUNNING
+I (9503) Application: All startup preconditions satisfied — entering RUNNING state
+I (9506) BLEManager: Transitioning Idle -> Starting. Initializing stack...
+I (9507) BLEStack: Initializing NimBLE stack as 'Echenon'...
+I (9508) BLE_INIT: BT controller compile version [51d9dfd]
+I (9508) BLE_INIT: Using main XTAL as clock source
+I (9510) BLE_INIT: Feature Config, ADV:1, BLE_50:1, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1
+I (9512) BLE_INIT: Bluetooth MAC: 80:65:99:a0:da:72
+I (9514) wifi:Coexist!!! Wi-Fi station would only keep waked when available
+
+I (9524) NimBLEDevice: NimBLE Started!
+I (9532) NimBLE: GAP procedure initiated: stop advertising.
+
+I (9533) NimBLE: GAP procedure initiated: stop advertising.
+
+I (9534) NimBLEDevice: NimBLE host synced.
+I (9536) BLEStack: NimBLE stack initialized successfully. Host task running.
+I (9537) HRMRepeater: Registering Heart Rate Service (0x180D)...
+I (9539) HRMRepeater: Heart Rate Service (0x180D) registered successfully
+I (9540) FTMSServer: Registering FTMS Service (0x1826)...
+I (9541) FTMSServer: FTMS Service (0x1826) registered successfully
+I (9543) DeviceInfoService: Device Information Service (0x180A) registered
+I (9544) NimBLE: GAP procedure initiated: stop advertising.
+
+I (9551) NimBLE: GAP procedure initiated: stop advertising.
+
+I (9555) NimBLE: GAP procedure initiated: advertise; 
+I (9555) NimBLE: disc_mode=2
+I (9556) NimBLE:  adv_channel_map=0 own_addr_type=0 adv_filter_policy=0 adv_itvl_min=80 adv_itvl_max=80
+I (9557) NimBLE: 
+
+I (9558) BLEManager: BLE stack active and ready.
+W (9559) Application: Module [3] (0x3fca8a98) tick budget exceeded: 54 ms (budget: 10 ms)
