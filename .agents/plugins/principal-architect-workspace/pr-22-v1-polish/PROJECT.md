@@ -61,6 +61,13 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: d0cb89cd140942860c669272f3abfb890e33a174
+- id: WO-22.6
+  slug: wo6-versioning-policy-sync
+  title: Sync Versioning Policy Rule & Flash-Tag-Gate Hook with Framework
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 - id: WO-22.4
   slug: wo4-hw-verification-and-ride-evidence
   title: Hardware Verification, Live Asset Check & Installed-Board Ride Evidence
@@ -165,6 +172,14 @@ Execute **Track A, Thread 1** on the path from `v0.3.0-beta.1` to **`v1.0.0` sta
 - **Required Skills:** `framework-expert`, `pio-antigravity`
 - **Verification Command:** `pio test -e native --verbose`
 - **Scope:** Bump `framework` submodule to `v1.0.0-beta.4` (`cc05a422`), bump `platformio.ini` to `pioarduino/platform-espressif32` `55.03.313` (`ESP-IDF 5.5.6`, `Arduino 3.3.13`), compile all 3 ESP32-S3 targets via `pio_build` + `pio_size_report`, and note the alignment in `CHANGELOG.md`.
+
+### WO-22.6 — Sync Versioning Policy Rule & Flash-Tag-Gate Hook with Framework
+- **Slug:** `wo6-versioning-policy-sync`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Allowed Files:** `.agents/rules/03-versioning.md`, `.agents/scripts/flash-tag-gate.py`
+- **Required Skills:** `framework-expert`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Align `.agents/rules/03-versioning.md` and `.agents/scripts/flash-tag-gate.py` with `framework` `v1.0.0-beta.4` `next_version.py` SemVer governance, `pio_flash` gating, and Echenon's `framework/scripts/*` paths.
 
 ### WO-22.4 — Hardware Verification, Live Asset Check & Installed-Board Ride Evidence
 - **Slug:** `wo4-hw-verification-and-ride-evidence`
