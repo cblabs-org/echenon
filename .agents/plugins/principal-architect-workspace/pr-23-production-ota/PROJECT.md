@@ -31,7 +31,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: f432c46c57660a84594944c4c8e54ee42cdfe1f6574b5ea3c733b42825d29570
-status: AUDIT_APPROVED
+status: GRADUATED
 approved_at: '2026-12-06T21:50:35.467782Z'
 github_pr: 4
 work_orders:
@@ -225,6 +225,7 @@ Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` `main` 
 - **Scope:** Sync `SPEC.md` (§3.5, §8.5, §12/§15), `README.md`, `docs/beta-build-guide.md`, and `CHANGELOG.md` (`## [Unreleased]`) with `framework` PR #343 (`fb548c85`, tree-identical to `v1.0.1-beta.9`), enabled `WITH_OTA`, Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`), active-ride deferral (`#226`), release workflow, Track 3 E2E evidence (`WO-23.3` on `fb548c85`), and `PR-04a` closure.
 
 ## 4. Outcome & Session Log
+
 - **2026-12-06:** User approved 4-Work-Order decomposition (`WO-23.1`–`WO-23.4`) and unlocked dedicated `echenon-ota-signing-passphrase` (`OTA_SIGN_PASS`) in `key-manager`; Tier 2 PA authored Part II and `wo1`–`wo4` specs.
 - **2026-12-06 (`WO-23.1`):** Completed (`40e2cd51`, `rcpt_7817fc493304`, `271/271` native tests). Bumped `framework` to `919eb4ce`, wired Gate 3 `.pio/ota_project_ver.cmake` in `CMakeLists.txt`, enabled PSRAM lwIP/mbedTLS offload (`#321`) in `hardware/ex3-waveshare-nano/sdkconfig.defaults`, enabled `-D WITH_OTA` + `OTAUpdateManager` in `platformio.ini`, added `release/` to `.gitignore`, generated dedicated RSA-2048 keys (`private_key.pem` `0600` gitignored; `include/publicKey.hpp` committed), and clean-built all 3 ESP32-S3 targets (`ex3-waveshare-nano`: `60,368 B` RAM, `1,839,723 B` flash).
 - **2026-12-06 (`WO-23.2`):** Completed (`a85b02ea`, `rcpt_07be1798212e`, `276/276` native tests). Wired `OTAUpdateManager`, single-repo `FrameworkConfig`, `setDefaultAutoCheck(true)`/`setDefaultCheckOnBoot(false)`, zero-heap `isRideActiveForOta` (`#226`) & `preRebootForOta`, and pre-config `BLEOtaMode::Pause` (`#230`) in `src/main.cpp`; migrated 5 parameterized MCP tools in `EchenonModule.cpp` to flash-resident `constexpr char[]` schemas (`#320`); added `test/test_native/test_ota_deferral_and_mcp.cpp`; clean-built all 3 ESP32-S3 targets (`ex3-waveshare-nano`: `66,984 B` RAM, `1,904,919 B` flash, `13,684` symbols). Pausing before `WO-23.3` (`interactive`) for user hardware touch-in.
@@ -238,3 +239,19 @@ Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` `main` 
 - **2026-12-13 (`WO-23.7`):** Completed (`9768df81`, `rcpt_dc90237d8e54`, `276/276` native tests). Bumped `framework` submodule to merged PR #343 (`fb548c85bf1216b704ffb2902eeeed2fba98236a`, Dedicated OTA Maintenance Boot `#341`/`#340`), removed `bleManager.setOtaMode(BLEOtaMode::Pause);` from `src/main.cpp`, wrapped consumer post-`app.begin(config)` initialization (`diagnostics`, BLE `slowRetryMs`/clients/repeaters/`ftmsServer`, `#ifdef WITH_SESSION`) in `if (!app.isOtaMaintenanceBoot())`, and clean-built all 3 ESP32-S3 targets via `pio-antigravity` MCP: `ex3-waveshare-nano` `67,248 B` RAM (`+120 B` vs `WO-23.6`), `1,908,519 B` flash (`+2,020 B`), `13,689` symbols (`-3`); `-diag` `67,552 B` RAM / `1,925,647 B` flash; `-rig` `67,336 B` RAM / `1,914,023 B` flash. Reset `pr-23-production-ota/wo3-track3-ota-e2e-verification` onto new tip.
 - **2026-12-13 (`WO-23.3`):** Completed (`22d01958`, `rcpt_33046223e9c2`, `276/276` native tests). Full PR #343 Dedicated OTA Maintenance Boot Track 3 E2E passed on `ex3-waveshare-nano` (`v0.3.0-dev.60` / `v0.3.0-dev.61`): Normal `409 ota_boot_required` gate, `prepareUpload`/`UploadWindow` `+93,344 B` (`+91.2 KiB`) free DRAM (`76,783 -> 170,127 B`, max block `2.97x` `31,744 -> 94,208 B`), `400`/`403` + `OtaBootResult` auto-return to Normal, `200` push-OTA -> `app1`, `403`/`200` `ROLLBACK` -> `app0`, live HTTPS pull-OTA `202` -> `BootMode::OtaMaintenance` (`163,519 B` steady / `126,352 B` min DRAM, `9,728 B` stack HWM free, `409` concurrency guard, Gate 3 + SHA-256 + RSA-2048 PASS), 120 s `UploadWindow` timeout `OtaBootResult` recovery, active-ride deferral (`ACTIVE`/`PAUSED` -> `409 ota_deferred`), and dual-partition 5-min stability soaks (`app0`: `300.58 s`, `600` WS frames, `0` faults; `app1`: `300.37 s`, `599` WS frames, `0 B` DRAM drift, `0` faults). Filed upstream `cblabs-org/esp32-app-foundation#344` for Phase 6 HTTP MCP `ota_check_now` 8 KB `httpd` stack overflow (non-blocking; Echenon defaults to `MCP readOnly: true`). Committed evidence at `docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md` and `pr23-ota-e2e-serial.log`.
 - **2026-12-13 (`WO-23.4`):** Completed (`416bbcc4`, `rcpt_cb7897315022`, `276/276` native tests). Synced `SPEC.md` (§1.3, §1.5, §3.4/§3.5, §4.6, §8.5, §12.2, §15.6/§15.10/§15.11, Appendix J Journey 7), `README.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]`) with PR #343 (`fb548c85` / `v1.0.1-beta.9`) Dedicated OTA Maintenance Boot, `WITH_OTA`, active-ride deferral (`#226`), Track 3 E2E metrics, upstream `#344`, and `PR-04a` closure. Dispatching Step 6A Cold-Firewall Audit (`pa-auditor`).
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-23` / `pr-23-production-ota` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-06
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 2 — `APPROVED` (`4d112eb46a60`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-23.1 | COMPLETED | 1 | `40e2cd51e47c` |
+| WO-23.2 | COMPLETED | 1 | `a85b02ea1797` |
+| WO-23.5 | COMPLETED | 1 | `e9231cc016f4` |
+| WO-23.3 | COMPLETED | 1 | `af56292c6eb1` |
+| WO-23.4 | COMPLETED | 1 | `f173494dc75c` |
+<!-- pa:graduation-summary end -->
