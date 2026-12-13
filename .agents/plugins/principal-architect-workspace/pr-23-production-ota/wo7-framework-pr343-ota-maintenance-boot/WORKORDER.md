@@ -5,7 +5,7 @@ pr_id: PR-23
 title: Framework Submodule Bump to PR
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 - src/main.cpp
@@ -30,7 +30,20 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: e1e4b7ff16b1968137c262256038b4eff639b7023bba65b31137cc5f5038aab3
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_dc90237d8e54
+  commit_sha: d0613952d7d941acb96d6007ce6d6d3839905d43
+  files_modified:
+  - framework
+  - src/main.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 276 test cases:
+    276 succeeded in 00:00:00.434 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-23.7 — Framework Submodule Bump to PR #343 (`fb548c85`) & Dedicated OTA Maintenance Boot Adaptation

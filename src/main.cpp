@@ -162,7 +162,6 @@ void setup() {
 
 #ifdef WITH_BLE
     bleManager.setDefaultAdvertisedName("Echenon");
-    bleManager.setOtaMode(BLEOtaMode::Pause);
     bleManager.registerServiceProvider(&echenonModule.hrmRepeater());
     bleManager.registerClientProvider(&echenonModule.hrmClient());
 #ifdef WITH_FTMS
@@ -245,10 +244,6 @@ void setup() {
 #endif
     app.begin(config);
 
-    // Initialize diagnostics event log and record boot event
-    echenonModule.diagnostics().begin();
-    echenonModule.diagnostics().recordBoot(getValidEpoch(), millis() / 1000);
-
 #ifdef WITH_TIME
     timeManager.begin();
 #endif
@@ -268,50 +263,59 @@ void setup() {
 
 #ifdef WITH_BLE
     bleManager.begin(app);
-    // SPEC §8.4: slowRetryMs is fixed at 15000 ms (15 s). This is not
-    // user-configurable — it is applied unconditionally at every boot.
-    JsonDocument bleCfg;
-    bleCfg["slowRetryMs"] = 15000;
-    bleManager.applyConfig(bleCfg.as<JsonObject>());
-    echenonModule.hrmClient().setEventBus(&app.getEventBus());
-    echenonModule.hrmRepeater().subscribe(app.getEventBus());
+#endif
+
+    if (!app.isOtaMaintenanceBoot()) {
+        // Initialize diagnostics event log and record boot event
+        echenonModule.diagnostics().begin();
+        echenonModule.diagnostics().recordBoot(getValidEpoch(), millis() / 1000);
+
+#ifdef WITH_BLE
+        // SPEC §8.4: slowRetryMs is fixed at 15000 ms (15 s). This is not
+        // user-configurable — it is applied unconditionally at every boot.
+        JsonDocument bleCfg;
+        bleCfg["slowRetryMs"] = 15000;
+        bleManager.applyConfig(bleCfg.as<JsonObject>());
+        echenonModule.hrmClient().setEventBus(&app.getEventBus());
+        echenonModule.hrmRepeater().subscribe(app.getEventBus());
 #endif
 
 #if defined(WITH_BLE) && defined(WITH_FTMS)
-    ftmsServer.begin();  // Subscribes to HR EventBus topic
+        ftmsServer.begin();  // Subscribes to HR EventBus topic
 #endif
 
 #ifdef WITH_SESSION
-    rideStore.begin();
-    rideStore.recoverInterruptedSession();
-    ridePersistence.begin();
-    sessionManager.begin();
+        rideStore.begin();
+        rideStore.recoverInterruptedSession();
+        ridePersistence.begin();
+        sessionManager.begin();
 #ifdef WITH_STRAVA
-    stravaUploader.begin();
+        stravaUploader.begin();
 #endif
-    echenonModule.intervalsUploader().begin();
-    echenonModule.wahooUploader().begin();
-    uploadQueue.begin();
-    app.getEventBus().subscribe(
-        echenon::EVENT_SESSION_TOPIC,
-        [](const char*, const void* data, void*) {
-            if (data == nullptr) return;
-            const auto* ev = static_cast<const echenon::SessionStateChangeEvent*>(data);
-            uint32_t epoch = getValidEpoch();
-            // Record session state changes in diagnostics log with real epoch
-            if (ev->newState == echenon::SessionState::ACTIVE) {
-                echenonModule.diagnostics().recordSessionStart(epoch, ev->sessionId);
-            } else if (ev->newState == echenon::SessionState::ENDED) {
-                echenonModule.diagnostics().recordSessionEnd(epoch, 0, 0);
-            }
-            if (ev->newState == echenon::SessionState::ENDED &&
-                ev->sessionId != 0 && uploadQueue.isAutoUploadEnabled()) {
-                uploadQueue.enqueueSession(ev->sessionId, millis());
-            }
-        });
-    // Subscribe ride persistence trigger — static free function (GRAVE-05 safe)
-    app.getEventBus().subscribe(echenon::EVENT_SESSION_TOPIC, onSessionEndPersist);
+        echenonModule.intervalsUploader().begin();
+        echenonModule.wahooUploader().begin();
+        uploadQueue.begin();
+        app.getEventBus().subscribe(
+            echenon::EVENT_SESSION_TOPIC,
+            [](const char*, const void* data, void*) {
+                if (data == nullptr) return;
+                const auto* ev = static_cast<const echenon::SessionStateChangeEvent*>(data);
+                uint32_t epoch = getValidEpoch();
+                // Record session state changes in diagnostics log with real epoch
+                if (ev->newState == echenon::SessionState::ACTIVE) {
+                    echenonModule.diagnostics().recordSessionStart(epoch, ev->sessionId);
+                } else if (ev->newState == echenon::SessionState::ENDED) {
+                    echenonModule.diagnostics().recordSessionEnd(epoch, 0, 0);
+                }
+                if (ev->newState == echenon::SessionState::ENDED &&
+                    ev->sessionId != 0 && uploadQueue.isAutoUploadEnabled()) {
+                    uploadQueue.enqueueSession(ev->sessionId, millis());
+                }
+            });
+        // Subscribe ride persistence trigger — static free function (GRAVE-05 safe)
+        app.getEventBus().subscribe(echenon::EVENT_SESSION_TOPIC, onSessionEndPersist);
 #endif
+    }
 
 #ifdef WITH_OTA
     otaManager.begin(app);
