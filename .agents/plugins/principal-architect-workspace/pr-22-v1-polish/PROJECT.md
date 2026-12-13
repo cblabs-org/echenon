@@ -29,7 +29,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 7077816ce3e09ec5010597cab56b9fc21575f24e8218fe165b2f1cf5b2ff6d14
-status: AUDIT_APPROVED
+status: GRADUATED
 approved_at: '2026-11-27T15:46:51.218462Z'
 github_pr: 3
 work_orders:
@@ -190,6 +190,7 @@ Execute **Track A, Thread 1** on the path from `v0.3.0-beta.1` to **`v1.0.0` sta
 - **Scope:** Build all 3 ESP32-S3 environments (`pio_build` / `pio_size_report`), coordinate user-gated `v0.3.1-dev.1` dev tag + USB-C flash (`SW0` OFF) + live HTTP asset checks, and author `docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md`.
 
 ## 4. Outcome & Session Log
+
 - **2026-11-27:** User approved 4-Work-Order decomposition (`WO-22.1`–`WO-22.4`); Tier 2 PA authored Part II and `wo1`–`wo4` specs (`WO-22.4` paused for user hardware touch-in).
 - **2026-11-27 (`WO-22.1`):** Completed (`1fa754c0`, `rcpt_4be3a976d187`, `271/271` native tests). Added Concept A branding/PWA assets (`17,979 B` / `17.56 KB` gzipped `< 25 KB`), `SessionOverlay.cpp` PROGMEM routes, and multi-sink `/ride` copy; deferred ESP32 `pio_build` to `WO-22.4` due to host `tool-scons` (`4.40801.0` vs `4.41101.0`) conflict.
 - **2026-11-27 (`WO-22.2`):** Completed (`3096c783`, `rcpt_8b5e000fb145`, `271/271` native tests). Prepended Apache-2.0 SPDX headers (`Module:`/`Description:`) to all 20 `test/test_native/*.cpp` files and `tools/ble-test/control-peripheral/src/main.cpp` (`0` missing).
@@ -198,3 +199,20 @@ Execute **Track A, Thread 1** on the path from `v0.3.0-beta.1` to **`v1.0.0` sta
 - **2026-11-28 (`WO-22.5`):** Completed (`d0cb89cd`, `rcpt_3cf7e25b5c34`, `271/271` native tests). Bumped `framework` to `v1.0.0-beta.4` (`cc05a422`) and `platformio.ini` to `55.03.313`; all 3 ESP32-S3 targets compiled cleanly (`ex3-waveshare-nano`: `59,776 B` RAM, `1,835,363 B` flash). Pausing before `WO-22.4` (`interactive`) for user hardware touch-in.
 - **2026-12-13 (`WO-22.6`):** Completed (`8b5d75fe`, `rcpt_16a6dc1cca36`, `271/271` native tests). Synced `.agents/rules/03-versioning.md` and `.agents/scripts/flash-tag-gate.py` with `framework` `v1.0.0-beta.4` `next_version.py` SemVer governance, `pio_flash` gating, and `framework/scripts/*` submodule paths.
 - **2026-12-13 (`WO-22.4`):** Completed (`bd7dd4c9`, `rcpt_d78de5ed07aa`, `271/271` native tests). Authored `docs/measurements/phase3/evidence/pr22-polish-verification.md` and `docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md`, and updated `CHANGELOG.md` (`## [Unreleased]`), closing Stage 1 bench + installed-board verification without re-flashing.
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-22` / `pr-22-v1-polish` — `GRADUATED`)
+
+- **Completed Date:** 2026-11-27
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 1 — `APPROVED` (`ce3d937fe102`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-22.1 | COMPLETED | 1 | `1fa754c06e5b` |
+| WO-22.2 | COMPLETED | 1 | `3096c78313ea` |
+| WO-22.3 | COMPLETED | 1 | `2cdceb946e0b` |
+| WO-22.5 | COMPLETED | 1 | `d0cb89cd1409` |
+| WO-22.6 | COMPLETED | 1 | `8b5d75fe2a98` |
+| WO-22.4 | COMPLETED | 1 | `bd7dd4c96fb3` |
+<!-- pa:graduation-summary end -->
