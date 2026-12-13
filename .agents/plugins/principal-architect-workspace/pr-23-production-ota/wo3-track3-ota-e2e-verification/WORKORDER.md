@@ -6,7 +6,7 @@ title: Track 3 On-Device E2E Verification (ex3-waveshare-nano) — Dedicated OTA
   Boot
 complexity: interactive
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/main.cpp
 - docs/measurements/phase3/evidence/
@@ -31,7 +31,20 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: e27fab9bdf45eed6460ed722edad8d1c839abebc23f3b3a95b41f6d6b268ae46
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_33046223e9c2
+  commit_sha: af56292c6eb1fcf5a3f0cf32c80e99ff7c380c3a
+  files_modified:
+  - docs/measurements/phase3/evidence/pr23-ota-e2e-serial.log
+  - docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md
+  verification_summary: 'pio test -e native --verbose: ================ 276 test cases:
+    276 succeeded in 00:00:00.450 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-23.3 — Track 3 On-Device E2E Verification (`ex3-waveshare-nano`) — Dedicated OTA Maintenance Boot

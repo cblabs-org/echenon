@@ -61,9 +61,9 @@ work_orders:
   slug: wo3-track3-ota-e2e-verification
   title: Track 3 On-Device E2E Verification (ex3-waveshare-nano) & Coexistence Benchmark
   complexity: interactive
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: af56292c6eb1fcf5a3f0cf32c80e99ff7c380c3a
 - id: WO-23.4
   slug: wo4-doc-sync
   title: Documentation Sync (SPEC.md, README.md, CHANGELOG.md, docs/)
