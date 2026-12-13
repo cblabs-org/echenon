@@ -4,7 +4,8 @@ wo_id: WO-22.4
 pr_id: PR-22
 title: Hardware Verification, Live Asset Check & Installed-Board Ride Evidence
 complexity: interactive
-status: PENDING
+depends_on: []
+status: COMPLETED
 allowed_files:
 - docs/measurements/phase3/evidence/
 - CHANGELOG.md
@@ -25,7 +26,21 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 942d86dd9031bf534ac66315d5033acfdf25226e524803c248ab30d39b7d9b2c
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_d78de5ed07aa
+  commit_sha: 3445084d8d9da267809639c896f8e3edef49c0c9
+  files_modified:
+  - CHANGELOG.md
+  - docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md
+  - docs/measurements/phase3/evidence/pr22-polish-verification.md
+  verification_summary: 'pio test -e native --verbose: ================ 271 test cases:
+    271 succeeded in 00:00:00.440 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-22.4 — Hardware Verification, Live Asset Check & Installed-Board Ride Evidence

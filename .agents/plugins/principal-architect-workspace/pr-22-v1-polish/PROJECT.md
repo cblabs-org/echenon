@@ -72,9 +72,9 @@ work_orders:
   slug: wo4-hw-verification-and-ride-evidence
   title: Hardware Verification, Live Asset Check & Installed-Board Ride Evidence
   complexity: interactive
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 3445084d8d9da267809639c896f8e3edef49c0c9
 ---
 
 # PR-22 — v1 Polish, Branding & Stable-Release Fixes
