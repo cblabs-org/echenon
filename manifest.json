@@ -2,15 +2,15 @@
   "manifestVersion": 1,
   "channels": {
     "dev": {
-      "version": "v0.3.0-dev.56",
+      "version": "v0.3.0-dev.58",
       "securityVersion": 1,
       "assets": [
         {
           "board": "ex3-waveshare-nano",
-          "firmwareUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.56/firmware-ex3-waveshare-nano.bin",
-          "signatureUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.56/firmware-ex3-waveshare-nano.bin.sig",
-          "size": 1905776,
-          "sha256": "849d236e5ea9de431bc4b85dfa94afa15e4e8c64e7451884de6eb4d865d1fa6f"
+          "firmwareUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.58/firmware-ex3-waveshare-nano.bin",
+          "signatureUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.58/firmware-ex3-waveshare-nano.bin.sig",
+          "size": 1906896,
+          "sha256": "939e540fd359085422485d0c0ce08cccfe1191d55afa20065cc8c9194f963b9a"
         }
       ]
     }
