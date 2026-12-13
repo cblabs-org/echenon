@@ -2,15 +2,28 @@
   "manifestVersion": 1,
   "channels": {
     "dev": {
-      "version": "v0.3.0-dev.61",
+      "version": "v0.3.0-beta.3",
       "securityVersion": 1,
       "assets": [
         {
           "board": "ex3-waveshare-nano",
-          "firmwareUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.61/firmware-ex3-waveshare-nano.bin",
-          "signatureUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-dev.61/firmware-ex3-waveshare-nano.bin.sig",
-          "size": 1908928,
-          "sha256": "df34edd8b39d8432d757de371ed579f828ecf19a110a47644345e75ed9dce15a"
+          "firmwareUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-beta.3/firmware-ex3-waveshare-nano.bin",
+          "signatureUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-beta.3/firmware-ex3-waveshare-nano.bin.sig",
+          "size": 1907584,
+          "sha256": "a893a772bcee317c1122bca3e13cbfa0b156086d0ea104434f39171225b1f008"
+        }
+      ]
+    },
+    "beta": {
+      "version": "v0.3.0-beta.3",
+      "securityVersion": 1,
+      "assets": [
+        {
+          "board": "ex3-waveshare-nano",
+          "firmwareUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-beta.3/firmware-ex3-waveshare-nano.bin",
+          "signatureUrl": "https://github.com/cblabs-org/echenon/releases/download/v0.3.0-beta.3/firmware-ex3-waveshare-nano.bin.sig",
+          "size": 1907584,
+          "sha256": "a893a772bcee317c1122bca3e13cbfa0b156086d0ea104434f39171225b1f008"
         }
       ]
     }
