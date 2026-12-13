@@ -31,7 +31,7 @@ charter:
   charter_hash: 7077816ce3e09ec5010597cab56b9fc21575f24e8218fe165b2f1cf5b2ff6d14
 status: STAGED_FOR_AUDIT
 approved_at: '2026-11-27T15:46:51.218462Z'
-github_pr: null
+github_pr: 3
 work_orders:
 - id: WO-22.1
   slug: wo1-branding-portal-polish
