@@ -30,7 +30,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: f93e96d7f51fa3e22dee74e25844c48b29fa3727c2d17cf84cc29e1020f70dab
+  charter_hash: 05d163d698ce4378aa8b0b2f812026653c0fb983a2036c4934eaf3cc37f8a4da
 status: APPROVED
 approved_at: '2026-12-06T21:50:35.467782Z'
 github_pr: null
@@ -78,23 +78,24 @@ work_orders:
 > **Programme:** Echenon Firmware (`Track A, Thread 2` — Production OTA & `v1.0.0` readiness)
 > **Target Base:** `feat/pr-22-v1-polish` (`9a332a0`, stacked on `PR-22` to inherit `WO-22.5`'s `pioarduino 55.03.313` toolchain bump)
 > **Branch:** `feat/pr-23-production-ota`
-> **Upstream Reference:** `cblabs-org/esp32-app-foundation` PR #335 (`919eb4ceb758a5abc017d49f4ecc23aa2cee8d83`, closing `#103`, `#104`, `#226`, `#227`, `#230`, `#320`, `#321`) + PR #338 (**`v1.0.1-beta.6`** = `0cc9108e1a425bf1faa0d4c5dc275a594df59523` on `main`, closing Echenon-found `#336`, `#337`, plus `#339` and the `AuditModule::auditSync()` semaphore use-after-free) + PR #342 (**`v1.0.1-beta.7`** = `d795a9aa5ea17d139f22451fae187f139cd53b11` on branch `fix/ble-ota-teardown-340`, resolving `#340`: worker-owned BLE `FullTeardown`, bounded central connect timeout, and `NimBLEClient` deletion before `deinit`)
+> **Upstream Reference:** `cblabs-org/esp32-app-foundation` PR #335 (`919eb4ceb758a5abc017d49f4ecc23aa2cee8d83`, closing `#103`, `#104`, `#226`, `#227`, `#230`, `#320`, `#321`) + PR #338 (**`v1.0.1-beta.6`** = `0cc9108e1a425bf1faa0d4c5dc275a594df59523` on `main`, closing Echenon-found `#336`, `#337`, plus `#339` and the `AuditModule::auditSync()` semaphore use-after-free) + PR #342 (**`v1.0.1-beta.7`** = `d795a9aa5ea17d139f22451fae187f139cd53b11` on branch `fix/ble-ota-teardown-340`, resolving `#340`: worker-owned BLE `FullTeardown`, bounded central connect timeout, and `NimBLEClient` deletion before `deinit`) + **PR #343** (`fb548c85bf1216b704ffb2902eeeed2fba98236a` on `main`, tree-identical to `v1.0.1-beta.9`, resolving `#341` & `#340`: unified Dedicated OTA Maintenance Boot `BootMode::OtaMaintenance` replacing runtime `BLEOtaMode::Pause`/`FullTeardown`)
 > **Charter Amendment (2026-12-07):** Framework pin moved from `919eb4ce` to `v1.0.1-beta.6` (`0cc9108e`) after Track 3 on `919eb4ce` hit `#336` (manual push-OTA stall-guard `millis()` underflow) and `#337` (pull-OTA 5 s TWDT panic). All WO-23.3 evidence captured on `919eb4ce` firmware (`v0.3.0-dev.52`/`dev.53`) is void; Track 3 restarts from Phase 0 on `v1.0.1-beta.6`.
 > **Charter Amendment (2026-12-13):** Framework pin moved from `v1.0.1-beta.6` (`0cc9108e`) to `v1.0.1-beta.7` (`d795a9aa`) after `WO-23.3` on `beta.6` hit `#340` during `BLEOtaMode::FullTeardown`. Note: PR #342 is currently open upstream (pre-merge verification tag); once merged to upstream `main`, re-pin to the merged `main` commit/tag if needed before `v1.0.0` stable.
+> **Charter Amendment (2026-12-13, PR #343):** Framework pin moved from pre-merge `v1.0.1-beta.7` (`d795a9aa`, PR #342) to merged `origin/main` commit `fb548c85bf1216b704ffb2902eeeed2fba98236a` (PR #343, tree-identical to `v1.0.1-beta.9`) after `v1.0.1-beta.7` exposed a `BLEStack::deinit()` `s_serverCallbacks` UAF during runtime teardown and upstream replaced runtime BLE teardown (`BLEOtaMode::Pause`/`FullTeardown`) with unified Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`). `WO-23.7` bumps `framework` and adapts `src/main.cpp` (removing `bleManager.setOtaMode(...)` and guarding consumer post-`app.begin()` init with `!app.isOtaMaintenanceBoot()`); `WO-23.3` executes PR #343's Maintenance-Boot Track 3 E2E with fresh `v0.3.0-dev.60+` tags.
 > **Closes:** Remaining `WITH_OTA` half of `PR-04a`
 
 ## 1. PR Charter: Scope, Goals, & Non-Goals
 
 ### 1.1 Goal & Background
 
-Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` tag **`v1.0.1-beta.7`** (`d795a9aa5ea17d139f22451fae187f139cd53b11`, superseding `v1.0.1-beta.6` / `0cc9108e`), enable production signed HTTPS Pull-OTA (`WITH_OTA`), wire BLE-safe memory coexistence and active-ride deferral (`#226`, `#230`, `#320`, `#321`), configure Echenon's dedicated RSA-2048 signing pipeline, and execute **Track 3** on-device E2E verification on `ex3-waveshare-nano` including 5-minute stability soaks on both `app0` and `app1`.
+Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` `main` commit **`fb548c85bf1216b704ffb2902eeeed2fba98236a`** (merged PR #343, tree-identical to `v1.0.1-beta.9`, superseding `v1.0.1-beta.7` / `d795a9aa`), enable production signed HTTPS Pull-OTA (`WITH_OTA`), adopt Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`) alongside active-ride deferral (`#226`, `#320`, `#321`), configure Echenon's dedicated RSA-2048 signing pipeline, and execute **Track 3** on-device E2E verification on `ex3-waveshare-nano` including 5-minute stability soaks on both `app0` and `app1`.
 
 ### 1.2 Core Scope & Deliverables
 
 1. **Framework Upgrade & Developer Doc Review:**
-   - Bump the `framework` git submodule from `v1.0.0-beta.4` (`cc05a422`) to `v1.0.1-beta.7` (`d795a9aa5ea17d139f22451fae187f139cd53b11`). (`WO-23.1` landed the interim `919eb4ce` pin and `WO-23.5` bumped to `v1.0.1-beta.6` / `0cc9108e`; a follow-up framework-bump Work Order (`WO-23.6`) must move it to `v1.0.1-beta.7` before `WO-23.3` resumes.)
-   - `v1.0.1-beta.7` touches only framework internals (`BLEManager`, `BLEStack`, `BLESerialization`, `OTAUpdateManager`) with zero consumer API changes; re-verify native tests and all 3 ESP32-S3 builds after the bump.
-   - Review updated framework references before editing: `framework/docs/developer/ota-update-system.md`, `framework/docs/developer/ota-e2e-test-plan.md` (**Track 3**), `framework/docs/developer/security.md`, and `framework/docs/developer/performance-guide.md`.
+   - Bump the `framework` git submodule from `v1.0.0-beta.4` (`cc05a422`) to `fb548c85bf1216b704ffb2902eeeed2fba98236a` (PR #343 on `origin/main`, tree-identical to `v1.0.1-beta.9`). (`WO-23.1`, `WO-23.5`, and `WO-23.6` landed interim pins `919eb4ce`, `v1.0.1-beta.6`/`0cc9108e`, and `v1.0.1-beta.7`/`d795a9aa`; a follow-up Work Order (`WO-23.7`) must move `framework` to `fb548c85` and adapt `src/main.cpp` before `WO-23.3` runs.)
+   - PR #343 removes runtime `BLEOtaMode` / `bleManager.setOtaMode(...)` and replaces it with `BootMode::OtaMaintenance` (`Application::isOtaMaintenanceBoot()` / `IOtaMaintenanceModule`); remove the `bleManager.setOtaMode(...)` call and guard consumer post-`app.begin()` init with `!app.isOtaMaintenanceBoot()` in `src/main.cpp`, then re-verify native tests and all 3 ESP32-S3 builds.
+   - Review updated framework references before editing: `framework/docs/developer/adr/adr-ota-maintenance-boot.md`, `framework/docs/developer/ota-update-system.md`, `framework/docs/developer/ota-e2e-test-plan.md` (**Track 3**), `framework/docs/developer/security.md`, and `framework/docs/developer/performance-guide.md`.
 
 2. **Gate 3 `PROJECT_VER` Propagation (`CMakeLists.txt`):**
    - Include `.pio/ota_project_ver.cmake` immediately **before** `include($ENV{IDF_PATH}/tools/cmake/project.cmake)` in root `CMakeLists.txt` so `framework/scripts/inject_version.py` propagates `BUILD_VERSION` into `esp_app_desc_t.version`:
@@ -135,16 +136,16 @@ Port Echenon (`ex3-waveshare-nano`) to `cblabs-org/esp32-app-foundation` tag **`
      - `echenonModule.getCadenceRPM() > 0.0f` (catches pedaling during the 5 s auto-start delay or with auto-start disabled), **or**
      - `uploadQueue` has an active upload in flight.
    - Wire `otaManager.setPreRebootHook(preRebootForOta, nullptr)` to flush diagnostics/state cleanly before reboot.
-   - Wire `bleManager.setOtaMode(...)` / `setOtaTeardownThresholdBytes(...)` (`#230`); benchmark both `BLEOtaMode::Pause` and `BLEOtaMode::FullTeardown` during Track 3 on `ex3-waveshare-nano` to lock the data-backed default for Echenon.
+   - Remove removed `BLEOtaMode` / `bleManager.setOtaMode(...)` wiring (replaced by PR #343's Dedicated OTA Maintenance Boot `bleInUse() == false`), and guard Echenon's consumer post-`app.begin(config)` initialization (`diagnostics`, `bleCfg`/`hrmClient`/`hrmRepeater`/`ftmsServer`, and `#ifdef WITH_SESSION` `rideStore`/`ridePersistence`/`sessionManager`/uploaders/`uploadQueue`/EventBus subscriptions) with `if (!app.isOtaMaintenanceBoot())` while keeping `timeManager.begin()`, `mcpServer.begin(...)`, `bleManager.begin(app)`, and `otaManager.begin(app)`/`setDeferralCheck`/`setPreRebootHook`/`markAppValid()` outside the guard.
    - Migrate all 5 parameterized MCP tools in `src/echenon/EchenonModule.cpp` (`echenon_calibration`, `echenon_recalibration`, `echenon_upload_power_table`, `echenon_set_ftms_smoothing`, `echenon_rig_command`) from heap `JsonDocument` schemas to static flash-resident `constexpr char[]` JSON Schema literals (`#320`).
    - Add native unit tests in `test/test_native/` covering active-ride deferral veto logic and MCP schema registration.
 
 7. **Track 3 On-Device E2E Verification (`ex3-waveshare-nano`) & Doc Sync:**
    - **Headless Target Note:** Per `hardware/ex3-waveshare-nano/board.h:57-58`, Echenon is headless (no LVGL/display). Track 3 runs against Echenon's full production workload (Wi-Fi + BLE FTMS/HR peripheral+central + Portal WebSocket `/ws/echenon/live` + Session/Uploaders + `OTAUpdateManager`).
    - Execute Track 3 of `framework/docs/developer/ota-e2e-test-plan.md` and commit captured evidence under `docs/measurements/phase3/evidence/`:
-     1. Manual signed push-OTA (`400` missing sig -> `403` bad sig -> immediate `200` retry without reboot -> boots `app1`).
+     1. Manual signed push-OTA via Dedicated OTA Maintenance Boot (`BootMode::Normal` `HTTP 409` `ota_boot_required` gate -> `POST /api/ota {"action":"prepareUpload"}` -> `UploadWindow` with `400` missing sig + `OtaBootResult` return to Normal -> `403` bad sig + `OtaBootResult` return to Normal -> `200` valid signed upload -> boots `app1` and blesses only in `BootMode::Normal`).
      2. Verified rollback (`403` wrong token -> `200` `ROLLBACK` -> cleanly reverts to `app0`).
-     3. Two-step live HTTPS pull-OTA (`POST /api/ota/check` -> `POST /api/ota {"action":"install"}`) under both `BLEOtaMode::Pause` and `BLEOtaMode::FullTeardown` (plus abort-after-teardown recovery reboot), capturing internal DRAM & PSRAM telemetry and verifying BLE (`Active` + advertising) and portal/WS recover cleanly post-reboot.
+     3. Two-step live HTTPS pull-OTA (`POST /api/ota/check` non-flashing -> `POST /api/ota {"action":"install"}` -> `HTTP 202` reboot into `BootMode::OtaMaintenance` with `bleInUse() == false`), measuring the `Normal` vs `OtaMaintenance` internal DRAM delta (+~70 KB) and verifying `OtaBootResult` failure/timeout recovery back to `BootMode::Normal` with BLE (`Active` + advertising) and `/ws/echenon/live` recovered post-reboot.
      4. Active-ride deferral veto verification (simulate active ride/cadence and confirm `setDeferralCheck` defers unattended auto-OTA cleanly).
      5. 5-minute post-OTA stability soaks on both `app0` and `app1` (zero reboots/TWDT resets, zero BLE/WS faults, steady heap/PSRAM).
    - Sync `SPEC.md` (§8.5 OTA architecture/deferral), `README.md` (OTA & release workflow), `CHANGELOG.md`, and `docs/`.
