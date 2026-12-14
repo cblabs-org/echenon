@@ -62,6 +62,9 @@
 ### [docseed-9550efd3] On reboot, query `GET /api/session/history` and confirm `RideStore::recoverInterruptedRide()` finalized the interrupted ride into `/rides/ride_<id>.bin`.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
+### [docseed-9663e0b8] **Scope Boundary:** Non-OTA installed-board hardware, connectivity, BLE, Portal, and stability validation. Wireless OTA (`WITH_OTA`) remains intentionally disabled in [`platformio.ini`](../../../platformio.ini#L67) and is tracked separately under **Track A, Thread 2 (`PR-23`)**.
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md · evidence: doc:docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md`
+
 ### [docseed-a6e7a0a3] Authenticate via the portal and download `/api/session/download?id=<id>&format=tcx` and `format=tcx.gz`.
 `contract · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 

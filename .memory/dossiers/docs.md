@@ -23,8 +23,14 @@
 ### [docseed-5c68dcae] EX-3 internal sensors, looms, connectors and actuators: [`docs/ex3_specification.md`](docs/ex3_specification.md)
 `invariant · kind: semantic · anchors: docs/ex3_specification.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
+### [docseed-640a6948] **Installed Hardware:** Soldered v1 Passive Tap Board (`ex3-waveshare-nano`, Waveshare ESP32-S3-Nano) per DR-1 / [`docs/hardware_specification.md`](../../hardware_specification.md#L604-L736) and [`docs/beta-build-guide.md`](../../beta-build-guide.md)
+`invariant · kind: semantic · anchors: docs/hardware_specification.md, docs/beta-build-guide.md · source_doc: docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md · evidence: doc:docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md`
+
 ### [docseed-678b3000] The cadence, potentiometer and encoder signals operate at 3.3 V logic (see [`docs/ex3_specification.md` §10](docs/ex3_specification.md#10-voltage-summary)). They reach the ESP32 only through series resistors (§4.4).
 `invariant · kind: semantic · anchors: docs/ex3_specification.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
+
+### [docseed-6845bc7a] **Evidence:** [`docs/release-audit-v0.3.0-beta.1.md`](../../release-audit-v0.3.0-beta.1.md#L17) & [`C08-20261024-ftms-verification.md`](../C08-20261024-ftms-verification.md#L20-L22).
+`invariant · kind: semantic · anchors: docs/release-audit-v0.3.0-beta.1.md · source_doc: docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md · evidence: doc:docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md`
 
 ### [docseed-68e8f40f] **Document ID:** `docs/power-physics-model.md`
 `invariant · kind: semantic · anchors: docs/power-physics-model.md · source_doc: docs/power-physics-model.md · evidence: doc:docs/power-physics-model.md`
