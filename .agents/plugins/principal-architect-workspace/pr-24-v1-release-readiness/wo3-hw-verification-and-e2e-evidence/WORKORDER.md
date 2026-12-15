@@ -7,7 +7,7 @@ title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA C
 complexity: interactive
 depends_on:
 - WO-24.5
-status: PENDING
+status: COMPLETED
 allowed_files:
 - docs/measurements/phase3/evidence/
 forbidden_files:
@@ -33,7 +33,19 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 701a40d5694e3f00af642c8d460ba4c57d38dde30e4e0452d34fc70a7f75a03f
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_7302e2ce5884
+  commit_sha: 37209a72733592bfe8d8a22519d43c1be87987fe
+  files_modified:
+  - docs/measurements/phase3/evidence/pr24-v1-release-readiness.md
+  verification_summary: 'pio test -e native --verbose: ================ 280 test cases:
+    280 succeeded in 00:00:00.447 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-24.3 — Hardware Verification (`ex3-waveshare-nano`): Branding, Offline BLE, OTA Check & Link-Loss

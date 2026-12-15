@@ -54,7 +54,7 @@ work_orders:
   commit_sha: 8a8dbca6649559d3ec00ae9f699b48be96368f89
 - id: WO-24.5
   slug: wo5-framework-beta11-socket-hardening
-  title: Framework Submodule Bump to v1.0.1-beta.11 (d003d8d814) & #353 Socket Hardening
+  title: Framework Submodule Bump to v1.0.1-beta.11 (d003d8d814) &
   complexity: standard
   status: COMPLETED
   attempts: 1
@@ -64,9 +64,9 @@ work_orders:
   title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA Check
     & Link-Loss'
   complexity: interactive
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 37209a72733592bfe8d8a22519d43c1be87987fe
 - id: WO-24.4
   slug: wo4-docs-and-release-audit
   title: Documentation Sync & v1.0.0 Release Readiness Audit
