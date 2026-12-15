@@ -39,7 +39,7 @@ work_orders:
   complexity: standard
   status: COMPLETED
   attempts: 1
-  commit_sha: 3e83b2f612814b9eeb8b4587d2157c95c4c3331f
+  commit_sha: 333eeecaeeb936694455038788fd426a21d0e2fe
 - id: WO-24.2
   slug: wo2-portal-branding-and-native-tests
   title: Adopt Auto-Served Portal Icons, /ride Header Branding & Native Regression
@@ -165,3 +165,4 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 
 - **2026-12-15:** Tier 2 PA drafted 4-Work-Order decomposition (`WO-24.1`–`WO-24.4`) with disjoint single-writer scopes and ordered dependencies; running adversarial `pa-critic` review and presenting plan for human approval before locking `spec_hash` or dispatching workers.
 - **2026-12-15:** User approved `PR-24` plan (`dfbbd69`) and Chief Architect amended Charter (`118e7e5`) to include `CONTRIBUTING.md`; updated `WO-24.4`, re-locked spec hashes, and proceeding with `WO-24.1` and `WO-24.2`.
+- **2026-12-15 (`WO-24.1`):** Completed (`333eeeca`, `rcpt_1b32a1254da1`, `276/276` native tests). Bumped `framework` to `v1.0.1-beta.10` (`3cf2631485`), wired `app.setWifiPreconditionRole(PreconditionRole::Operational);` before `app.begin(config)` in `src/main.cpp`, added `-I include` in `platformio.ini` `[env:echenon_base]`, and clean-built all 3 ESP32-S3 targets via `pio-antigravity` MCP (`ex3-waveshare-nano`: `67,328 B` RAM / `+80 B`, `1,936,323 B` flash / `+27,804 B`, `13,737` symbols / `+48` vs `WO-23.7` — temporary icon duplication resolved in `WO-24.2`; `-diag`: `67,632 B` RAM / `1,952,195 B` flash; `-rig`: `67,416 B` RAM / `1,940,555 B` flash).
