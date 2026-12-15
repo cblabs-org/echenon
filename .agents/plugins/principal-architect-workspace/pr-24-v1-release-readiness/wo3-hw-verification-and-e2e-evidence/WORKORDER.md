@@ -23,14 +23,16 @@ forbidden_files:
 - tools/**
 - SPEC.md
 - README.md
+- CONTRIBUTING.md
 - CHANGELOG.md
 required_skills:
 - framework-expert
 - pio-antigravity
+- key-manager
 verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
-spec_hash: ffdc4f2de4158f753aad806aabad53f895dac3fe6234cad69fed734fd1d9b681
+spec_hash: dd7c3e5915b276280b2fffd6943801243acdd339f12a93598c4ee3ba40f7b9af
 completion: null
 ---
 
@@ -38,45 +40,43 @@ completion: null
 
 ## 1. Role & Objective
 
-Verify all four `v1.0.1-beta.10` upstream fixes and portal/ride branding end-to-end on **`ex3-waveshare-nano`** (`#346` portal + `/ride` branding & `/api/app` metadata, `#345` offline-capable BLE without WiFi STA & across router outage, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` on `16 KB` `ota_worker`, and `#238` `esp_ping` silent link-loss watchdog + DRAM/tick budget), and commit the measured hardware evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md` (plus redacted serial log if captured).
+Verify all four `v1.0.1-beta.10` upstream fixes and portal/ride branding end-to-end on the installed **`ex3-waveshare-nano`** board via Manual Signed Push-OTA (`v0.3.0-beta.4` via `BootMode::OtaMaintenance`): `#346` portal + `/ride` branding & `/api/app` metadata, `#345` offline-capable BLE without WiFi STA & across router outage, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` on `16 KB` `ota_worker`, and `#238` `esp_ping` silent link-loss watchdog + DRAM/tick budget. Commit the measured hardware evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
 
 ## 2. Strict Boundary Box & Constraints
 
 1. **Allowed Files Only:** Only create/modify evidence files under `docs/measurements/phase3/evidence/` and Part II (`status`, `completion`, `## Completion Report`) of this `WORKORDER.md` (via `pa_wo_verify` / `pa wo verify WO-24.3`). If hardware testing exposes a source or portal bug, escalate to PA (`status: ESCALATED_TO_PA`) rather than editing outside `allowed_files`.
-2. **Hardware Power Interlock (`SW0`):** Confirm `SW0` (`VIN`) is **OFF** while USB-C is connected, and unplug USB-C before switching `SW0` to **BIKE / VIN-ON**. Never fabricate unmeasured logs or telemetry.
+2. **Installed-Board OTA Deployment:** The board is installed on the bike (`http://192.168.20.186`) running `0.3.0-beta.3`. Deploy via **Manual Signed Push-OTA (`BootMode::OtaMaintenance`)** signed locally with `private_key.pem` via `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`). Never fabricate unmeasured logs or telemetry.
 3. **Rule 03 Versioning Policy (`.agents/rules/03-versioning.md`):**
-   - Run `python3 framework/scripts/next_version.py --fetch --channel dev`.
-   - Because `v0.3.0-beta.3` exists on `origin`, `next_version.py` will suggest opening `v0.3.1-dev.1` (`--new-series`). **STOP and ask the user** to approve opening the `v0.3.1-dev.*` series before passing `--new-series --tag --push` (unless already explicitly approved in chat).
+   - Tag **`v0.3.0-beta.4`** in the open `0.3.0` beta series via `python3 framework/scripts/next_version.py --fetch --channel beta --tag --push` (approved by user; no `--new-series` needed).
    - **NEVER** create a `v1.0.0` stable tag or run `deploy_release.py` (strictly owner-gated per `PR-24` Non-Goals).
-   - Always follow `Tag -> pio_clean -> pio_build -> pio_flash`.
-4. **Rule 04 MCP Tooling Priority:** Use `pio-antigravity` MCP tools (`pio_devices`, `pio_clean`, `pio_build`, `pio_size_report`, `pio_flash`, `pio_serial_monitor`, `pio_test`) — NEVER raw `pio` or `esptool` CLI commands. Compute `expectedElfSha256` and call `pio_size_report` on `ex3-waveshare-nano` before `-diag` / `-rig`.
-5. **Security & Config Hygiene:** Always restore MCP `readOnly: true` immediately after testing `ota_check_now`, restore any temporary WiFi/AP test state, redact personal SSIDs/passwords/tokens/BSSIDs from committed logs, and clean up `tmp/` before `pa_wo_verify`.
+   - Always follow `Tag -> pio_clean -> pio_build -> Sign -> Push-OTA`.
+4. **Rule 04 MCP Tooling Priority:** Use `pio-antigravity` MCP tools (`pio_clean`, `pio_build`, `pio_size_report`, `pio_test`) — NEVER raw `pio` or `esptool` CLI commands.
+5. **Security & Config Hygiene:** Always restore MCP `readOnly: true` immediately after testing `ota_check_now`, preserve WiFi credentials (test `#345` offline BLE via temporary router/UniFi block rather than erasing board NVS), redact personal SSIDs/passwords/tokens/BSSIDs from committed logs, and clean up `tmp/` before `pa_wo_verify`.
 6. **`pa_wo_verify` Hygiene:** Leave `WORKORDER.md` unmodified before calling `pa_wo_verify` / `pa wo verify WO-24.3`.
 
-**Forbidden:** Do NOT edit `framework/**`, `src/**`, `web/**`, `test/**`, `platformio.ini`, `CMakeLists.txt`, `.gitignore`, `hardware/**`, `include/**`, `tools/**`, `SPEC.md`, `README.md`, or `CHANGELOG.md`.
+**Forbidden:** Do NOT edit `framework/**`, `src/**`, `web/**`, `test/**`, `platformio.ini`, `CMakeLists.txt`, `.gitignore`, `hardware/**`, `include/**`, `tools/**`, `SPEC.md`, `README.md`, `CONTRIBUTING.md`, or `CHANGELOG.md`.
 
 ## 3. Line-Item Instructions
 
-- [ ] **Pre-Flash Tag, Build & Flash (`Tag -> Clean Build -> Flash`):**
-  - Run `python3 framework/scripts/next_version.py --fetch --channel dev`; obtain explicit user approval before running `--new-series --tag --push` if opening `v0.3.1-dev.1`.
-  - Run `pio_clean` + `pio_build` on `ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, and `ex3-waveshare-nano-rig`, recording `pio_size_report` (`expectedElfSha256`) for `ex3-waveshare-nano`.
-  - Verify `SW0` is OFF, verify attached port via `pio_devices`, flash `ex3-waveshare-nano` via `pio_flash`, start continuous serial monitoring via `pio_serial_monitor`, and confirm `GET /api/system` reports the new `firmware_version`.
+- [ ] **Tag `v0.3.0-beta.4`, Clean Build, Sign & Push-OTA (`BootMode::OtaMaintenance`):**
+  - Run `python3 framework/scripts/next_version.py --fetch --channel beta --tag --push` (`v0.3.0-beta.4`).
+  - Run `pio_clean` + `pio_build` + `pio_size_report` on `ex3-waveshare-nano` via `pio-antigravity` MCP.
+  - Stage `firmware.bin` to `tmp/pr24-ota/firmware-ex3-waveshare-nano.bin` and sign locally with `private_key.pem` via `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`).
+  - Trigger `POST /api/ota {"action":"prepareUpload"}` (`HTTP 202`), wait for `otaMaintenanceMode: true`, upload `.sig` + `.bin` to `POST /api/ota/upload` (`HTTP 200`), and verify post-reboot `GET /api/system` reports `firmware_version == "0.3.0-beta.4"`, `ota_running_partition == "app1"`, and `GET /api/ble/status` reports `state: "Active"`, `isAdvertising: true`, `hasFault: false`.
 - [ ] **Verify Portal & `/ride` Branding (`#346`, closes Echenon `#2`):**
-  - Inspect `framework/modules/WebServer/WebServer.cpp` (landed in `WO-24.1`) for the exact `/api/app` JSON field contract, then verify `GET /api/app` returns the expected Concept A icon metadata (`brand_icon: "/favicon.svg"`, favicon/touch fields, no `manifest`).
-  - Verify `GET /favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`, and `/manifest.json` all return `HTTP 200 OK` with `Content-Encoding: gzip`, deterministic `ETag`, and `0` `404`s.
-  - Verify the main portal (`http://echenon.local/` or device IP) renders the Telemetry Dial icon beside `"Echenon"` in both light and dark themes, and `/ride` renders `<img src="/favicon.svg">` cleanly aligned beside `<h1>Echenon</h1>` with `/manifest.json` intact.
+  - Inspect `framework/modules/WebServer/WebServer.cpp` for `/api/app` JSON keys and verify `GET /api/app` returns expected Concept A metadata (`brand_icon: "/favicon.svg"`, `favicon_svg`, `favicon_ico`, `apple_touch_icon`, no `manifest`).
+  - Verify `GET /favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`, `/manifest.json`, and `/ride` return `HTTP 200 OK` with `Content-Encoding: gzip`, deterministic `ETag`, `0` `404`s, and `<img src="/favicon.svg"` in `/ride`. Verify visually in browser if reachable.
 - [ ] **Verify Offline-Capable BLE (`#345`):**
-  - Exercise **both** offline scenarios required by `PROJECT.md` §1.2:
-    1. **Cold offline boot without WiFi STA** (SoftAP / unconfigured or unreachable SSID): confirm `Application` enters `AppState::Running` immediately (`PreconditionRole::Operational`), advertises FTMS (`0x1826`) & HR (`0x180D`), and drives `HRMClient` reconnect while `_wifiCoexInhibit` protects active STA connection/scan attempts.
-    2. **Simulated runtime router/AP outage:** drop STA while running and verify `Application` stays in `AppState::Running` across `WiFi Station` suppression with FTMS/HR peripheral + central uninterrupted, then restore STA and confirm clean recovery.
-  - Restore normal STA connectivity after test and confirm full recovery.
+  - Exercise **both** offline scenarios safely without erasing WiFi credentials (using temporary router/UniFi block with user coordination):
+    1. **Simulated runtime router/AP outage:** block board WiFi client on router while running, confirm BLE FTMS (`0x1826`) & HR (`0x180D`) stay active past `~200 s` `WIFI_STATION` suppression without regressing out of `AppState::Running`.
+    2. **Cold offline boot without WiFi STA:** power-cycle/reboot board while blocked on router, confirm `Application` enters `AppState::Running` immediately offline and advertises FTMS (`0x1826`) & HR (`0x180D`), then unblock on router and confirm full STA + portal recovery.
 - [ ] **Verify OTA Check Stack Safety (`#344`):**
   - Verify `POST /api/ota/check` executes cleanly on `16 KB` `ota_worker` (`HTTP 200`).
-  - Briefly set MCP `readOnly: false`, invoke MCP `ota_check_now` over `POST /api/mcp`, confirm clean JSON-RPC result (`isError: false`, zero stack overflow/LoadProhibited), and immediately restore MCP `readOnly: true` (verify persisted `readOnly: true`).
-- [ ] **Verify Silent Link-Loss Watchdog (`#238`) & Health Telemetry:**
-  - Inspect serial logs for clean `esp_ping` gateway watchdog operation (and/or link-loss detection/recovery if exercised), confirm zero impact on `10 ms` loop tick budget, `0` WDT resets/panics, and healthy internal DRAM (`> 40 KB` steady free DRAM + `dram_min` logged).
+  - Briefly set `POST /api/mcp/config` `{"readOnly":false}`, invoke MCP `ota_check_now` over `POST /api/mcp`, confirm `HTTP 200` / clean JSON-RPC result with continuous monotonic `uptime`, and immediately restore `readOnly: true` (`GET /api/mcp/config` -> `"readOnly":true`).
+- [ ] **Verify Silent Link-Loss Watchdog (`#238`) & Health Telemetry (WiFi-Only Endpoints):**
+  - On the installed bike (no UART serial stream available), verify steady/min DRAM (`> 40 KB` steady free DRAM + `heap_min_free`), monotonic `uptime`, `0` WDT resets/panics, `0` BLE faults, and gateway ICMP / link-loss behavior via `/api/system`, `/api/ota {"action":"status"}`, `/api/ble/status`, `/api/echenon/events`, and MCP `system_info` + `get_audit_log`.
 - [ ] **Commit Evidence & Verify Receipt:**
-  - Author `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md` (and redacted `pr24-v1-serial.log` if applicable) with exact timestamps, firmware version, `/api/app`, HTTP asset table, offline BLE transcript, `ota_check_now` MCP transcript, `#238` ping/DRAM telemetry, and build size table.
+  - Author `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md` with exact timestamps, firmware version, `/api/app`, HTTP asset table, Push-OTA transcript, offline BLE results, `ota_check_now` MCP transcript, `#238` DRAM/uptime/ICMP telemetry, and build size table.
   - Clean up `tmp/`, leave `WORKORDER.md` unmodified, and run `pa_wo_verify` (`pa wo verify WO-24.3`).
 
 ## 4. Verification, Cryptographic Receipt & Issue Surfacing

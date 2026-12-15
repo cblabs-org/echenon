@@ -148,9 +148,9 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 - **Complexity:** `interactive` (`Model: "inherit"`)
 - **Depends On:** `["WO-24.2"]`
 - **Allowed Files:** `docs/measurements/phase3/evidence/`
-- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Required Skills:** `framework-expert`, `pio-antigravity`, `key-manager`
 - **Verification Command:** `pio test -e native --verbose`
-- **Scope:** Follow `.agents/rules/03-versioning.md` (`Tag -> Clean Build -> Flash` with user approval for opening `v0.3.1-dev.1` via `--new-series` since `v0.3.0-beta.3` closes `0.3.0`), flash `ex3-waveshare-nano` over USB-C (`SW0` OFF), and verify all four `v1.0.1-beta.10` fixes + branding end-to-end (`#346` main portal + `/ride` icons & `/api/app`, `#345` both cold offline boot without WiFi STA and simulated router outage, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` with `readOnly` restored to `true`, `#238` `esp_ping` gateway watchdog & DRAM/tick budget). Commit measured evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
+- **Scope:** Follow `.agents/rules/03-versioning.md` (`Tag v0.3.0-beta.4 -> Clean Build -> Sign -> Push-OTA` in `BootMode::OtaMaintenance` on installed bike board `192.168.20.186`), and verify all four `v1.0.1-beta.10` fixes + branding end-to-end (`#346` main portal + `/ride` icons & `/api/app`, `#345` both runtime router outage and cold offline boot via temporary router block, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` with `readOnly` restored to `true`, `#238` DRAM/tick/uptime & gateway ICMP telemetry via WiFi endpoints). Commit measured evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
 
 ### WO-24.4 — Documentation Sync & `v1.0.0` Release Readiness Audit
 - **Slug:** `wo4-docs-and-release-audit`
