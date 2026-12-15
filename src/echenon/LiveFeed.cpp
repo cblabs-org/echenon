@@ -8,6 +8,8 @@
 #ifndef UNIT_TEST
 
 #include "echenon/LiveFeed.h"
+#include "WebServer.hpp"
+#include <PsychicClient.h>
 #include <PsychicWebSocket.h>
 #include <cstdio>
 
@@ -15,6 +17,27 @@ namespace echenon {
 
 void LiveFeed::setHandler(PsychicWebSocketHandler* handler) {
     _handler = handler;
+}
+
+void LiveFeed::setWebServerManager(WebServerManager* webServer) {
+    _webServer = webServer;
+}
+
+void LiveFeed::touchClientsLru(uint32_t currentMillis) {
+    if (_webServer == nullptr || _handler == nullptr) {
+        return;
+    }
+
+    if (_lastLruTouchMs != 0 && (currentMillis - _lastLruTouchMs) < 1000U) {
+        return;
+    }
+    _lastLruTouchMs = currentMillis;
+
+    for (PsychicClient* client : _handler->getClientList()) {
+        if (client != nullptr) {
+            _webServer->touchClientLru(client->socket());
+        }
+    }
 }
 
 void LiveFeed::setIntervalMs(uint32_t ms) {
@@ -68,6 +91,7 @@ void LiveFeed::tick(uint32_t currentMillis,
 
     if (len > 0 && len < (int)sizeof(buf)) {
         _handler->sendAll(buf);
+        touchClientsLru(currentMillis);
     }
 }
 
@@ -120,6 +144,7 @@ void LiveFeed::tick(uint32_t currentMillis,
 
     if (len > 0 && len < (int)sizeof(buf)) {
         _handler->sendAll(buf);
+        touchClientsLru(currentMillis);
     }
 }
 
@@ -211,6 +236,7 @@ void LiveFeed::tick(uint32_t currentMillis,
 
     if (len > 0 && len < (int)sizeof(buf)) {
         _handler->sendAll(buf);
+        touchClientsLru(currentMillis);
     }
 }
 

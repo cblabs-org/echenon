@@ -56,9 +56,9 @@ work_orders:
   slug: wo5-framework-beta11-socket-hardening
   title: Framework Submodule Bump to v1.0.1-beta.11 (d003d8d814) &
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: f1b19e55302ee73d63626d12daa1ab2344375f0e
 - id: WO-24.3
   slug: wo3-hw-verification-and-e2e-evidence
   title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA Check

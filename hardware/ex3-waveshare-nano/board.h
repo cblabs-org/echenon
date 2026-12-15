@@ -54,5 +54,14 @@ constexpr int8_t PIN_RIG_ENC_B    = 18;  // D9  → console encoder Ch A (swappe
 constexpr int8_t PIN_RIG_CADENCE  = 11;  // A4  → cadence NPN base via 1kΩ
 #endif
 
+// ── WebServer socket budgets (8 MiB PSRAM + LWIP/mbedTLS PSRAM offload, #353) ──
+#ifndef BOARD_HTTP_MAX_OPEN_SOCKETS
+#define BOARD_HTTP_MAX_OPEN_SOCKETS 6        // browser keep-alives (2-3) + active WS + MCP/CLI headroom
+#endif
+
+#ifndef BOARD_HTTPS_MAX_OPEN_SOCKETS
+#define BOARD_HTTPS_MAX_OPEN_SOCKETS 4       // concurrent TLS sockets (mbedTLS dynamic buffers in PSRAM)
+#endif
+
 // No display pin block and no button block: WITH_DISPLAY_U8G2 and
 // WITH_BUTTONS are forbidden for this target (§12.3).

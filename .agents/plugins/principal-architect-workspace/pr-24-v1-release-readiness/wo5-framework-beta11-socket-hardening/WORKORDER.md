@@ -6,7 +6,7 @@ title: 'Framework Submodule Bump to v1.0.1-beta.11 (d003d8d814) & #353 Socket Ha
 complexity: standard
 depends_on:
 - WO-24.2
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 - sdkconfig.defaults
@@ -30,7 +30,24 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: ca6889893a6674dd9a577c89c5373fe648b0efa34686050dc6e8db5d5cc55c7c
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_4044472456ba
+  commit_sha: f1b19e55302ee73d63626d12daa1ab2344375f0e
+  files_modified:
+  - framework
+  - hardware/ex3-waveshare-nano/board.h
+  - sdkconfig.defaults
+  - src/echenon/LiveFeed.cpp
+  - src/echenon/LiveFeed.h
+  - src/main.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 280 test cases:
+    280 succeeded in 00:00:01.674 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-24.5 — Framework Submodule Bump to `v1.0.1-beta.11` (`d003d8d814`) & `#353` Socket Hardening

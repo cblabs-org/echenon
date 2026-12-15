@@ -140,6 +140,7 @@ void setup() {
     echenonModule.setConfigManager(&app.getConfigManager());
     echenonModule.setAuthManager(&app.getAuthManager());
     echenonModule.setEventBus(&app.getEventBus());
+    echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());
 
     // Register — compile-time introspection detects implemented interfaces
     app.registerModule(&echenonModule);

@@ -107,6 +107,9 @@ CONFIG_LWIP_TCP_WND_DEFAULT=32768
 CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
 CONFIG_LWIP_TCP_RECVMBOX_SIZE=12
 
+# Socket pool sizing (#353): dual-server TLS + HTTP + esp_ping + outbound headroom.
+CONFIG_LWIP_MAX_SOCKETS=16
+
 # --- PR-10 WO4: Final sweep ---
 
 # Remove ESP error code-to-string lookup table (~3-8KB of string constants)
