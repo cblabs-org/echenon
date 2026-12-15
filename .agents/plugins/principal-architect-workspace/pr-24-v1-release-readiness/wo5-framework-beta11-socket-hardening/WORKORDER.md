@@ -15,7 +15,6 @@ allowed_files:
 - src/echenon/LiveFeed.cpp
 - src/main.cpp
 forbidden_files:
-- framework/**
 - src/echenon/SessionOverlay.cpp
 - web/**
 - docs/**
@@ -30,7 +29,7 @@ required_skills:
 verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
-spec_hash: 63b38f14141e9fcbfc4fc53eb8b702bdc9cc2955d335f497e3f26e00d55887cb
+spec_hash: ca6889893a6674dd9a577c89c5373fe648b0efa34686050dc6e8db5d5cc55c7c
 completion: null
 ---
 
