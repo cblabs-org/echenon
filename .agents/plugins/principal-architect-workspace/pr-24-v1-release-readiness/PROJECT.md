@@ -27,10 +27,41 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: de44e0c5ba8a5c3aab25b0058e0a2bf42198f87d5f4608145f0569494204df63
-status: PLANNED
-approved_at: null
+status: APPROVED
+approved_at: '2026-12-15T10:48:34.656592Z'
 github_pr: null
-work_orders: []
+work_orders:
+- id: WO-24.1
+  slug: wo1-framework-beta10-offline-ble
+  title: Framework Submodule Bump to v1.0.1-beta.10 (3cf2631485) & Offline-Capable
+    BLE Role
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-24.2
+  slug: wo2-portal-branding-and-native-tests
+  title: Adopt Auto-Served Portal Icons, /ride Header Branding & Native Regression
+    Tests
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-24.3
+  slug: wo3-hw-verification-and-e2e-evidence
+  title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA Check
+    & Link-Loss'
+  complexity: interactive
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-24.4
+  slug: wo4-docs-and-release-audit
+  title: Documentation Sync & v1.0.0 Release Readiness Audit
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-24 — v1.0.0 Release Readiness & Framework v1.0.1-beta.10 Integration
@@ -93,4 +124,42 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 
 ## 3. Implementation Plan & Work Order Breakdown
 
+### WO-24.1 — Framework Submodule Bump to `v1.0.1-beta.10` (`3cf2631485`) & Offline-Capable BLE Role
+- **Slug:** `wo1-framework-beta10-offline-ble`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `[]`
+- **Allowed Files:** `framework`, `src/main.cpp`, `platformio.ini`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Bump `framework` submodule from `fb548c85` to exact tag `v1.0.1-beta.10` (`3cf263148583e92f298a115735a077e404115b55`), wire `app.setWifiPreconditionRole(PreconditionRole::Operational);` before `app.begin(config)` in `src/main.cpp` (preserving `!app.isOtaMaintenanceBoot()` and `slowRetryMs = 15000`), align `-I include` in `platformio.ini` if needed for `#346` without changing toolchain pins or `WITH_OTA`, and verify `pio test -e native --verbose` + clean 3-target ESP32-S3 builds (`pio_build`, `pio_size_report`).
+
+### WO-24.2 — Adopt Auto-Served Portal Icons, `/ride` Header Branding & Native Regression Tests
+- **Slug:** `wo2-portal-branding-and-native-tests`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `["WO-24.1"]`
+- **Allowed Files:** `src/echenon/SessionOverlay.cpp`, `web/ride.html`, `test/test_native/`
+- **Required Skills:** `framework-expert`, `framework-portal-design`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Remove the 4 manual `#if __has_include(...)` icon includes and `serveGzipAsset(...)` routes (`/favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`) from `src/echenon/SessionOverlay.cpp` while retaining `/manifest.json` for `/ride`; add Concept A `<img src="/favicon.svg" alt="" width="24" height="24">` beside `<h1>Echenon</h1>` in `web/ride.html` `<header>`; add native regression tests in `test/test_native/` for `#345` `PreconditionRole::Operational` via `PreconditionEngine` (without ODR-colliding `SessionOverlay.cpp` or unlinkable `WifiManager.cpp` includes); verify `pio_test` (`native`), clean 3-env ESP32-S3 builds, and zero duplicate PROGMEM icon assets via ELF `.o` symbol checks.
+
+### WO-24.3 — Hardware Verification (`ex3-waveshare-nano`): Branding, Offline BLE, OTA Check & Link-Loss
+- **Slug:** `wo3-hw-verification-and-e2e-evidence`
+- **Complexity:** `interactive` (`Model: "inherit"`)
+- **Depends On:** `["WO-24.2"]`
+- **Allowed Files:** `docs/measurements/phase3/evidence/`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Follow `.agents/rules/03-versioning.md` (`Tag -> Clean Build -> Flash` with user approval for opening `v0.3.1-dev.1` via `--new-series` since `v0.3.0-beta.3` closes `0.3.0`), flash `ex3-waveshare-nano` over USB-C (`SW0` OFF), and verify all four `v1.0.1-beta.10` fixes + branding end-to-end (`#346` main portal + `/ride` icons & `/api/app`, `#345` both cold offline boot without WiFi STA and simulated router outage, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` with `readOnly` restored to `true`, `#238` `esp_ping` gateway watchdog & DRAM/tick budget). Commit measured evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
+
+### WO-24.4 — Documentation Sync & `v1.0.0` Release Readiness Audit
+- **Slug:** `wo4-docs-and-release-audit`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `["WO-24.3"]`
+- **Allowed Files:** `SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/upstream-ble-without-wifi-assessment.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, `docs/release-audit-v1.0.0.md`
+- **Required Skills:** `framework-expert`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Mark `#345` resolved in `docs/upstream-ble-without-wifi-assessment.md`; sync `SPEC.md`, `README.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]`) with `v1.0.1-beta.10` (`3cf2631485`), `PreconditionRole::Operational`, auto-served portal icons + `/ride` branding, `#344` resolution, and `WO-24.3` evidence; run `release-audit-checks.sh` and author the 10-dimension `docs/release-audit-v1.0.0.md` audit report ready for owner `v1.0.0` tag approval.
+
 ## 4. Outcome & Session Log
+
+- **2026-12-15:** Tier 2 PA drafted 4-Work-Order decomposition (`WO-24.1`–`WO-24.4`) with disjoint single-writer scopes and ordered dependencies; running adversarial `pa-critic` review and presenting plan for human approval before locking `spec_hash` or dispatching workers.
