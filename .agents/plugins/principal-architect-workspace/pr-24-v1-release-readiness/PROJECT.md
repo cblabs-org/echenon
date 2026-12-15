@@ -32,7 +32,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 8f9c474c5ca8e5906d5dcf0d850cd88c4244a928999e65c8ee50c743905b023e
-status: AUDIT_APPROVED
+status: GRADUATED
 approved_at: '2026-12-15T10:48:34.656592Z'
 github_pr: 6
 work_orders:
@@ -195,3 +195,19 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 - **2026-12-15 (`WO-24.5`):** Completed (`186455eb`, `rcpt_4044472456ba`, `280/280` native tests) after filing upstream `#353` and integrating `framework @ v1.0.1-beta.11` (`d003d8d814`). Set `CONFIG_LWIP_MAX_SOCKETS=16` in `sdkconfig.defaults`, added `BOARD_HTTP_MAX_OPEN_SOCKETS 6` / `BOARD_HTTPS_MAX_OPEN_SOCKETS 4` in `hardware/ex3-waveshare-nano/board.h`, wired `echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager())` (`src/main.cpp`) + `touchClientLru()` (`src/echenon/LiveFeed.{h,cpp}`), clean-built all 3 ESP32-S3 targets via `pio-antigravity` MCP (`ex3-waveshare-nano`: `67,704 B` RAM / `+376 B`, `1,919,027 B` flash / `+2,372 B`, `13,729` symbols / `+8` vs `WO-24.2`; `-diag`: `68,000 B` RAM / `1,936,039 B` flash; `-rig`: `67,784 B` RAM / `1,924,559 B` flash), and verified `#define CONFIG_LWIP_MAX_SOCKETS 16` across all 3 generated `sdkconfig.h` headers. Ready for `WO-24.3` (`v0.3.0-beta.5` signed Push-OTA onto `192.168.20.186`).
 - **2026-12-15 (`WO-24.3`):** Completed (`203a7e10`, `rcpt_7302e2ce5884`, `280/280` native tests). Deployed signed `v0.3.0-beta.5` Push-OTA (`BootMode::OtaMaintenance`, `app1` -> `app0`) onto installed `ex3-waveshare-nano`, verified `#353` 6-socket LRU eviction + `touchClientLru()` `/ws/echenon/live` survival, `#346` branding assets & `/ride` header icon, `#344` `POST /api/ota/check` + MCP `ota_check_now` (`readOnly` restored `true`), `#238` DRAM/health telemetry (`70.5–73.9 KB` steady), and `#345` offline BLE across both `233.9 s` runtime router outage (`15/15` BLE scans + 2 GATT checks) and cold offline boot (`uptime=118 s`, `3/3` scans + GATT check); evidence committed in `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`. Proceeding to `WO-24.4`.
 - **2026-12-15 (`WO-24.4`):** Completed (`b2e81299`, `rcpt_e19426c3f37c`, `280/280` native tests). Synced `docs/upstream-ble-without-wifi-assessment.md` (`#345`/`#238` resolved), `SPEC.md`, `README.md`, `CONTRIBUTING.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]` only, no `v1.0.0` release cut) with `v1.0.1-beta.11` (`d003d8d814`); executed `release-audit-checks.sh` and authored `docs/release-audit-v1.0.0.md` (**PASS** across D1–D10). Proceeding to Step 6A Cold-Firewall Audit (`pa-auditor`).
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-24` / `pr-24-v1-release-readiness` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-15
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 1 — `APPROVED` (`70308d04688c`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-24.1 | COMPLETED | 1 | `333eeecaeeb9` |
+| WO-24.2 | COMPLETED | 1 | `8a8dbca66495` |
+| WO-24.5 | COMPLETED | 1 | `186455eb831f` |
+| WO-24.3 | COMPLETED | 1 | `203a7e103436` |
+| WO-24.4 | COMPLETED | 1 | `b2e8129916c7` |
+<!-- pa:graduation-summary end -->
