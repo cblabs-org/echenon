@@ -5,11 +5,11 @@
 ### [docseed-125127e0] **Mode 1, relay/active (Intercept)**: the console is connected. The ESP32 takes the knob and the console's motor drive in as signals, emulates the encoder toward the console and drives the motor through an H-bridge ("console as signal source", `docs/mitm-encoder-design-notes.md` §11). The Echelon app runs unchanged.
 `invariant · kind: semantic · anchors: docs/mitm-encoder-design-notes.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
+### [docseed-1c2127a7] [`SPEC.md`](../SPEC.md), [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CHANGELOG.md`](../CHANGELOG.md) (`## [Unreleased]` — no `## [1.0.0]` release header cut prematurely), [`docs/upstream-ble-without-wifi-assessment.md`](upstream-ble-without-wifi-assessment.md) (`#345` marked **RESOLVED**), [`docs/beta-build-guide.md`](beta-build-guide.md), [`docs/hardware_specifica...
+`invariant · kind: semantic · anchors: SPEC.md, README.md, CONTRIBUTING.md, CHANGELOG.md, docs/upstream-ble-without-wifi-assessment.md, docs/beta-build-guide.md · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
+
 ### [docseed-1d9ac9df] **5.2** Publish the GitHub Pre-Release for tag `v0.3.0-beta.1` using the [`CHANGELOG.md`](../CHANGELOG.md) `v0.3.0-beta.1` notes, attaching the pre-built `ex3-waveshare-nano` firmware binary (`firmware.bin`), `partitions.bin`, `bootloader.bin`, and pointing builders to [`docs/beta-build-guide.md`](beta-build-guide.md).
 `invariant · kind: semantic · anchors: CHANGELOG.md, docs/beta-build-guide.md · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
-
-### [docseed-1e97833c] Standalone v1 Passive Tap Board beta builder guide (`v0.3.0-beta.1`): [`docs/beta-build-guide.md`](docs/beta-build-guide.md)
-`invariant · kind: semantic · anchors: docs/beta-build-guide.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-244563ea] **3.1** Review the Principal Architect Step 6A Cold-Firewall Audit report and this release audit (`docs/release-audit-v0.3.0-beta.1.md`).
 `invariant · kind: semantic · anchors: docs/release-audit-v0.3.0-beta.1.md · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
@@ -25,6 +25,9 @@
 
 ### [docseed-640a6948] **Installed Hardware:** Soldered v1 Passive Tap Board (`ex3-waveshare-nano`, Waveshare ESP32-S3-Nano) per DR-1 / [`docs/hardware_specification.md`](../../hardware_specification.md#L604-L736) and [`docs/beta-build-guide.md`](../../beta-build-guide.md)
 `invariant · kind: semantic · anchors: docs/hardware_specification.md, docs/beta-build-guide.md · source_doc: docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md · evidence: doc:docs/measurements/phase3/evidence/pr04a-installed-ride-validation.md`
+
+### [docseed-6745c792] Standalone v1 Passive Tap Board builder guide: [`docs/beta-build-guide.md`](docs/beta-build-guide.md)
+`invariant · kind: semantic · anchors: docs/beta-build-guide.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-678b3000] The cadence, potentiometer and encoder signals operate at 3.3 V logic (see [`docs/ex3_specification.md` §10](docs/ex3_specification.md#10-voltage-summary)). They reach the ESP32 only through series resistors (§4.4).
 `invariant · kind: semantic · anchors: docs/ex3_specification.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
