@@ -1,6 +1,6 @@
 # Echenon v1 Beta Hardware Build & Commissioning Guide (`ex3-waveshare-nano`)
 
-**Standalone construction, pre-power testing, flashing, and calibration guide for the Echenon v1 "Passive" Tap Board on the Echelon EX-3 (`v0.3.0-beta.1`).**
+**Standalone construction, pre-power testing, flashing, and calibration guide for the Echenon v1 "Passive" Tap Board on the Echelon EX-3.**
 
 *For deep-dive circuit history, oscilloscope captures, and future v2 design notes, see [`hardware_specification.md`](hardware_specification.md) and [`ex3_specification.md`](ex3_specification.md). For authoritative firmware pin definitions, see [`../hardware/ex3-waveshare-nano/board.h`](../hardware/ex3-waveshare-nano/board.h).*
 
@@ -347,7 +347,7 @@ Because every EX-3 actuator cam and potentiometer exhibits slight mechanical off
 
 ### 6.5 Wireless OTA Updates & Maintainer Signing Workflow
 
-Echenon enables production signed OTA (`WITH_OTA`, `SECURITY_VERSION=1`, `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`) on `cblabs-org/esp32-app-foundation` **PR #343** (`fb548c85`, tree-identical to `v1.0.1-beta.9`):
+Echenon enables production signed OTA (`WITH_OTA`, `SECURITY_VERSION=1`, `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`) and offline-capable BLE (`PreconditionRole::Operational` — FTMS & HR relay operate even without WiFi STA) on `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`** (`d003d8d814`):
 
 - **Signed HTTPS Pull-OTA:** By default, Echenon checks `https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json` daily at `03:00` (`autoCheck = true`, `checkOnBoot = false`), deferring automatically if a ride session is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending (`#226`). You can also trigger an on-demand check and install from **`http://echenon.local` → System**.
 - **Manual Portal Upload (Dedicated OTA Maintenance Boot):** To flash a locally signed build over Wi-Fi, click **Upload Firmware** on the **System** tab (`POST /api/ota {"action":"prepareUpload"}`). Echenon reboots into `BootMode::OtaMaintenance` (BLE disabled, `+93 KB` internal DRAM headroom, `120 s` upload window) and requires both `firmware-ex3-waveshare-nano.bin` and its RSA-2048 `.sig` file. Unsigned or corrupted images fail closed (`400`/`403`) and auto-return to normal operation; newly flashed images are blessed (`markAppValid()`) strictly on a healthy `BootMode::Normal` boot and can be reverted via verified rollback (`confirm: "ROLLBACK"`).

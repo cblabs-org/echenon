@@ -440,6 +440,8 @@ The first soldered board, built to the DR-1 design
   `#341`/`#340`) for both HTTPS pull-OTA and portal uploads, and verified
   rollback.
 
+- **Release readiness & offline BLE verified** (`PR-24`, `cblabs-org/esp32-app-foundation` `@ v1.0.1-beta.11` `d003d8d814`, [`pr24-v1-release-readiness.md`](measurements/phase3/evidence/pr24-v1-release-readiness.md)): `PreconditionRole::Operational` offline BLE (`#345`), `#238` silent link-loss watchdog, `#344` `ota_check_now`, `#346` portal/`/ride` branding, and `#353` socket hardening (`CONFIG_LWIP_MAX_SOCKETS=16` + `LiveFeed::touchClientsLru()`).
+
 **Key test:** a stock ride with the board fitted is indistinguishable from
 no board; all sensor taps read correctly; the board fits in the housing.
 

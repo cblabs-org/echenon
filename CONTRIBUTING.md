@@ -1,6 +1,6 @@
-# Contributing to Echenon (`v0.3.0-beta.1`)
+# Contributing to Echenon
 
-Thank you for helping build and test **Echenon**! Whether you are an early DIY beta builder testing the **v1 Passive Tap Board** on your **Echelon EX-3**, reporting telemetry/BLE edge cases, or submitting firmware and portal improvements, your contributions are very welcome.
+Thank you for helping build and test **Echenon**! Whether you are building and riding the **v1 Passive Tap Board** on your **Echelon EX-3**, reporting telemetry/BLE edge cases, or submitting firmware and portal improvements, your contributions are very welcome.
 
 ---
 
@@ -11,17 +11,17 @@ Thank you for helping build and test **Echenon**! Whether you are an early DIY b
 > - **Power the board from bike `+9 V VIN` OR computer `USB-C` — NEVER BOTH SIMULTANEOUSLY.**
 > - Always flip your mechanical **`SW0` interlock switch** to **USB / VIN-OFF** (or unplug the bike's 9 V wall adapter completely) **before** plugging in USB-C.
 > - Always unplug USB-C completely **before** flipping `SW0` back to **BIKE / VIN-ON**.
-> - Note that wireless OTA (`WITH_OTA`) is intentionally disabled in **`v0.3.0-beta.1`**; all beta firmware and LittleFS updates are performed over USB-C with `SW0` isolating `VIN`.
+> - Production firmware enables signed wireless OTA (`WITH_OTA`, `BootMode::OtaMaintenance`); use **USB-C** (with `SW0` in **USB / VIN-OFF**) for initial flashing, LittleFS updates (`-t uploadfs`), and bench recovery.
 > - Review [**`docs/beta-build-guide.md`**](docs/beta-build-guide.md) in full before powering any hardware.
 
 ---
 
-## 1. Reporting Beta Issues & Hardware Feedback
+## 1. Reporting Issues & Hardware Feedback
 
-When opening a GitHub Issue for a **`v0.3.0-beta.1`** build or ride test, please include:
+When opening a GitHub Issue for a firmware build or ride test, please include:
 
 1. **Firmware & Environment Details:**
-   - Firmware version tag (`v0.3.0-beta.1` or `git describe --tags --always` commit SHA)
+   - Firmware version tag (`GET /api/system` `firmware_version` or `git describe --tags --always` commit SHA)
    - PlatformIO build environment (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, or `ex3-waveshare-nano-rig`)
    - Bike model & console PCB revision (e.g., **Echelon EX-3**, `S1001O-A03`)
    - Connected BLE apps / devices (e.g., Zwift on macOS/iOS, TrainerRoad, MyWhoosh, Garmin Edge, Echelon Beat `HW901` or Polar H10 strap)
@@ -39,7 +39,7 @@ When opening a GitHub Issue for a **`v0.3.0-beta.1`** build or ride test, please
 
 ### Cloning the Repository
 
-Echenon depends on the [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) submodule under `framework/`. Clone with submodules enabled:
+Echenon depends on the public [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) submodule under `framework/` (pinned to `v1.0.1-beta.11` / `d003d8d814`). Clone with submodules enabled:
 
 ```bash
 git clone --recurse-submodules https://github.com/cblabs-org/echenon.git
@@ -50,8 +50,8 @@ cd echenon
 
 | Task | Command | Description |
 |---|---|---|
-| **Host Native Unit Tests** | `pio test -e native --verbose` | Runs the GoogleTest suite (`test/test_native/`) on your host machine without hardware |
-| **Production v1 Beta Build** | `pio run -e ex3-waveshare-nano` | Standard `v0.3.0-beta.1` firmware (BLE FTMS + HR Relay, Session Recording, Strava/Intervals/Wahoo Upload, MCP tools; `WITH_OTA` disabled) |
+| **Host Native Unit Tests** | `pio test -e native --verbose` | Runs the GoogleTest suite (`test/test_native/`, `280` tests) on your host machine without hardware |
+| **Production v1 Build** | `pio run -e ex3-waveshare-nano` | Standard v1 production firmware (BLE FTMS + HR Relay with offline `PreconditionRole::Operational`, Session Recording, Strava/Intervals/Wahoo Upload, MCP tools, signed `WITH_OTA`) |
 | **Diagnostic Logger Build** | `pio run -e ex3-waveshare-nano-diag` | Adds `WITH_SIGNAL_LOGGER` (8-channel ADC1 DMA capture) and `WITH_HR_SYNTHETIC` |
 | **Calibration Rig Build** | `pio run -e ex3-waveshare-nano-rig` | Adds `WITH_CALIBRATION_RIG` (`echenon_rig_status` & `echenon_rig_command` MCP tools) |
 | **Flash Firmware + LittleFS** | `pio run -e ex3-waveshare-nano -t upload && pio run -e ex3-waveshare-nano -t uploadfs` | Uploads application binary and LittleFS web portal over USB-C (**`SW0` must be in `USB / VIN-OFF`!**) |
