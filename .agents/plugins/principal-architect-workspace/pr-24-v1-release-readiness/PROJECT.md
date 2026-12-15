@@ -52,6 +52,13 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: 8a8dbca6649559d3ec00ae9f699b48be96368f89
+- id: WO-24.5
+  slug: wo5-framework-beta11-socket-hardening
+  title: Framework Submodule Bump to v1.0.1-beta.11 (d003d8d814) &
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 - id: WO-24.3
   slug: wo3-hw-verification-and-e2e-evidence
   title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA Check
@@ -152,14 +159,23 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 - **Verification Command:** `pio test -e native --verbose`
 - **Scope:** Remove the 4 manual `#if __has_include(...)` icon includes and `serveGzipAsset(...)` routes (`/favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`) from `src/echenon/SessionOverlay.cpp` while retaining `/manifest.json` for `/ride`; add Concept A `<img src="/favicon.svg" alt="" width="24" height="24">` beside `<h1>Echenon</h1>` in `web/ride.html` `<header>`; add native regression tests in `test/test_native/` for `#345` `PreconditionRole::Operational` via `PreconditionEngine` (without ODR-colliding `SessionOverlay.cpp` or unlinkable `WifiManager.cpp` includes); verify `pio_test` (`native`), clean 3-env ESP32-S3 builds, and zero duplicate PROGMEM icon assets via ELF `.o` symbol checks.
 
+### WO-24.5 — Framework Submodule Bump to `v1.0.1-beta.11` (`d003d8d814`) & `#353` Socket Hardening
+- **Slug:** `wo5-framework-beta11-socket-hardening`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `["WO-24.2"]`
+- **Allowed Files:** `framework`, `sdkconfig.defaults`, `hardware/ex3-waveshare-nano/board.h`, `src/echenon/LiveFeed.h`, `src/echenon/LiveFeed.cpp`, `src/main.cpp`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Bump `framework` submodule from `v1.0.1-beta.10` (`3cf2631485`) to exact tag `v1.0.1-beta.11` (`d003d8d8141f308613a0b4baa3e59bb199997413`) resolving `#353`, set `CONFIG_LWIP_MAX_SOCKETS=16` in `sdkconfig.defaults`, add `BOARD_HTTP_MAX_OPEN_SOCKETS 6` / `BOARD_HTTPS_MAX_OPEN_SOCKETS 4` in `hardware/ex3-waveshare-nano/board.h`, wire periodic `WebServerManager::touchClientLru()` in `src/echenon/LiveFeed.{h,cpp}` from `src/main.cpp` to protect `/ws/echenon/live` server-push clients from LRU eviction, and verify native tests + clean 3-target ESP32-S3 builds (`CONFIG_LWIP_MAX_SOCKETS == 16`).
+
 ### WO-24.3 — Hardware Verification (`ex3-waveshare-nano`): Branding, Offline BLE, OTA Check & Link-Loss
 - **Slug:** `wo3-hw-verification-and-e2e-evidence`
 - **Complexity:** `interactive` (`Model: "inherit"`)
-- **Depends On:** `["WO-24.2"]`
+- **Depends On:** `["WO-24.5"]`
 - **Allowed Files:** `docs/measurements/phase3/evidence/`
 - **Required Skills:** `framework-expert`, `pio-antigravity`, `key-manager`
 - **Verification Command:** `pio test -e native --verbose`
-- **Scope:** Follow `.agents/rules/03-versioning.md` (`Tag v0.3.0-beta.4 -> Clean Build -> Sign -> Push-OTA` in `BootMode::OtaMaintenance` on installed bike board `192.168.20.186`), and verify all four `v1.0.1-beta.10` fixes + branding end-to-end (`#346` main portal + `/ride` icons & `/api/app`, `#345` both runtime router outage and cold offline boot via temporary router block, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` with `readOnly` restored to `true`, `#238` DRAM/tick/uptime & gateway ICMP telemetry via WiFi endpoints). Commit measured evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
+- **Scope:** Follow `.agents/rules/03-versioning.md` (`Tag v0.3.0-beta.5 -> Clean Build -> Sign -> Push-OTA` in `BootMode::OtaMaintenance` on installed bike board `192.168.20.186`), and verify all five `v1.0.1-beta.11` fixes + branding end-to-end (`#353` 5th-client LRU eviction + `/ws/echenon/live` stability, `#346` main portal + `/ride` icons & `/api/app`, `#345` both runtime router outage and cold offline boot via temporary router block, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` with `readOnly` restored to `true`, `#238` DRAM/tick/uptime & gateway ICMP telemetry via WiFi endpoints). Commit measured evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
 
 ### WO-24.4 — Documentation Sync & `v1.0.0` Release Readiness Audit
 - **Slug:** `wo4-docs-and-release-audit`
@@ -168,7 +184,7 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 - **Allowed Files:** `SPEC.md`, `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/upstream-ble-without-wifi-assessment.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, `docs/release-audit-v1.0.0.md`
 - **Required Skills:** `framework-expert`
 - **Verification Command:** `pio test -e native --verbose`
-- **Scope:** Mark `#345` resolved in `docs/upstream-ble-without-wifi-assessment.md`; sync `SPEC.md`, `README.md`, `CONTRIBUTING.md` (replace stale `v0.3.0-beta.1` / disabled `WITH_OTA` references), `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]`) with `v1.0.1-beta.10` (`3cf2631485`), `PreconditionRole::Operational`, auto-served portal icons + `/ride` branding, `#344` resolution, and `WO-24.3` evidence; run `release-audit-checks.sh` and author the 10-dimension `docs/release-audit-v1.0.0.md` audit report ready for owner `v1.0.0` tag approval.
+- **Scope:** Mark `#345` resolved in `docs/upstream-ble-without-wifi-assessment.md`; sync `SPEC.md`, `README.md`, `CONTRIBUTING.md` (replace stale `v0.3.0-beta.1` / disabled `WITH_OTA` references), `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]`) with `v1.0.1-beta.11` (`d003d8d814`), `PreconditionRole::Operational`, auto-served portal icons + `/ride` branding, `#344` resolution, `#353` HTTP/HTTPS LRU purge & socket budgets, and `WO-24.3` evidence; run `release-audit-checks.sh` and author the 10-dimension `docs/release-audit-v1.0.0.md` audit report ready for owner `v1.0.0` tag approval.
 
 ## 4. Outcome & Session Log
 

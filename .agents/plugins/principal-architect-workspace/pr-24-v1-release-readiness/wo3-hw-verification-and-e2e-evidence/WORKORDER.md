@@ -6,7 +6,7 @@ title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA C
   & Link-Loss'
 complexity: interactive
 depends_on:
-- WO-24.2
+- WO-24.5
 status: PENDING
 allowed_files:
 - docs/measurements/phase3/evidence/
@@ -32,7 +32,7 @@ required_skills:
 verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
-spec_hash: dd7c3e5915b276280b2fffd6943801243acdd339f12a93598c4ee3ba40f7b9af
+spec_hash: 701a40d5694e3f00af642c8d460ba4c57d38dde30e4e0452d34fc70a7f75a03f
 completion: null
 ---
 
@@ -40,14 +40,14 @@ completion: null
 
 ## 1. Role & Objective
 
-Verify all four `v1.0.1-beta.10` upstream fixes and portal/ride branding end-to-end on the installed **`ex3-waveshare-nano`** board via Manual Signed Push-OTA (`v0.3.0-beta.4` via `BootMode::OtaMaintenance`): `#346` portal + `/ride` branding & `/api/app` metadata, `#345` offline-capable BLE without WiFi STA & across router outage, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` on `16 KB` `ota_worker`, and `#238` `esp_ping` silent link-loss watchdog + DRAM/tick budget. Commit the measured hardware evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
+Verify all five `v1.0.1-beta.11` upstream fixes and portal/ride branding end-to-end on the installed **`ex3-waveshare-nano`** board via Manual Signed Push-OTA (`v0.3.0-beta.5` via `BootMode::OtaMaintenance`): `#353` HTTP/HTTPS `lru_purge_enable` + safe socket budgets + `touchClientLru()`, `#346` portal + `/ride` branding & `/api/app` metadata, `#345` offline-capable BLE without WiFi STA & across router outage, `#344` `POST /api/ota/check` + HTTP MCP `ota_check_now` on `16 KB` `ota_worker`, and `#238` `esp_ping` silent link-loss watchdog + DRAM/tick budget. Commit the measured hardware evidence to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
 
 ## 2. Strict Boundary Box & Constraints
 
 1. **Allowed Files Only:** Only create/modify evidence files under `docs/measurements/phase3/evidence/` and Part II (`status`, `completion`, `## Completion Report`) of this `WORKORDER.md` (via `pa_wo_verify` / `pa wo verify WO-24.3`). If hardware testing exposes a source or portal bug, escalate to PA (`status: ESCALATED_TO_PA`) rather than editing outside `allowed_files`.
-2. **Installed-Board OTA Deployment:** The board is installed on the bike (`http://192.168.20.186`) running `0.3.0-beta.3`. Deploy via **Manual Signed Push-OTA (`BootMode::OtaMaintenance`)** signed locally with `private_key.pem` via `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`). Never fabricate unmeasured logs or telemetry.
+2. **Installed-Board OTA Deployment:** The board is installed on the bike (`http://192.168.20.186`) running `0.3.0-beta.4`. Deploy via **Manual Signed Push-OTA (`BootMode::OtaMaintenance`)** signed locally with `private_key.pem` via `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`). Never fabricate unmeasured logs or telemetry.
 3. **Rule 03 Versioning Policy (`.agents/rules/03-versioning.md`):**
-   - Tag **`v0.3.0-beta.4`** in the open `0.3.0` beta series via `python3 framework/scripts/next_version.py --fetch --channel beta --tag --push` (approved by user; no `--new-series` needed).
+   - Tag **`v0.3.0-beta.5`** in the open `0.3.0` beta series via `python3 framework/scripts/next_version.py --fetch --channel beta --tag --push` (approved by user; no `--new-series` needed).
    - **NEVER** create a `v1.0.0` stable tag or run `deploy_release.py` (strictly owner-gated per `PR-24` Non-Goals).
    - Always follow `Tag -> pio_clean -> pio_build -> Sign -> Push-OTA`.
 4. **Rule 04 MCP Tooling Priority:** Use `pio-antigravity` MCP tools (`pio_clean`, `pio_build`, `pio_size_report`, `pio_test`) — NEVER raw `pio` or `esptool` CLI commands.
@@ -58,11 +58,13 @@ Verify all four `v1.0.1-beta.10` upstream fixes and portal/ride branding end-to-
 
 ## 3. Line-Item Instructions
 
-- [ ] **Tag `v0.3.0-beta.4`, Clean Build, Sign & Push-OTA (`BootMode::OtaMaintenance`):**
-  - Run `python3 framework/scripts/next_version.py --fetch --channel beta --tag --push` (`v0.3.0-beta.4`).
+- [ ] **Tag `v0.3.0-beta.5`, Clean Build, Sign & Push-OTA (`BootMode::OtaMaintenance`):**
+  - Run `python3 framework/scripts/next_version.py --fetch --channel beta --tag --push` (`v0.3.0-beta.5`).
   - Run `pio_clean` + `pio_build` + `pio_size_report` on `ex3-waveshare-nano` via `pio-antigravity` MCP.
-  - Stage `firmware.bin` to `tmp/pr24-ota/firmware-ex3-waveshare-nano.bin` and sign locally with `private_key.pem` via `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`).
-  - Trigger `POST /api/ota {"action":"prepareUpload"}` (`HTTP 202`), wait for `otaMaintenanceMode: true`, upload `.sig` + `.bin` to `POST /api/ota/upload` (`HTTP 200`), and verify post-reboot `GET /api/system` reports `firmware_version == "0.3.0-beta.4"`, `ota_running_partition == "app1"`, and `GET /api/ble/status` reports `state: "Active"`, `isAdvertising: true`, `hasFault: false`.
+  - Stage `firmware.bin` to host scratch and sign locally with `private_key.pem` via `key-manager` (`echenon-ota-signing-passphrase` -> `OTA_SIGN_PASS`).
+  - Trigger `POST /api/ota {"action":"prepareUpload"}` (`HTTP 202`), wait for `otaMaintenanceMode: true`, upload `.sig` + `.bin` to `POST /api/ota/upload` (`HTTP 200`), and verify post-reboot `GET /api/system` reports `firmware_version == "0.3.0-beta.5"`, `ota_running_partition == "app0"`, and `GET /api/ble/status` reports `state: "Active"`, `isAdvertising: true`, `hasFault: false`.
+- [ ] **Verify Socket Hardening & LRU Eviction (`#353`):**
+  - Hold 4+ idle HTTP/1.1 keep-alive connections open (plus active `/ride` WebSocket if applicable) and confirm a 5th+ HTTP client succeeds (`HTTP 200`, zero timeout / `FIN_WAIT_2` deadlock) while `touchClientLru()` keeps `/ws/echenon/live` active.
 - [ ] **Verify Portal & `/ride` Branding (`#346`, closes Echenon `#2`):**
   - Inspect `framework/modules/WebServer/WebServer.cpp` for `/api/app` JSON keys and verify `GET /api/app` returns expected Concept A metadata (`brand_icon: "/favicon.svg"`, `favicon_svg`, `favicon_ico`, `apple_touch_icon`, no `manifest`).
   - Verify `GET /favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`, `/manifest.json`, and `/ride` return `HTTP 200 OK` with `Content-Encoding: gzip`, deterministic `ETag`, `0` `404`s, and `<img src="/favicon.svg"` in `/ride`. Verify visually in browser if reachable.
