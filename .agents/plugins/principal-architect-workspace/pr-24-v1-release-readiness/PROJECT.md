@@ -45,9 +45,9 @@ work_orders:
   title: Adopt Auto-Served Portal Icons, /ride Header Branding & Native Regression
     Tests
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 56c3c5a7bd1c9d998167478ce6aa6ad5f965460c
 - id: WO-24.3
   slug: wo3-hw-verification-and-e2e-evidence
   title: 'Hardware Verification (ex3-waveshare-nano): Branding, Offline BLE, OTA Check

@@ -6,7 +6,7 @@ title: Adopt Auto-Served Portal Icons, /ride Header Branding & Native Regression
 complexity: standard
 depends_on:
 - WO-24.1
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/echenon/SessionOverlay.cpp
 - web/ride.html
@@ -32,7 +32,21 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 403bf5ae6971b5e099e262d61c566ee452643ed6f01ab7ff2795b1de49a72c36
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_d53067a1193a
+  commit_sha: 56c3c5a7bd1c9d998167478ce6aa6ad5f965460c
+  files_modified:
+  - src/echenon/SessionOverlay.cpp
+  - test/test_native/test_release_readiness.cpp
+  - web/ride.html
+  verification_summary: 'pio test -e native --verbose: ================ 280 test cases:
+    280 succeeded in 00:00:01.039 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-24.2 — Adopt Auto-Served Portal Icons, `/ride` Header Branding & Native Regression Tests
