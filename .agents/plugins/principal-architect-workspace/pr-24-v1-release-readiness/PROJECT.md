@@ -156,11 +156,12 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 - **Slug:** `wo4-docs-and-release-audit`
 - **Complexity:** `standard` (`Model: "flash"`)
 - **Depends On:** `["WO-24.3"]`
-- **Allowed Files:** `SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/upstream-ble-without-wifi-assessment.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, `docs/release-audit-v1.0.0.md`
+- **Allowed Files:** `SPEC.md`, `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/upstream-ble-without-wifi-assessment.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, `docs/release-audit-v1.0.0.md`
 - **Required Skills:** `framework-expert`
 - **Verification Command:** `pio test -e native --verbose`
-- **Scope:** Mark `#345` resolved in `docs/upstream-ble-without-wifi-assessment.md`; sync `SPEC.md`, `README.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]`) with `v1.0.1-beta.10` (`3cf2631485`), `PreconditionRole::Operational`, auto-served portal icons + `/ride` branding, `#344` resolution, and `WO-24.3` evidence; run `release-audit-checks.sh` and author the 10-dimension `docs/release-audit-v1.0.0.md` audit report ready for owner `v1.0.0` tag approval.
+- **Scope:** Mark `#345` resolved in `docs/upstream-ble-without-wifi-assessment.md`; sync `SPEC.md`, `README.md`, `CONTRIBUTING.md` (replace stale `v0.3.0-beta.1` / disabled `WITH_OTA` references), `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`, and `CHANGELOG.md` (`## [Unreleased]`) with `v1.0.1-beta.10` (`3cf2631485`), `PreconditionRole::Operational`, auto-served portal icons + `/ride` branding, `#344` resolution, and `WO-24.3` evidence; run `release-audit-checks.sh` and author the 10-dimension `docs/release-audit-v1.0.0.md` audit report ready for owner `v1.0.0` tag approval.
 
 ## 4. Outcome & Session Log
 
 - **2026-12-15:** Tier 2 PA drafted 4-Work-Order decomposition (`WO-24.1`–`WO-24.4`) with disjoint single-writer scopes and ordered dependencies; running adversarial `pa-critic` review and presenting plan for human approval before locking `spec_hash` or dispatching workers.
+- **2026-12-15:** User approved `PR-24` plan (`dfbbd69`) and Chief Architect amended Charter (`118e7e5`) to include `CONTRIBUTING.md`; updated `WO-24.4`, re-locked spec hashes, and proceeding with `WO-24.1` and `WO-24.2`.
