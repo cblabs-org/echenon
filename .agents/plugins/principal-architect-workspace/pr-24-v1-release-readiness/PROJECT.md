@@ -37,9 +37,9 @@ work_orders:
   title: Framework Submodule Bump to v1.0.1-beta.10 (3cf2631485) & Offline-Capable
     BLE Role
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 3e83b2f612814b9eeb8b4587d2157c95c4c3331f
 - id: WO-24.2
   slug: wo2-portal-branding-and-native-tests
   title: Adopt Auto-Served Portal Icons, /ride Header Branding & Native Regression

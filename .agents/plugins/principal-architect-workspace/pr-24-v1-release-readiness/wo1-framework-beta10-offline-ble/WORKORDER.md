@@ -6,7 +6,7 @@ title: Framework Submodule Bump to v1.0.1-beta.10 (3cf2631485) & Offline-Capable
   Role
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 - src/main.cpp
@@ -31,7 +31,21 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 59292e270a80eb3619e487adfedb265108afc10af39cd79e6f3ae2c527b3ab8a
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_1b32a1254da1
+  commit_sha: 3e83b2f612814b9eeb8b4587d2157c95c4c3331f
+  files_modified:
+  - framework
+  - platformio.ini
+  - src/main.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 276 test cases:
+    276 succeeded in 00:00:00.455 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-24.1 — Framework Submodule Bump to v1.0.1-beta.10 (`3cf2631485`) & Offline-Capable BLE Role

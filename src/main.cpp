@@ -228,6 +228,7 @@ void setup() {
 #endif
 
     app.disableDefaultAppTab();
+    app.setWifiPreconditionRole(PreconditionRole::Operational);
 
 #ifdef WITH_OTA
     otaManager.setDefaultAutoCheck(true);
