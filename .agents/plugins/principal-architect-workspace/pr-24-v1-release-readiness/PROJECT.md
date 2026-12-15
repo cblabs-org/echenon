@@ -17,6 +17,7 @@ charter:
   - docs/
   - SPEC.md
   - README.md
+  - CONTRIBUTING.md
   - CHANGELOG.md
   - platformio.ini
   required_skills:
@@ -26,7 +27,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: de44e0c5ba8a5c3aab25b0058e0a2bf42198f87d5f4608145f0569494204df63
+  charter_hash: 6b302f3055cfd0119fb85d1a06b5de77a7ea7c455e2aa7c20644bf93beb0148c
 status: APPROVED
 approved_at: '2026-12-15T10:48:34.656592Z'
 github_pr: null
@@ -103,7 +104,7 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
 
 5. **Documentation & `v1.0.0` Release Readiness Sync:**
    - Update `docs/upstream-ble-without-wifi-assessment.md` status banner to mark `#345` resolved in `cblabs-org/esp32-app-foundation` `@ v1.0.1-beta.10` (`3cf2631485`).
-   - Sync `SPEC.md` (document framework auto-served icon routes and `PreconditionRole::Operational` WiFi role), `README.md`, and `CHANGELOG.md` (add `PR-24` changes under `## [Unreleased]` ready for owner `v1.0.0` release cut).
+   - Sync `SPEC.md` (document framework auto-served icon routes and `PreconditionRole::Operational` WiFi role), `README.md`, `CONTRIBUTING.md` (update stale `v0.3.0-beta.1` / disabled `WITH_OTA` references for `v1.0.0`), and `CHANGELOG.md` (add `PR-24` changes under `## [Unreleased]` ready for owner `v1.0.0` release cut).
 
 ### 1.3 Non-Goals
 
