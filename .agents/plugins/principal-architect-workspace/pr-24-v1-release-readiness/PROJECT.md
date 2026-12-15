@@ -4,7 +4,7 @@ charter:
   pr_id: PR-24
   programme_id: prog-default
   slug: pr-24-v1-release-readiness
-  title: v1.0.0 Release Readiness & Framework v1.0.1-beta.10 Integration
+  title: v1.0.0 Release Readiness & Framework v1.0.1-beta.11 Integration
   branch: feat/pr-24-v1-release-readiness
   base_branch: main
   depends_on: []
@@ -20,6 +20,10 @@ charter:
   - CONTRIBUTING.md
   - CHANGELOG.md
   - platformio.ini
+  - sdkconfig.defaults
+  - hardware/ex3-waveshare-nano/board.h
+  - src/echenon/LiveFeed.h
+  - src/echenon/LiveFeed.cpp
   required_skills:
   - framework-expert
   - framework-portal-design
@@ -27,7 +31,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: 6b302f3055cfd0119fb85d1a06b5de77a7ea7c455e2aa7c20644bf93beb0148c
+  charter_hash: 8f9c474c5ca8e5906d5dcf0d850cd88c4244a928999e65c8ee50c743905b023e
 status: APPROVED
 approved_at: '2026-12-15T10:48:34.656592Z'
 github_pr: null
@@ -65,31 +69,35 @@ work_orders:
   commit_sha: null
 ---
 
-# PR-24 — v1.0.0 Release Readiness & Framework v1.0.1-beta.10 Integration
+# PR-24 — v1.0.0 Release Readiness & Framework v1.0.1-beta.11 Integration
 
 > **Programme:** Echenon Firmware (`v1.0.0` release readiness)
 > **Target Base:** `main` (`8652016`)
 > **Branch:** `feat/pr-24-v1-release-readiness`
-> **Related Issues:** [cblabs-org/echenon#5](https://github.com/cblabs-org/echenon/issues/5) (`v1.0.0` tracker), [cblabs-org/echenon#2](https://github.com/cblabs-org/echenon/issues/2) (branding); upstream `cblabs-org/esp32-app-foundation` `#344` (PR #347), `#238` & `#345` (PR #348), `#346` (PR #349)
+> **Related Issues:** [cblabs-org/echenon#5](https://github.com/cblabs-org/echenon/issues/5) (`v1.0.0` tracker), [cblabs-org/echenon#2](https://github.com/cblabs-org/echenon/issues/2) (branding); upstream `cblabs-org/esp32-app-foundation` `v1.0.1-beta.11`: `#344` (PR #347), `#238` & `#345` (PR #348), `#346` (PR #349), `#353` (HTTP/HTTPS `lru_purge_enable`, TCP keep-alive, safe socket budgets & `touchClientLru()`)
 
 ## 1. PR Charter: Scope, Goals, & Non-Goals
 
 ### 1.1 Goal & Context
 
-Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) **`@ v1.0.1-beta.10` (`3cf2631485`)**, which closes all four Echenon `v1.0.0` upstream `P1-blocker` issues (`#344` / PR #347, `#238` & `#345` / PR #348, `#346` / PR #349), complete main-portal + `/ride` brand icon integration (unblocking closure of `cblabs-org/echenon#2` and `#5`), verify all four fixes end-to-end on `ex3-waveshare-nano`, and finalize `v1.0.0` release documentation.
+Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) **`@ v1.0.1-beta.11` (`d003d8d814`)**, which closes all five Echenon `v1.0.0` upstream issues (`#344` / PR #347, `#238` & `#345` / PR #348, `#346` / PR #349, and `#353` — HTTP/HTTPS `lru_purge_enable`, TCP keep-alive, safe socket budgets, and `WebServerManager::touchClientLru()`), complete main-portal + `/ride` brand icon integration (unblocking closure of `cblabs-org/echenon#2` and `#5`), adopt the `#353` socket-budget and WebSocket LRU touch protections, verify all five fixes end-to-end on `ex3-waveshare-nano`, and finalize `v1.0.0` release documentation.
 
 ### 1.2 Core Scope & Deliverables
 
-1. **Framework Submodule Bump (`framework` → `v1.0.1-beta.10` / `3cf2631485`):**
-   - Update the `framework` submodule from untagged `fb548c85` to exact tag **`v1.0.1-beta.10` (`3cf2631485`)**. Note that `.agents/skills/framework-expert` and `.agents/skills/framework-portal-design` symlink into `framework/.agents/skills/` and update automatically.
+1. **Framework Submodule Bump (`framework` → `v1.0.1-beta.11` / `d003d8d814`):**
+   - Update the `framework` submodule from untagged `fb548c85` (via `v1.0.1-beta.10`) to exact tag **`v1.0.1-beta.11` (`d003d8d814`)**, closing `#344`, `#238`, `#345`, `#346`, and `#353` (HTTP/HTTPS `lru_purge_enable`, TCP keep-alive, safe socket budgets, and `touchClientLru()`). Note that `.agents/skills/framework-expert` and `.agents/skills/framework-portal-design` symlink into `framework/.agents/skills/` and update automatically.
    - Verify clean compilation across `native` and all 3 ESP32-S3 targets (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, `ex3-waveshare-nano-rig`).
 
-2. **Enable Offline-Capable BLE in `src/main.cpp` (adopts upstream `#345`):**
-   - Call `app.setWifiPreconditionRole(PreconditionRole::Operational);` before `app.begin(config)` so `Application` enters `AppState::Running` immediately offline (`TimePreconditionContributor` and `UploadQueue` are already `PreconditionRole::Operational`), enabling FTMS (`0x1826`) and HR strap relay (`0x180D`) at boot without WiFi STA and across router outages while preserving Setup AP, STA retries, portal, OTA, NTP, and cloud uploads whenever WiFi is connected.
+2. **Enable Offline-Capable BLE & `#353` Socket-Budget / LRU Protection (`src/main.cpp`, `sdkconfig.defaults`, `board.h`, `LiveFeed`):**
+   - Call `app.setWifiPreconditionRole(PreconditionRole::Operational);` before `app.begin(config)` in `src/main.cpp` so `Application` enters `AppState::Running` immediately offline (`TimePreconditionContributor` and `UploadQueue` are already `PreconditionRole::Operational`), enabling FTMS (`0x1826`) and HR strap relay (`0x180D`) at boot without WiFi STA and across router outages while preserving Setup AP, STA retries, portal, OTA, NTP, and cloud uploads whenever WiFi is connected (adopts upstream `#345`).
    - Preserve `!app.isOtaMaintenanceBoot()` consumer initialization gating and `slowRetryMs = 15000` BLE configuration.
+   - Adopt upstream `#353` consumer configuration and WebSocket LRU protection:
+     - Set `CONFIG_LWIP_MAX_SOCKETS=16` in `sdkconfig.defaults`.
+     - Define `BOARD_HTTP_MAX_OPEN_SOCKETS 6` and `BOARD_HTTPS_MAX_OPEN_SOCKETS 4` in `hardware/ex3-waveshare-nano/board.h`.
+     - Add periodic `WebServerManager::touchClientLru()` calls in `src/echenon/LiveFeed.h` / `src/echenon/LiveFeed.cpp` wired from `src/main.cpp` to protect active `/ws/echenon/live` server-push clients from LRU eviction.
 
 3. **Adopt Upstream Auto-Served Icons & Add `/ride` Header Brand Icon (adopts `#346`, closes Echenon `#2`):**
-   - Remove the 4 manual `#if __has_include(...)` includes and `serveGzipAsset(...)` routes for `/favicon.svg`, `/favicon.ico`, `/icon-192.png`, and `/icon-512.png` from `src/echenon/SessionOverlay.cpp` now that `WebServerManager` auto-serves them (retain `/manifest.json` dedicated to `/ride`).
+   - Remove the 4 manual `#if __has_include(...)` includes and `serveGzipAsset(...)` routes (`/favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`) from `src/echenon/SessionOverlay.cpp` while retaining `/manifest.json` dedicated to `/ride`.
    - Update `web/ride.html` `<header>` (`L51`) to display the Concept A Telemetry Dial icon (`<img src="/favicon.svg" alt="" width="24" height="24">` cleanly aligned beside `<h1>Echenon</h1>`) so both the main portal `.top-bar` (via `#346`) and `/ride` show matching branding.
    - Confirm `GET /api/app` advertises the Concept A icon via `web/favicon.svg` fallback with zero `404`s and zero duplicate SVG in `PROGMEM`.
 
@@ -100,17 +108,18 @@ Integrate [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp3
      - **Offline BLE (`#345`):** Offline boot (no WiFi STA / simulated outage) enters `AppState::Running`, advertises FTMS (`0x1826`) & HR (`0x180D`), and runs `HRMClient` reconnect without WiFi STA.
      - **OTA Check Stack Safety (`#344`):** `POST /api/ota/check` and MCP `ota_check_now` (briefly toggling `readOnly: false` then restoring `true`) execute on `16 KB` `ota_worker` with `HTTP 200` and zero stack overflow.
      - **Silent Link-Loss Watchdog (`#238`):** Clean `esp_ping` gateway watchdog operation in serial logs with zero impact on `10 ms` tick budget and healthy DRAM headroom (`> 40 KB` steady).
+     - **Socket Exhaustion & LRU Eviction (`#353`):** Verify that a 5th+ HTTP client succeeds while idle keep-alive sockets are held open and active `/ws/echenon/live` server-push clients remain protected by `touchClientLru()`.
    - Commit hardware verification report to `docs/measurements/phase3/evidence/pr24-v1-release-readiness.md`.
 
 5. **Documentation & `v1.0.0` Release Readiness Sync:**
-   - Update `docs/upstream-ble-without-wifi-assessment.md` status banner to mark `#345` resolved in `cblabs-org/esp32-app-foundation` `@ v1.0.1-beta.10` (`3cf2631485`).
-   - Sync `SPEC.md` (document framework auto-served icon routes and `PreconditionRole::Operational` WiFi role), `README.md`, `CONTRIBUTING.md` (update stale `v0.3.0-beta.1` / disabled `WITH_OTA` references for `v1.0.0`), and `CHANGELOG.md` (add `PR-24` changes under `## [Unreleased]` ready for owner `v1.0.0` release cut).
+   - Update `docs/upstream-ble-without-wifi-assessment.md` status banner to mark `#345` resolved in `cblabs-org/esp32-app-foundation` (`v1.0.1-beta.10` / `v1.0.1-beta.11`, `d003d8d814`).
+   - Sync `SPEC.md` (document framework auto-served icon routes, `PreconditionRole::Operational` WiFi role, and `#353` socket-budget / `touchClientLru()` integration), `README.md`, `CONTRIBUTING.md` (update stale `v0.3.0-beta.1` / disabled `WITH_OTA` references for `v1.0.0`), and `CHANGELOG.md` (add `PR-24` changes under `## [Unreleased]` ready for owner `v1.0.0` release cut).
 
 ### 1.3 Non-Goals
 
 - Do **NOT** cut or push the `v1.0.0` release tag or run `deploy_release.py` (strictly owner-gated per `.agents/rules/03-versioning.md`).
-- Do **NOT** modify `framework/` source files directly (submodule pin bump only) or `hardware/` files.
-- Do **NOT** disable `WITH_OTA` or change `platformio.ini` toolchain pins unless required by `v1.0.1-beta.10`.
+- Do **NOT** modify `framework/` source files directly (submodule pin bump only), and do **NOT** make pin-map changes or other `hardware/` edits (only the `#353` socket-budget macros `BOARD_HTTP_MAX_OPEN_SOCKETS` and `BOARD_HTTPS_MAX_OPEN_SOCKETS` in `hardware/ex3-waveshare-nano/board.h` are permitted).
+- Do **NOT** disable `WITH_OTA` or change `platformio.ini` toolchain pins unless required by `v1.0.1-beta.11`.
 
 ## 2. Architectural Requirements, Cross-PR Interfaces, & Required Skills/Tools
 
