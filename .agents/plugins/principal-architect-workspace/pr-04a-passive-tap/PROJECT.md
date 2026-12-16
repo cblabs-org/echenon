@@ -13,7 +13,7 @@ charter:
     - "framework/"
     - "platformio.ini"
   charter_locked: false
-status: PLANNED
+status: GRADUATED
 ---
 
 ## 2. Scope
@@ -114,4 +114,7 @@ merge (its base).
 - **2026-11-24:** Physical v1 Passive Tap Board soldered and operational on the EX-3 bike. The v1 pin map (`hardware/ex3-waveshare-nano/board.h`), `docs/beta-build-guide.md` (`SW0` mechanical `VIN`/`USB-C` interlock, `C1 ×5` decoupling errata), and KiCad 10 Carvera + JLCPCB PCB packages (`hardware/ex3-waveshare-nano/pcb/`) landed on `main` (via `PR-09` / `v0.3.0-beta.1` and PCB commits). Remaining open items before closing `PR-04a` for `v1.0.0`: (1) installed-board ride soak & console housing fit sign-off, and (2) manual wireless OTA (`WITH_OTA`, deferred pending upstream `cblabs-org/esp32-app-foundation#230`).
 
 ## Status
-**Plan Status:** PARTIAL — hardware built, documented, and operational on bike; WITH_OTA and installed-board soak deferred to v1.0.0
+**Plan Status:** GRADUATED — all `PR-04a` v1 Passive Tap Board deliverables delivered and verified across `PR-22`, `PR-23`, and `PR-24`.
+
+## Reconciliation Note
+- **2026-12-16:** Reconciled `PR-04a` as `GRADUATED` after `PR-24` merged to `main` (`3744089`). All v1 Passive Tap Board deliverables — soldered PCB + `SW0` `VIN`/`USB-C` interlock + JLCPCB 2-layer SMD PCBA package, UART0 reserved, installed-board ride validation (`PR-22` / GitHub PR #3), production signed `WITH_OTA` + `BootMode::OtaMaintenance` + rollback (`PR-23` / GitHub PR #4), and `v1.0.0` release-readiness hardware verification (`PR-24` / GitHub PR #6) — are complete on `main`.
