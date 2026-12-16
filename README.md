@@ -1,8 +1,8 @@
-# Echenon (`v0.3.0-beta.1`)
+# Echenon
 
 **Open-Source Smart Bike Telemetry & FTMS Bridge for the Echelon EX-3 (Passive Tap v1)**
 
-[![Release](https://img.shields.io/badge/release-v0.3.0--beta.1-orange.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/version-v1%20release%20candidate-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Target](https://img.shields.io/badge/hardware-Waveshare%20ESP32--S3--Nano-teal.svg)](docs/beta-build-guide.md)
 [![Bike](https://img.shields.io/badge/bike-Echelon%20EX--3-success.svg)](docs/ex3_specification.md)
@@ -12,9 +12,9 @@ Echenon turns your **Echelon EX-3** indoor bike into an open, self-contained tra
 ---
 
 > [!IMPORTANT]
-> ### 🛠️ Looking for Early Beta Builders (`v0.3.0-beta.1` — First Public Beta)
+> ### 🛠️ Building the Echenon v1 Passive Tap Board
 >
-> We are recruiting a small cohort of capable DIY makers to build, install, and ride-test the **v1 Passive Tap Board** on their own **Echelon EX-3** bikes.
+> Build, install, and ride-test the **v1 Passive Tap Board** on your **Echelon EX-3**:
 >
 > **Who should join the beta:**
 > - You own an **Echelon EX-3** (`ECHEX-3` / `S1001O-A03` console PCB) and want open FTMS telemetry, calibrated virtual power, and automatic cloud ride uploads.
@@ -38,12 +38,13 @@ Echenon turns your **Echelon EX-3** indoor bike into an open, self-contained tra
 
 ---
 
-## Key Capabilities (Implemented in `v0.3.0-beta.1`)
+## Key Capabilities (v1 Passive Tap)
 
 - **Non-Destructive Inline Passive Tap Harness:** Plugs inline between the EX-3's factory 9-pin JST-SM main loom (`J1 ↔ J2`) and 3-pin JST handlebar encoder loom (`J3 ↔ J4`). Every tap is high-impedance with zero internal GPIO pull-ups/pull-downs — the stock Echelon console and resistance knob continue to work normally, and unplugging the harness restores the bike to 100% stock.
 - **First-Principles Calibrated Power Engine (`Physics P3r`):** Computes mechanical watts at 2 Hz from continuous ADC DMA wiper position ($\tilde{p} \in [0, 1]$) and glitch-filtered crank cadence using an electromechanical eddy-current & Kloss induction-rollover model ($R^2 = 0.9995$, $\text{RMSE} = 3.77\text{ W}$ across a 320-point empirical sweep), plus Peloton (`0–100`) braking-curve equivalence and virtual road speed.
 - **Per-Bike Calibration Wizard & Live Recalibration UI:** Includes an OLS linear-endpoint **Calibration Wizard** for potentiometer end-stop tolerances, a **Recalibration UI** (`RecalibrationUI`) for fitting reference power readings (`a_scale` + $32 \times 31$ lookup matrix), and custom CSV power-table uploads.
-- **Standard BLE FTMS (`0x1826`) + Heart Rate Relay (`0x180D`):**
+- **Offline-Capable BLE FTMS (`0x1826`) + Heart Rate Relay (`0x180D`):**
+  - Uses `PreconditionRole::Operational` for `WIFI_STATION` (`#345`), so BLE FTMS telemetry and HR strap relay enter `AppState::Running` immediately at boot **even without WiFi STA** and continue uninterrupted across home-router outages, while `BLEManager::_wifiCoexInhibit` coordinates active WiFi association/scan windows and `WifiManager` `#238` `esp_ping` watchdog recovers silent STA link loss.
   - Broadcasts **FTMS Indoor Bike Data (`0x2AD2`)** at 2 Hz (instantaneous power with configurable 0–10 s EMA smoothing, cadence, resistance level `1–32`, virtual speed, and heart rate) for up to 3 simultaneous BLE Central apps (Zwift, MyWhoosh, TrainerRoad, Xert EBC, Wahoo SYSTM, Garmin watches).
   - Connects as a BLE Central (`HRMClient`) to any standard BLE heart-rate strap/armband (including single-connection optical straps like the Echelon Beat `HW901`) and re-broadcasts (`HRMRepeater`) `0x180D` to the Echelon tablet app while embedding HR into FTMS and recorded sessions.
 - **Autonomous Ride Recording & Multi-Sink Cloud Sync:**
@@ -54,8 +55,8 @@ Echenon turns your **Echelon EX-3** indoor bike into an open, self-contained tra
   - Daily `03:00` auto-check (`autoCheck = true`, `checkOnBoot = false`) is gated by a zero-heap **active-ride deferral check (`#226`)** that vetoes OTA whenever a session is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending.
   - Both pull and portal uploads reboot into **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`)** with BLE disabled (`+93 KB` internal DRAM headroom, `126 KB` min DRAM during live TLS streaming), automatic rollback protection (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, blessed strictly in `BootMode::Normal`), and automatic `OtaBootResult` recovery back to normal operation if verification fails or an upload window times out.
 - **Live Web Cockpit (`/ride`), Portal & JSON-RPC MCP Tools (`/api/mcp`):**
-  - **Standalone `/ride` page** (installable as a mobile/tablet split-screen PWA via `/manifest.json` with Concept A `"Telemetry Dial"` icons `/icon-192.png`, `/icon-512.png`, `/favicon.svg`, and `/favicon.ico`) with 2 Hz WebSocket telemetry (`/ws/echenon/live`), rolling 5-minute power chart, HR zones, session start/pause/resume/stop controls, and multi-sink sync prompts (`"Save to device and sync to connected apps"`), backed by `SessionOverlay` REST routes (`/api/session/*`, `/api/upload/*`, `/api/strava/*`, `/api/intervals/*`, `/api/wahoo/*`).
-  - **Main Web Portal (`http://echenon.local`)** with live dashboard, Calibration Wizard, Power Tuning, Stored Rides history (`/stored_rides.js`), System OTA management, and Diagnostics event/run viewer (`DiagnosticsRoutes`), protected by **`AuthManager` portal authentication** (`WO-09.1`).
+  - **Standalone `/ride` page** (installable as a mobile/tablet split-screen PWA via `/manifest.json` with Concept A `"Telemetry Dial"` header icon beside `"Echenon"` matching the main portal `.top-bar`, backed by framework auto-served `/favicon.svg`, `/favicon.ico`, `/icon-192.png`, and `/icon-512.png` assets via `#346`) with 2 Hz WebSocket telemetry (`/ws/echenon/live`, protected against HTTP burst eviction by `#353` `lru_purge_enable` + `LiveFeed::touchClientsLru()` + `CONFIG_LWIP_MAX_SOCKETS=16`), rolling 5-minute power chart, HR zones, session start/pause/resume/stop controls, and multi-sink sync prompts (`"Save to device and sync to connected apps"`), backed by `SessionOverlay` REST routes (`/api/session/*`, `/api/upload/*`, `/api/strava/*`, `/api/intervals/*`, `/api/wahoo/*`).
+  - **Main Web Portal (`http://echenon.local`)** with Concept A brand icon + `/api/app` discovery (`#346`), live dashboard, Calibration Wizard, Power Tuning, Stored Rides history (`/stored_rides.js`), System OTA management (including `ota_check_now` offloaded to `16 KB` `ota_worker` per `#344`), and Diagnostics event/run viewer (`DiagnosticsRoutes`), protected by **`AuthManager` portal authentication** (`WO-09.1`).
   - **Model Context Protocol (`POST /api/mcp` via `IMCPContributor`):** Exposes structured JSON-RPC tools with static flash-resident schemas (`#320`: `echenon_get_telemetry`, `echenon_calibration`, `echenon_recalibration`, `echenon_upload_power_table`, `echenon_set_ftms_smoothing`, plus `echenon_rig_status` and `echenon_rig_command` when built with `-DWITH_CALIBRATION_RIG` — migrated 100% off legacy HTTP endpoints).
 
 ---
@@ -88,7 +89,7 @@ Full circuit schematics, pin-by-pin wire colour tables, and multimeter checklist
    git clone --recurse-submodules https://github.com/cblabs-org/echenon.git
    cd echenon
    ```
-   *(Note: Echenon builds on the public [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) submodule pinned to **PR #343** (`fb548c85`, tree-identical to `v1.0.1-beta.9`) under `framework/`.)*
+   *(Note: Echenon builds on the public [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) submodule pinned to **`v1.0.1-beta.11`** (`d003d8d814`) under `framework/`.)*
 3. **Isolate `VIN` (`SW0` → USB) & Flash Over USB-C:**
    Verify `SW0` is in the **USB / VIN-OFF** position (or the board is unplugged from the bike), seat `U1` into `J5`, connect a USB-C data cable, and flash both the firmware and LittleFS portal image:
    ```bash
@@ -147,7 +148,7 @@ Once initially flashed over USB-C, routine firmware updates do **not** require o
 | [**`docs/diagnostics.md`**](docs/diagnostics.md) | PSRAM ring-buffer `DiagnosticsModule` event types and `/api/echenon/events` REST API |
 | [**`docs/run-data-persistence.md`**](docs/run-data-persistence.md) | Optional LittleFS `.ride.gz` binary ride storage (`RidePersistence`) and CSV export routes |
 | [**`docs/use_case_analysis.md`**](docs/use_case_analysis.md) | Operating scenarios (`UC1`–`UC6`) across Echelon classes, Zwift/FTMS apps, and free rides |
-| [**`docs/upstream-ble-without-wifi-assessment.md`**](docs/upstream-ble-without-wifi-assessment.md) | Assessment & upstream issue draft for BLE peripheral/central operation without WiFi STA |
-| [**`CONTRIBUTING.md`**](CONTRIBUTING.md) | Beta bug reporting guidelines, secret-scrubbing checklist, build environments & developer workflow |
-| [**`CHANGELOG.md`**](CHANGELOG.md) | Release history and `v0.3.0-beta.1` capability summary |
+| [**`docs/upstream-ble-without-wifi-assessment.md`**](docs/upstream-ble-without-wifi-assessment.md) | Historical assessment & `#345` resolution record for offline-capable BLE without WiFi STA |
+| [**`CONTRIBUTING.md`**](CONTRIBUTING.md) | Issue reporting guidelines, secret-scrubbing checklist, build environments & developer workflow |
+| [**`CHANGELOG.md`**](CHANGELOG.md) | Release history and capability summary |
 | [**`LICENSE`**](LICENSE) | Apache License 2.0 and third-party MIT attribution notices |

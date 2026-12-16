@@ -1,9 +1,29 @@
 # Upstream Assessment: BLE Operation Without WiFi STA (`AppState::Running` Gate)
 
-> **Status:** Consumer assessment & upstream issue draft (no `framework/` edits made in Echenon)
+> **Status:** **RESOLVED** in `cblabs-org/esp32-app-foundation` `@ v1.0.1-beta.11` (`d003d8d814`, initially introduced in `v1.0.1-beta.10` `3cf2631485`, with `#353` socket hardening in `v1.0.1-beta.11`; fixes upstream `#345` + `#238`)
 > **Target Upstream Repo:** [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation)
-> **Evaluated Framework Version:** `v1.0.0-beta.2` (`02d0b2de`)
+> **Integration PR / Hardware Evidence:** `PR-24` (`WO-24.1`–`WO-24.5`, [`pr24-v1-release-readiness.md`](measurements/phase3/evidence/pr24-v1-release-readiness.md))
+> **Historical Baseline Evaluated Below:** `v1.0.0-beta.2` (`02d0b2de`)
 > **Cross-Reference:** [BLE 0x3e Debug Session (2026-10-13) — v1 Finding: BLE Depends on WiFi STA](measurements/phase2/BLE-0x3e-debug-2026-10-13.md#v1-finding-ble-depends-on-wifi-sta)
+
+---
+
+## Resolution Summary (`v1.0.1-beta.11` / `d003d8d814`)
+
+Upstream [`cblabs-org/esp32-app-foundation#345`](https://github.com/cblabs-org/esp32-app-foundation/issues/345) and [`#238`](https://github.com/cblabs-org/esp32-app-foundation/issues/238) are resolved and integrated into Echenon in `PR-24`:
+
+1. **Configurable `WIFI_STATION` Precondition Role (`Application::setWifiPreconditionRole`):**
+   - `Application` now defaults `PreconditionNames::WIFI_STATION` to `PreconditionRole::Both` (preserving backward-compatible blocking startup and outage regression for WiFi-required apps), while local-first consumers call `app.setWifiPreconditionRole(PreconditionRole::Operational);` before `app.begin(config)` (`src/main.cpp`).
+   - With `PreconditionRole::Operational`, `Application` enters `AppState::Running` immediately at boot even without saved WiFi credentials or an online router, and never regresses to `AppState::Configuring` when `WiFi Station` becomes `suppressed` during a sustained router outage (only `PreconditionRole::Both` regresses at `Application::tick()`). Cloud-dependent `Operational` edges (`TIME_SYNC`, `UploadQueue`) continue to gate cleanly via `DependencyUnmet`.
+2. **Transient WiFi/BLE Radio Coexistence Guard (`BLEManager::_wifiCoexInhibit`):**
+   - `BLEManager::tick()` evaluates `isWifiRadioContending_()` and acquires/releases a level-triggered `ScanInhibit("wifi_coex")` token (`_wifiCoexInhibit`) during bounded WiFi association/scan windows, pausing central discovery/reconnect scans during WiFi handshakes while keeping peripheral advertising (`FTMSServer` `0x1826`, `HRMRepeater` `0x180D`) and active connections unaffected.
+3. **Silent Link-Loss Gateway Watchdog (`#238`) & Socket Hardening (`#353`):**
+   - `WifiManager` runs a single-shot `esp_ping` gateway probe in Ready STA mode to detect silent AP link loss and trigger clean STA recovery, while `#353` (`lru_purge_enable = true`, `CONFIG_LWIP_MAX_SOCKETS=16`, and `LiveFeed::touchClientsLru()`) prevents HTTP socket exhaustion.
+4. **Verified Evidence (`280/280` Native Tests + `ex3-waveshare-nano` `0.3.0-beta.5` Hardware):**
+   - **Native (`test/test_native/test_release_readiness.cpp`):** Regression tests confirm `PreconditionRole::Operational` keeps `allStartupMet() == true` offline and across `> 200 s` flap suppression while `Both`/`Startup` retain strict gating.
+   - **Hardware (`WO-24.3`, [`pr24-v1-release-readiness.md`](measurements/phase3/evidence/pr24-v1-release-readiness.md)):** Verified via UniFi AP isolation on `ex3-waveshare-nano` (`0.3.0-beta.5`, `v1.0.1-beta.11`) across both a **`233.9 s` runtime router outage** (`15/15` `bleak` scans + `BleakClient` GATT reads at `t=67.3 s` and `t=212.6 s` past the `~200 s` suppression threshold, clean STA recovery with `+344 s` monotonic uptime) and a **cold offline boot** (`uptime=118 s`, `3/3` `bleak` scans + active GATT `0x1826`/`0x180D`, `2AD2`, `2A37`, `2ACC`, zero WDT/faults).
+
+*(The original `v1.0.0-beta.2` diagnostic assessment and issue draft are preserved below as historical context.)*
 
 ---
 

@@ -2,9 +2,11 @@
 :root{--bg-page:#121212;--card-bg:#1e1e1e;--border:#333333;--border-subtle:#444444;--text:#ffffff;--text-muted:rgba(255,255,255,.7);--text-subtle:rgba(255,255,255,.5);--text-soft:rgba(255,255,255,.8);--primary:#2196F3;--success:#4CAF50;--success-bg:#2e7d32;--warning:#FF9800;--danger:#f44336;--danger-bg:#c62828;--badge-idle-bg:#555555;--text-inverse:#ffffff;--text-on-warning:#000000;--scrim:rgba(0,0,0,.8);--shadow-modal:rgba(0,0,0,.9)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg-page);color:var(--text);max-width:480px;margin:0 auto;padding:8px;font-size:14px}
-header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 8px}
+header .brand{display:flex;align-items:center;gap:8px;min-width:0}
+header .brand img{display:block;flex:0 0 auto;border-radius:6px}
 header h1{font-size:18px;font-weight:600}
-header a{color:var(--text-muted);text-decoration:none;font-size:22px;display:flex;align-items:center}
+header a{color:var(--text-muted);text-decoration:none;font-size:22px;display:flex;align-items:center;flex:0 0 auto}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;text-transform:uppercase}
 .b-idle{background:var(--badge-idle-bg);color:var(--text-inverse)}
 .b-active{background:var(--success-bg);color:var(--text-inverse);animation:pulse 1.5s infinite}
@@ -48,7 +50,7 @@ input:checked+.slider:before{transform:translateX(16px)}
 .m-btn.btn-discard{background:var(--danger-bg)}
 .m-btn.btn-cancel{background:var(--border);border:1px solid var(--border-subtle)}
 </style></head><body>
-<header><h1>Echenon</h1><div><span class="conn off" id="ws-dot" aria-hidden="true"></span><span class="badge b-idle" id="badge">IDLE</span></div><a href="/" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a></header>
+<header><div class="brand"><img src="/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><h1>Echenon</h1></div><div><span class="conn off" id="ws-dot" aria-hidden="true"></span><span class="badge b-idle" id="badge">IDLE</span></div><a href="/" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a></header>
 <div id="runaway-banner" role="alert" style="display:none;background:var(--danger-bg);color:var(--text-inverse);font-weight:700;padding:8px 12px;border-radius:8px;margin:6px 0;text-align:center;animation:pulse 1s infinite">⚠️ RUNAWAY DETECTED — STOP PEDALLING</div>
 <div class="card"><div class="grid" id="m">
 <div class="metric"><div class="v" id="cad">--</div><div class="l">RPM</div></div>

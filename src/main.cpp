@@ -140,6 +140,7 @@ void setup() {
     echenonModule.setConfigManager(&app.getConfigManager());
     echenonModule.setAuthManager(&app.getAuthManager());
     echenonModule.setEventBus(&app.getEventBus());
+    echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());
 
     // Register — compile-time introspection detects implemented interfaces
     app.registerModule(&echenonModule);
@@ -228,6 +229,7 @@ void setup() {
 #endif
 
     app.disableDefaultAppTab();
+    app.setWifiPreconditionRole(PreconditionRole::Operational);
 
 #ifdef WITH_OTA
     otaManager.setDefaultAutoCheck(true);

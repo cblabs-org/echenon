@@ -76,7 +76,7 @@ Related documents:
   [`docs/ex3_specification.md`](docs/ex3_specification.md)
 - Circuit build guide per phase:
   [`docs/hardware_specification.md`](docs/hardware_specification.md)
-- Standalone v1 Passive Tap Board beta builder guide (`v0.3.0-beta.1`):
+- Standalone v1 Passive Tap Board builder guide:
   [`docs/beta-build-guide.md`](docs/beta-build-guide.md)
 - Development rationale:
   [`docs/implementation-strategy.md`](docs/implementation-strategy.md)
@@ -131,13 +131,17 @@ fetch pipeline, the module composition architecture and the optional
 - PR-03 turns BLE on (`WITH_BLE`, `h2zero/esp-nimble-cpp@^2.1.0`) once its
   entry gates close (§8.3).
 - OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining
-  `WITH_OTA` half of `PR-04a` via `PR-23`) on `cblabs-org/esp32-app-foundation`
-  **PR #343** (`fb548c85`, tree-identical to `v1.0.1-beta.9`). Production
-  firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`,
-  `checkOnBoot = false`) gated by the zero-heap active-ride deferral veto
-  (`#226`), Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`,
-  `#341`/`#340`), and manual portal upload alongside `SW0` USB-C flashing
-  (§8.5, [`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
+  `WITH_OTA` half of `PR-04a` via `PR-23`, updated to
+  `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`** `d003d8d814` in `PR-24`).
+  Production firmware ships with daily `03:00` signed HTTPS Pull-OTA
+  (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap
+  active-ride deferral veto (`#226`), Dedicated OTA Maintenance Boot
+  (`BootMode::OtaMaintenance`, `#341`/`#340`), `ota_check_now` `16 KB`
+  `ota_worker` offload (`#344`), offline-capable BLE (`PreconditionRole::Operational`,
+  `#345`), silent link-loss `esp_ping` watchdog (`#238`), auto-served portal
+  icons (`#346`), HTTP/HTTPS `lru_purge_enable` + `LiveFeed::touchClientsLru()`
+  socket hardening (`#353`), and manual portal upload alongside `SW0` USB-C
+  flashing (§8.5, [`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
 
 ### 1.4 Out of Scope (v1)
 
@@ -454,10 +458,16 @@ the EventBus (§8.2).
 
 **Composition (ADR-16, static scope).** Every module instance is declared at
 static or global scope. `Application::begin(const FrameworkConfig&)` boots the
-framework (pinned in `PR-23` / `WO-23.7` to `cblabs-org/esp32-app-foundation`
-**PR #343** commit `fb548c85`, tree-identical to `v1.0.1-beta.9`). BLE
-providers are owned by `EchenonModule` and exposed through accessors. They are
-registered with `BLEManager` before `app.begin(config)`, and
+framework (pinned in `PR-24` / `WO-24.5` to `cblabs-org/esp32-app-foundation`
+**`v1.0.1-beta.11`** commit `d003d8d8141f308613a0b4baa3e59bb199997413`). Before
+`app.begin(config)`, `src/main.cpp` calls
+`app.setWifiPreconditionRole(PreconditionRole::Operational);` (`#345`) so
+`Application` enters `AppState::Running` immediately at boot even without WiFi
+STA and never regresses to `Configuring` during router outages, and wires
+`echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());`
+(`#353`) so active `/ws/echenon/live` server-push clients refresh httpd LRU
+recency. BLE providers are owned by `EchenonModule` and exposed through
+accessors. They are registered with `BLEManager` before `app.begin(config)`, and
 `bleManager.begin(app)` follows it. After `bleManager.begin(app)` provider
 registration is locked and further `registerServiceProvider()` /
 `registerClientProvider()` calls return `false`.
@@ -523,9 +533,13 @@ void setup() {
     echenonModule.setConfigManager(&app.getConfigManager());
     echenonModule.setAuthManager(&app.getAuthManager());
     echenonModule.setEventBus(&app.getEventBus());
+    echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());
     app.registerModule(&echenonModule);
     app.registerModule(&mcpServer);
     // ... register EncoderModule, BLEManager + providers, Session/UploadQueue/Uploaders, TimeManager ...
+
+    app.disableDefaultAppTab();
+    app.setWifiPreconditionRole(PreconditionRole::Operational);   // #345: offline-capable BLE
 
 #ifdef WITH_OTA
     otaManager.setDefaultAutoCheck(true);            // §8.5: daily 03:00 auto-check
@@ -569,7 +583,20 @@ void loop() {
 }
 ```
 
-Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` PR #343 `fb548c85` / `v1.0.1-beta.9`):
+Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` `v1.0.1-beta.11` `d003d8d814`):
+
+- `Application::setWifiPreconditionRole(PreconditionRole)` (`#345`): configures
+  `WIFI_STATION` as `PreconditionRole::Operational` (while keeping `Both` as the
+  framework default for WiFi-required apps), letting Echenon enter
+  `AppState::Running` immediately offline and survive sustained router outages
+  without regressing to `Configuring`.
+- `WebServerManager` auto-served icons & `/api/app` (`#346`) and socket
+  hardening (`#353`): auto-serves `/favicon.svg`, `/favicon.ico`,
+  `/icon-192.png`, and `/icon-512.png` from `include/portal_assets/` (resolved
+  via `-I include`), exposes `brand_icon`, `favicon_svg`, `favicon_ico`, and
+  `apple_touch_icon` at `GET /api/app`, enables `lru_purge_enable = true` on
+  HTTP/HTTPS servers with `resolveSocketBudgets()` safety clamping, and exposes
+  `WebServerManager::touchClientLru(int sockfd)` for active WebSocket clients.
 
 - `IDataSource::fetchUpdate(const FetchContext&)` returns `UpdateStatus`
   (`Success`, `NoChange`, `RateLimited`, `FetchError`, `ParseError`,
@@ -2068,8 +2095,8 @@ measures Echenon's figure with the 4-connection override.
 | **User-initiated only** | Scans run only when the rider opens the BLE pairing page or triggers one via MCP. Echenon never scans autonomously for new devices. |
 | **Duty cycle clamped by the framework** | Scan window ≤ 50 % of the interval normally, ≤ 25 % while any peripheral connection exists. Application code does not bypass this. |
 | **Duration bounded to 30 s** | Auto-stop after 30 s; the rider can re-trigger. |
-| **Suppressed during WiFi-heavy work** | Upload and other bulk transfers hold a `ScanInhibit` token; nothing calls NimBLE scan APIs directly. |
-| **Not in CONFIGURING / AP mode** | BLEManager blocks scanning until `AppState::Running`, keeping WiFi responsive for setup. |
+| **Suppressed during WiFi-heavy work** | Upload, bulk transfers, and active WiFi association/scan windows hold a `ScanInhibit` token (`BLEManager::_wifiCoexInhibit` acquires `inhibitScanning("wifi_coex")` whenever `isWifiRadioContending_()` is true); nothing calls NimBLE scan APIs directly. |
+| **Offline-capable `Operational` lifecycle (`#345`)** | `app.setWifiPreconditionRole(PreconditionRole::Operational)` enters `AppState::Running` even without WiFi STA so FTMS & HR strap relay work offline, while `_wifiCoexInhibit` protects WiFi setup/AP/STA handshakes. |
 
 *Reconnect* (known, previously paired device):
 
@@ -2080,13 +2107,14 @@ measures Echenon's figure with the 4-connection override.
 | **Conservative duty cycle when connections are active** | The framework's reconnect scan parameters (interval 160 ms, window 40 ms) apply. |
 | **Stale-data protection throughout** | While disconnected, HR = 0 (§8.4); the schedule keeps running. |
 
-**Phase-aware behaviour:**
+**Phase-aware behaviour (`PreconditionRole::Operational`, `#345` + `#238`):**
 
 | Foundation phase | WiFi state | BLE behaviour |
 |---|---|---|
 | **BOOT** | Off | BLE not started |
-| **CONFIGURING** (AP mode) | AP active, portal serving | No scanning or reconnecting; no advertising (`advertiseInConfiguring = false`, the framework default). The rider configures WiFi first. |
-| **RUNNING** (STA mode) | Connected | Normal operation. Discovery only when the rider opens the pairing page; reconnect to the known strap is automatic. |
+| **RUNNING** (Offline / AP / STA Connecting) | Unconfigured, Setup AP, or STA connecting | `Application` enters `AppState::Running` immediately (`Operational` WiFi role). FTMS (`0x1826`) & HR (`0x180D`) peripheral advertising and `HRMClient` central reconnect run normally; `BLEManager::_wifiCoexInhibit` briefly holds `ScanInhibit("wifi_coex")` during active WiFi association/scan windows (`isWifiRadioContending_()`). |
+| **RUNNING** (STA Connected) | Connected | Normal operation. Discovery only when the rider opens the pairing page; reconnect to the known strap is automatic; `WifiManager` `#238` single-shot `esp_ping` gateway watchdog monitors link health. |
+| **RUNNING** (Router Outage / `WiFi Station` Suppressed) | Disconnected / damped | `Application` does **not** regress to `AppState::Configuring` (`Operational` preconditions never regress). Local FTMS & HR strap relay remain uninterrupted (verified across `233.9 s` outage past the `~200 s` suppression threshold in `WO-24.3`), while `WifiManager` recovers STA when the AP returns. |
 
 **Upload and OTA radio budget:**
 
@@ -2095,10 +2123,9 @@ measures Echenon's figure with the 4-connection override.
   duration. The call is compiled under `#ifdef WITH_BLE`, so PR-06 does not
   depend on PR-03. Connections and advertising are unaffected; the
   DataManager's backoff absorbs deferred fetches.
-- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`).**
-  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation` PR #343
-  (`fb548c85`, tree-identical to `v1.0.1-beta.9`) with the following production
-  architecture:
+- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`, `#344`).**
+  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`**
+  (`d003d8d814`) with the following production architecture:
   - **Schedule & boot guard (`#226`):** `otaManager.setDefaultAutoCheck(true)`
     schedules a daily unattended check at `03:00` local time, while
     `otaManager.setDefaultCheckOnBoot(false)` prevents unexpected firmware
@@ -2150,15 +2177,16 @@ measures Echenon's figure with the 4-connection override.
     `CMakeLists.txt`), `-DSECURITY_VERSION=1` anti-rollback, and
     `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` blessing strictly in
     `BootMode::Normal` (with verified `confirm: "ROLLBACK"` rollback).
-  - **Track 3 E2E verification & upstream follow-up:** Verified end-to-end on
+  - **Track 3 E2E verification & `#344` resolution:** Verified end-to-end on
     `ex3-waveshare-nano` (`v0.3.0-dev.60` / `v0.3.0-dev.61`), including
     dual-partition 5-minute full-workload coexistence soaks (`app0`: `300.58 s`,
     `600` WS frames, `0` faults; `app1`: `300.37 s`, `599` WS frames, `0 B` DRAM
-    drift, `0` faults). One non-blocking upstream issue was filed as
+    drift, `0` faults). Upstream
     [`cblabs-org/esp32-app-foundation#344`](https://github.com/cblabs-org/esp32-app-foundation/issues/344)
-    (invoking mutating MCP tool `ota_check_now` over HTTP overflows the `8,192 B`
-    `httpd` stack during synchronous TLS handshake; Echenon ships with MCP
-    `readOnly: true` by default and `POST /api/ota/check` runs cleanly).
+    (HTTP MCP `ota_check_now` overflowing the `8,192 B` `httpd` task stack) was
+    subsequently resolved in `v1.0.1-beta.11` by offloading `ota_check_now` to
+    the `16 KB` `ota_worker` task and verified on hardware in `WO-24.3`
+    ([`pr24-v1-release-readiness.md`](docs/measurements/phase3/evidence/pr24-v1-release-readiness.md)).
 
 **NimBLE connection parameters.** BLEManager applies them from `BLEConfig`:
 
@@ -2824,9 +2852,10 @@ that `echenon.local` resolves in Chrome on the P12.
 - Ride history with TCX download
 - Upload queue mini-status from `/api/upload/status` (with multi-sink modal copy: `"Save to device and sync to connected apps"`)
 - ⚙️ gear icon → portal
-- PWA manifest (`/manifest.json`, `display: standalone`, dark theme `#121212`) with Concept A ("Telemetry Dial") icons (`192x192` `/icon-192.png` and `512x512` `/icon-512.png`, `purpose: "any maskable"`) and `<head>` icon links in `web/ride.html` (`/favicon.svg`, `/favicon.ico` `sizes="any"`, `/icon-192.png` `apple-touch-icon`)
+- Concept A ("Telemetry Dial") brand header in `web/ride.html` (`<div class="brand"><img src="/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><h1>Echenon</h1></div>`), matching the main portal `.top-bar` (`#346`)
+- PWA manifest (`/manifest.json`, `display: standalone`, dark theme `#121212`) with Concept A icons (`192x192` `/icon-192.png` and `512x512` `/icon-512.png`, `purpose: "any maskable"`) and `<head>` icon links in `web/ride.html` (`/favicon.svg`, `/favicon.ico` `sizes="any"`, `/icon-192.png` `apple-touch-icon`) — all four icon assets are auto-served by framework `WebServerManager` (`#346`)
 - Dark theme, responsive 280–430 px layout
-- Flash budget: ≤ 3 KB gzipped (core `/ride` HTML/JS; PROGMEM branding assets served separately via `serveGzipAsset()`)
+- Flash budget: ≤ 3 KB gzipped (core `/ride` HTML/JS; `PROGMEM` icon assets auto-served once by `WebServerManager` without duplication in `SessionOverlay`)
 
 **Live Ride View.** Updated in real time via WebSocket:
 
@@ -3007,18 +3036,19 @@ void SessionUI::registerTabs(ITabRegistry& registry) {
 }
 ```
 
-**PWA & Branding Asset Routes (`SessionOverlay::registerRoutes()`).**
-`SessionOverlay` serves the standalone `/ride` page, `/ride.js`, `/manifest.json`, and the four Concept A ("Telemetry Dial") branding assets as gzipped `PROGMEM` arrays via stateless `serveGzipAsset()` handlers (GRAVE-05 compliant, zero heap `std::function` allocations, zero DRAM cost). Because `portalBuilder.py` preserves hyphens in `.hpp` filenames while converting dots and hyphens to underscores in C symbol names, the PNG headers use `icon-192_png.hpp` / `icon-512_png.hpp` with identifiers `icon_192_png_gz*` / `icon_512_png_gz*`:
+**PWA & Auto-Served Branding Assets (`WebServerManager` `#346` + `SessionOverlay`).**
+Because `platformio.ini` passes `-I include` on `[env:echenon_base]`, framework `WebServerManager` (`WebServer.cpp`) auto-detects and serves the four Concept A ("Telemetry Dial") assets compiled into `include/portal_assets/` by `portalBuilder.py` (`favicon_svg.hpp`, `favicon_ico.hpp`, `icon-192_png.hpp`, `icon-512_png.hpp`) and advertises `brand_icon`, `favicon_svg`, `favicon_ico`, and `apple_touch_icon` at `GET /api/app` (rendering the Concept A icon in the main portal `.top-bar`). `SessionOverlay::registerRoutes()` therefore serves **only** `/ride`, `/ride.js`, `/manifest.json` (retained specifically for `/ride` standalone PWA installation), `/session.js`, `/upload_settings.js`, and `/stored_rides.js` via stateless `serveGzipAsset()` handlers — zero duplicate `PROGMEM` arrays (`19,668 B` flash saved in `WO-24.2`, verified via `xtensa-esp32s3-elf-nm` on `WebServer.cpp.o` and `SessionOverlay.cpp.o`):
 
-| Route | Generated Header (`#if __has_include(...)`) | MIME Type | Purpose |
-|---|---|---|---|
-| `/favicon.svg` | `include/portal_assets/favicon_svg.hpp` | `image/svg+xml` | Rounded-square browser tab SVG icon (`rx="112"`) |
-| `/favicon.ico` | `include/portal_assets/favicon_ico.hpp` | `image/x-icon` | Legacy `32x32` ICO fallback (`sizes="any"`) |
-| `/icon-192.png` | `include/portal_assets/icon-192_png.hpp` | `image/png` | Full-bleed `192x192` PWA (`any maskable`) & `apple-touch-icon` |
-| `/icon-512.png` | `include/portal_assets/icon-512_png.hpp` | `image/png` | Full-bleed `512x512` PWA (`any maskable`) & Strava BYOA icon download |
+| Route | Owner | Generated Header (`include/portal_assets/`) | MIME Type | Purpose |
+|---|---|---|---|---|
+| `/favicon.svg` | `WebServerManager` (`#346`) | `favicon_svg.hpp` | `image/svg+xml` | Rounded-square Concept A icon (`rx="112"`); main `.top-bar` & `/ride` `<header>` |
+| `/favicon.ico` | `WebServerManager` (`#346`) | `favicon_ico.hpp` | `image/x-icon` | Legacy `32x32` ICO fallback (`sizes="any"`) |
+| `/icon-192.png` | `WebServerManager` (`#346`) | `icon-192_png.hpp` | `image/png` | Full-bleed `192x192` PWA (`any maskable`) & `apple-touch-icon` |
+| `/icon-512.png` | `WebServerManager` (`#346`) | `icon-512_png.hpp` | `image/png` | Full-bleed `512x512` PWA (`any maskable`) & Strava BYOA icon download |
+| `/manifest.json` | `SessionOverlay` | `manifest_json.hpp` | `application/manifest+json` | Standalone `/ride` PWA manifest (`display: standalone`) |
+| `/ride`, `/ride.js` | `SessionOverlay` | `ride_html.hpp`, `ride_js.hpp` | `text/html`, `application/javascript` | Standalone `/ride` cockpit UI and 2 Hz WebSocket client |
 
-**Real-time data.** WebSocket push at 2 Hz on the PsychicHttp endpoint
-`/ws/session`; the ride page script opens the socket on page load.
+**Real-time data & `#353` WebSocket LRU protection.** WebSocket push runs at 2 Hz on `/ws/echenon/live` (`LiveFeed` / `EchenonModule`); the ride page script opens the socket on page load and sends `"ping"` keep-alives. To prevent HTTP/HTTPS socket exhaustion (`#353`), `WebServerManager` enables `lru_purge_enable = true` on both HTTP and HTTPS servers and clamps open socket budgets via `resolveSocketBudgets()` against `CONFIG_LWIP_MAX_SOCKETS=16` (`BOARD_HTTP_MAX_OPEN_SOCKETS 6`, `BOARD_HTTPS_MAX_OPEN_SOCKETS 4`). `LiveFeed::touchClientsLru()` invokes `_webServer->touchClientLru(client->socket())` (rate-limited `>= 1000 ms`) on 2 Hz pushes so active `/ws/echenon/live` connections refresh their httpd LRU recency and survive concurrent HTTP keep-alive bursts.
 
 **Charts.** Lightweight `<canvas>` drawing, with no Chart.js or similar
 library, so the ride page loads quickly in a small window.
@@ -3142,7 +3172,7 @@ default_envs = ex3-waveshare-nano
 
 ; ── Echenon base env (pattern: framework/template-app/platformio.ini) ──
 [env:echenon_base]
-platform = espressif32
+platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.313/platform-espressif32.zip
 framework = arduino, espidf
 monitor_speed = 115200
 upload_speed = 921600
@@ -3152,12 +3182,15 @@ build_flags =
     -DCONFIG_ASYNC_TCP_STACK_SIZE=4096
     -DSECURITY_VERSION=1
     -std=gnu++17
+    -I include
     -I framework/include
     -I framework/hardware
     -I framework/hardware/_common
     -I framework/modules
     -I framework
     -I .
+build_src_flags =
+    -include src/echenon/LiveFeed.h
 build_unflags = -std=gnu++11
 lib_ldf_mode = deep+
 lib_compat_mode = off
@@ -3251,19 +3284,24 @@ lib_ignore = U8G2Display, LVGLDisplay, OTAUpdateManager
   application `WITH_*` flags. Each flag is added by the PR shown in its
   comment. `WITH_ENCODER`, `WITH_MOTOR_CONTROL` and `WITH_ERG` are added by
   PR-07 and PR-08 in a MITM build.
-- **SDK config chain & Gate 3 `PROJECT_VER`.** The project-root
-  `sdkconfig.defaults` holds the project-level defaults (including
-  `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, PR-29 mbedTLS tuning with
-  `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y`, and
-  `CONFIG_ESP_TASK_WDT_PANIC=y`). The framework's `sync_sdkconfig.py`
-  pre-script keeps it in step with the framework root file, as it does for the
-  template app. The framework BLE defaults (`CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y`)
-  follow, and `hardware/ex3-waveshare-nano/sdkconfig.defaults` comes last, so
-  the target's octal-PSRAM, 16 MB flash, USB-console, NimBLE slot settings, and
-  PSRAM TLS/lwIP offload flags (`CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y`,
-  `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y`, `#321`) win. Root `CMakeLists.txt`
-  includes `.pio/ota_project_ver.cmake` immediately before
-  `include($ENV{IDF_PATH}/tools/cmake/project.cmake)` so `inject_version.py`
+- **SDK config chain, `#353` socket budgets, `-I include`, & Gate 3 `PROJECT_VER`.**
+  `[env:echenon_base]` passes `-I include` so `framework/modules/WebServer/WebServer.cpp`
+  resolves `#if __has_include("portal_assets/...")` against Echenon's
+  `portalBuilder.py` outputs (`#346`). The project-root `sdkconfig.defaults`
+  holds project-level defaults including `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`,
+  PR-29 mbedTLS tuning (`CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y`),
+  `CONFIG_ESP_TASK_WDT_PANIC=y`, and **`CONFIG_LWIP_MAX_SOCKETS=16`** (`#353`,
+  sizing the lwIP pool for dual HTTP/HTTPS servers + `esp_ping` + outbound
+  clients). The framework's `sync_sdkconfig.py` pre-script keeps it in step with
+  the framework root file, followed by `framework/hardware/_common/sdkconfig.ble.defaults`
+  (`CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y`) and
+  `hardware/ex3-waveshare-nano/sdkconfig.defaults` (octal-PSRAM, 16 MB flash,
+  USB-console, NimBLE slot settings, and PSRAM TLS/lwIP offload flags
+  `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` / `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y`,
+  `#321`). `hardware/ex3-waveshare-nano/board.h` defines PSRAM-backed socket
+  budgets **`BOARD_HTTP_MAX_OPEN_SOCKETS 6`** and **`BOARD_HTTPS_MAX_OPEN_SOCKETS 4`**
+  (`#353`). Root `CMakeLists.txt` includes `.pio/ota_project_ver.cmake` immediately
+  before `include($ENV{IDF_PATH}/tools/cmake/project.cmake)` so `inject_version.py`
   propagates `BUILD_VERSION` into `esp_app_desc_t.version` (Gate 3) alongside
   `-DSECURITY_VERSION=1` and dual `6 MiB` OTA slots in
   `hardware/ex3-waveshare-nano/partitions.csv`.
@@ -3775,6 +3813,7 @@ fitted.
 | 7.7 | Signed OTA (push, HTTPS pull, rollback & deferral). | ✅ Verified in `PR-23` Track 3 E2E ([`pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md)): updates apply via `BootMode::OtaMaintenance`, bless in `Normal` boot, rollback cleanly, skip boot-time check (`checkOnBoot = false`), and defer during active rides. |
 | 7.8 | UC1–UC3 end-to-end runs from [`docs/use_case_analysis.md`](docs/use_case_analysis.md). | Each use case passes on the installed passive tap board. |
 | 7.9 | **P12 Split-Screen Acceptance**: Open `/ride` on the Lenovo Tab P12 in Android split-screen with the Echelon app. | Metrics update at 2 Hz; session start/stop works from the ride page; PWA "Add to Home Screen" installs and launches in standalone mode. |
+| 7.10 | **`PR-24` (`v1.0.0` Release Readiness & `v1.0.1-beta.11` Integration):** Offline-capable BLE (`#345`), silent link-loss watchdog (`#238`), `ota_check_now` (`#344`), portal/`/ride` branding (`#346`), and HTTP/HTTPS socket LRU hardening (`#353`). | ✅ **Verified (`WO-24.1`–`WO-24.5`, [`pr24-v1-release-readiness.md`](docs/measurements/phase3/evidence/pr24-v1-release-readiness.md)):** `280/280` native tests pass; 3-target ESP32-S3 builds clean (`CONFIG_LWIP_MAX_SOCKETS=16`, `-19,668 B` flash dedup); signed `0.3.0-beta.4 -> 0.3.0-beta.5` Push-OTA (`BootMode::OtaMaintenance`) succeeded on `ex3-waveshare-nano`; `5 HTTP + 1 WS` (`6/6`) steady & burst requests returned `200 OK` with `/ws/echenon/live` protected by `LiveFeed::touchClientsLru()` (`#353`); `/api/app` & `7` gzipped portal/`/ride` assets returned `200 OK` with Concept A icon rendered on `/` and `/ride` (`#346`); `POST /api/ota/check` + MCP `ota_check_now` returned `HTTP 200` with zero panic (`#344`); offline BLE (`0x1826`/`0x180D` + active `2AD2`/`2A37`/`2ACC` GATT) verified across both a `233.9 s` router outage (`15/15` scans) and cold offline boot (`3/3` scans, `uptime=118 s`, `#345`); steady DRAM `70,491–73,887 B`, NTP `SYNCED`, `0` WDT/panics/dropped BLE events (`#238`). |
 
 Test 7.2 (mode switching) moved to §15.12 (v2).
 
@@ -3796,12 +3835,6 @@ Test 7.2 (mode switching) moved to §15.12 (v2).
 - **v2:** pot calibration differs between console-referenced and standalone
   (replica-referenced) operation. Echenon keeps both, but a change of console
   connection state needs the matching calibration to exist.
-- **HTTP MCP `ota_check_now` stack depth (upstream `#344`):** Calling the
-  mutating MCP tool `ota_check_now` over HTTP (`POST /api/mcp`) overflows the
-  `8,192 B` `httpd` task stack during synchronous TLS handshake
-  ([`cblabs-org/esp32-app-foundation#344`](https://github.com/cblabs-org/esp32-app-foundation/issues/344)).
-  Non-blocking in production because Echenon ships with MCP `readOnly: true` by
-  default and `POST /api/ota/check` executes cleanly.
 - **v2:** any BLE Central in range can take FTMS control.
 
 ### 15.12 PR-13 — Phase 7: v2 Integration and Release — v2
@@ -4009,13 +4042,15 @@ on its own.
 > Update the firmware wirelessly without opening the console.
 
 > [!NOTE]
-> Production firmware (`PR-23`, `framework` PR #343 `fb548c85`) enables daily
-> `03:00` automatic update checks (`autoCheck = true`, `checkOnBoot = false`)
-> gated by the active-ride deferral check (`#226` — never interrupts an active
-> or paused ride, crank rotation, or pending cloud upload). Both automatic
-> pull-OTA and manual portal uploads execute inside **Dedicated OTA Maintenance
-> Boot (`BootMode::OtaMaintenance`)** with BLE disabled (`+93 KB` internal DRAM
-> headroom) and full RSA-2048 + SHA-256 + Gate 3 verification.
+> Production firmware (`PR-24`, `framework` `@ v1.0.1-beta.11` `d003d8d814`)
+> enables daily `03:00` automatic update checks (`autoCheck = true`,
+> `checkOnBoot = false`) gated by the active-ride deferral check (`#226` —
+> never interrupts an active or paused ride, crank rotation, or pending cloud
+> upload). Both automatic pull-OTA and manual portal uploads execute inside
+> **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`)** with BLE
+> disabled (`+93 KB` internal DRAM headroom) and full RSA-2048 + SHA-256 +
+> Gate 3 verification (`#344` `ota_check_now` `16 KB` `ota_worker` offload
+> also verified).
 
 1. Open `http://echenon.local` → **System** tab (logged in).
 2. Click **Check for Updates** (`POST /api/ota/check` — non-flashing, safe even

@@ -20,6 +20,7 @@
 #include <cstddef>
 
 class PsychicWebSocketHandler;
+class WebServerManager;
 
 namespace echenon {
 
@@ -34,6 +35,9 @@ public:
 
     /// Set the PsychicWebSocketHandler (called during route registration).
     void setHandler(PsychicWebSocketHandler* handler);
+
+    /// Set the WebServerManager used to refresh client LRU recency on active WS push.
+    void setWebServerManager(WebServerManager* webServer);
 
     /// Broadcast core telemetry JSON to connected WS clients at the configured interval.
     void tick(uint32_t currentMillis,
@@ -116,9 +120,14 @@ public:
     void seedBroadcastTime(uint32_t ms) { _lastBroadcast = ms; }
 
 private:
+    /// Refresh httpd LRU recency for connected WebSocket clients (rate-limited >= 1000 ms).
+    void touchClientsLru(uint32_t currentMillis);
+
     PsychicWebSocketHandler* _handler = nullptr;
+    WebServerManager* _webServer = nullptr;
     uint32_t _intervalMs = 500;      // ~2 Hz (matches FTMS notification cadence)
     uint32_t _lastBroadcast = 0;
+    uint32_t _lastLruTouchMs = 0;
 };
 
 } // namespace echenon
