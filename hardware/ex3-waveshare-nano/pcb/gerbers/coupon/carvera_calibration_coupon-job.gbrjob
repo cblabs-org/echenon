@@ -3,9 +3,9 @@
     "GenerationSoftware": {
       "Vendor": "KiCad",
       "Application": "Pcbnew",
-      "Version": "10.0.8"
+      "Version": "10.0.9"
     },
-    "CreationDate": "2026-11-24T12:48:48+00:00"
+    "CreationDate": "2026-12-18T19:21:31+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -14,7 +14,7 @@
       "Revision": "v1.0-carvera-air"
     },
     "Size": {
-      "X": 25.15,
+      "X": 34.15,
       "Y": 20.15
     },
     "LayerNumber": 2,

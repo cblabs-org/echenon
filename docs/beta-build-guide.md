@@ -50,7 +50,7 @@ Cross-checked against [`hardware_specification.md`](hardware_specification.md) (
 | Ref | Component | Qty | Specification / Value | Circuit Role |
 |---|---|---|---|---|
 | `U1` | **Waveshare ESP32-S3-Nano** | 1 | `ESP32-S3R8` SoC, **16 MB Flash / 8 MB OPI PSRAM**, onboard MP2322 `VIN` (6–21 V) regulator | Main MCU (powered directly via `VIN` or `USB-C` — **no external buck converter needed**) |
-| `SW0` | **Mechanical VIN / USB-C Interlock Switch** | 1 | SPDT slide or toggle switch rated **≥ 1 A @ 12 V DC** (or slotted mechanical USB-C blocker gate) | Series disconnect on `J1-8` (`+9 V`) to `U1 VIN` (**`VIN` OR `USB-C`, never both**) |
+| `SW0` | **Mechanical VIN / USB-C Interlock Switch** | 1 | SPDT slide or toggle switch rated **≥ 1 A @ 12 V DC**, or a `2.54 mm` 2-pin header + jumper shunt (Carvera PCB r2: Harwin `M20-9990246` + `M7567-05`) | Series disconnect on `J1-8` (`+9 V`) to `U1 VIN` (**`VIN` OR `USB-C`, never both**) |
 | `D1` | **Schottky Barrier Diode** *(recommended)* | 1 | `1N5819` or `SS14` (**≥ 1 A**, low $V_F$) | Series reverse-current protection on `+9 V` line between `SW0` and `U1 VIN` (anode to `SW0`, cathode to `U1 VIN`) |
 | `RS1–RS3` | **22 kΩ Resistors** | 3 | `22 kΩ`, 1% metal film, 1/4 W axial | High-Z series taps for potentiometer lines (`GPIO 1, 2, 3`) |
 | `RS4–RS8` | **4.7 kΩ Resistors** | 5 | `4.7 kΩ`, 1% metal film, 1/4 W axial | Series protection & RC filter input for cadence (`GPIO 4, 5`) and knob encoder (`GPIO 8, 9, 10`) |
@@ -79,7 +79,7 @@ All 12 harness conductors (`9` on `J1 ↔ J2`, `3` on `J3 ↔ J4`) pass straight
 ![Echenon v1 Passive Tap Board Layout](assets/v1-passive-tap-layout.png)
 
 *Left-to-right layout on the perfboard:*
-1. **Waveshare ESP32-S3-Nano (`U1`)** socketed in `J5`, with `VIN` fed via the mechanical `+9 V` interlock jumper (`SW0`, blocking the USB-C port when `+9 V` is bridged) and `GND` tied to the common ground rail.
+1. **Waveshare ESP32-S3-Nano (`U1`)** socketed in `J5`, with `VIN` fed via the `+9 V` interlock jumper (`SW0`, which must be removed before a USB-C cable is plugged in) and `GND` tied to the common ground rail.
 2. **Main 9-Pin Harness Tap Bank (`J1 ↔ J2`, 7 signal columns left-to-right):**
    - **Cadence (`Grey` → `A3`, `Orange` → `D2`):** 2× `4.7 kΩ` series resistors (`RS4`, `RS5`) with 2× `100 nF` capacitors (`C1`) from the ESP32 GPIO side to the bottom `GND` rail.
    - **Potentiometer (`Green` → `A2`, `Yellow` → `A1`, `Blue` → `A0`):** 3× `22 kΩ` series resistors (`RS3`, `RS2`, `RS1`).

@@ -5,7 +5,7 @@
 	(uuid "36916963-29ea-4a78-a6ee-1c495f4e9faf")
 	(paper "A4")
 	(title_block
-		(title "Carvera Calibration Coupon (25x20mm)")
+		(title "Carvera Calibration Coupon v2 (34x20mm)")
 		(date "2026-11-24")
 		(rev "v1.0-cnc")
 		(company "Echenon Hardware")
@@ -774,7 +774,7 @@
 		(fill (type none))
 		(uuid "2bb274b4-815e-4a6b-a683-2e4ea770e4a4")
 	)
-	(text "CARVERA AIR CALIBRATION COUPON (25x20 mm SINGLE-SIDED B.Cu)"
+	(text "CARVERA AIR CALIBRATION COUPON v2 (34x20 mm SINGLE-SIDED B.Cu)"
 		(at 43.18 66.04 0)
 		(effects (font (size 1.778 1.778) (bold yes) (color 0 90 150 1)) (justify left top))
 		(uuid "65b689b1-bf1a-4b3f-a54f-a26ca539c00c")

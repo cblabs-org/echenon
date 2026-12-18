@@ -11,12 +11,13 @@
 
 | Path | Purpose | Dimensions | Status |
 |---|---|---|---|
+| [BOM.md](BOM.md) | **Canonical bills of materials** for the coupon, Carvera board, JLCPCB board and console jumper cables, plus stock on hand from Mouser order `41468570` | — | Current |
 | [generate_pcbs.py](generate_pcbs.py) | Deterministic KiCad 10 S-expression generator + `kicad-cli` ERC/DRC, Gerber, BOM/CPL, 3D PNG, SVG & PDF runner | — | Verified |
-| [coupon/](coupon/) | **Deliverable A:** Carvera Air calibration test coupon (`carvera_calibration_coupon.kicad_*`, [schematic PDF](coupon/carvera_calibration_coupon.pdf), [PCB PDF](coupon/carvera_calibration_coupon_pcb.pdf)) | `25 × 20 mm` | ERC=0, DRC=0 |
-| [v1-passive-tap/](v1-passive-tap/) | **Deliverable B:** Carvera Air v1 Passive Tap Board (`echenon_v1_passive_tap.kicad_*`, [schematic PDF](v1-passive-tap/echenon_v1_passive_tap.pdf), [PCB PDF](v1-passive-tap/echenon_v1_passive_tap_pcb.pdf)) | `70 × 50 mm` | ERC=0, DRC=0 |
+| [coupon/](coupon/) | **Deliverable A (v2):** Carvera Air calibration test coupon + purchased-part fit-test sites (`carvera_calibration_coupon.kicad_*`, [schematic PDF](coupon/carvera_calibration_coupon.pdf), [PCB PDF](coupon/carvera_calibration_coupon_pcb.pdf)) | `34 × 20 mm` | ERC=0, DRC=0 |
+| [v1-passive-tap/](v1-passive-tap/) | **Deliverable B (r2):** Carvera Air v1 Passive Tap Board laid out for the purchased shrouded headers (`echenon_v1_passive_tap.kicad_*`, [schematic PDF](v1-passive-tap/echenon_v1_passive_tap.pdf), [PCB PDF](v1-passive-tap/echenon_v1_passive_tap_pcb.pdf)) | `76 × 63 mm` | ERC=0, DRC=0 |
 | [v1-passive-tap-jlcpcb/](v1-passive-tap-jlcpcb/) | **Deliverable C:** JLCPCB 2-Layer SMD PCBA v1 Passive Tap Board (`echenon_v1_passive_tap_jlcpcb.kicad_*`, [schematic PDF](v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb.pdf), [PCB PDF](v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb_pcb.pdf)) | `70 × 50 mm` | ERC=0, DRC=0, SMD=18 |
-| [gerbers/coupon/](gerbers/coupon/) | Ready-to-mill Gerbers, Excellon drills, [`carvera_calibration_coupon_gerbers.zip`](gerbers/coupon/carvera_calibration_coupon_gerbers.zip), SVGs | `25 × 20 mm` | 2 drills (`0.9`, `1.0 mm`) |
-| [gerbers/v1-passive-tap/](gerbers/v1-passive-tap/) | Ready-to-mill Gerbers, Excellon drills, [`echenon_v1_passive_tap_gerbers.zip`](gerbers/v1-passive-tap/echenon_v1_passive_tap_gerbers.zip), SVGs | `70 × 50 mm` | 2 drills (`0.9`, `1.0 mm`) |
+| [gerbers/coupon/](gerbers/coupon/) | Ready-to-mill Gerbers, Excellon drills, [`carvera_calibration_coupon_gerbers.zip`](gerbers/coupon/carvera_calibration_coupon_gerbers.zip), SVGs | `34 × 20 mm` | 2 drills (`0.9`, `1.0 mm`) |
+| [gerbers/v1-passive-tap/](gerbers/v1-passive-tap/) | Ready-to-mill Gerbers, Excellon drills, [`echenon_v1_passive_tap_gerbers.zip`](gerbers/v1-passive-tap/echenon_v1_passive_tap_gerbers.zip), SVGs. `echenon_v1_passive.mkc` is the Makera CAM project for the **old r1 (70 × 50 mm)** layout and must be re-created from the r2 Gerbers | `76 × 63 mm` | 2 drills (`0.9`, `1.0 mm`) |
 | [gerbers/v1-passive-tap-jlcpcb/](gerbers/v1-passive-tap-jlcpcb/) | Turnkey JLCPCB bundle: [`echenon_v1_passive_tap_jlcpcb_gerbers.zip`](gerbers/v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb_gerbers.zip), [`_bom.csv`](gerbers/v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb_bom.csv), [`_cpl.csv`](gerbers/v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb_cpl.csv), [3D Top PNG](gerbers/v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb_3d_top.png), [3D Bottom PNG](gerbers/v1-passive-tap-jlcpcb/echenon_v1_passive_tap_jlcpcb_3d_bottom.png) | `70 × 50 mm` | 2-Layer + Economic PCBA |
 
 ---
@@ -27,32 +28,44 @@
 - **Minimum Track Width:** `0.50 mm` signals (`0.60–0.90 mm` for motor sense pass-throughs, `GND`, and `+9 V`).
 - **Minimum Copper Clearance:** `0.45 mm` everywhere (sized for `0.2 mm 30°` V-bits with 2–3 isolation passes).
 - **Standardized Tooling (Only 2 Drill Sizes):**
-  - `T1 = 0.90 mm`: Axial resistors (`RS1–RS8`, `R1a/b`, `R2a/b`), Schottky diode (`D1`), ceramic capacitors (`C1_1–C1_5`).
-  - `T2 = 1.00 mm`: Waveshare ESP32-S3-Nano socket headers (`J5` / `U1`), pigtail solder pads (`J1–J4`), and `SW0` interlock pins.
-  - `0.80 mm` corn endmill (`Edge.Cuts`): Board perimeter, corner `M2.5` mounting holes (`2.70 mm` dia), and pigtail strain-relief tie holes (`2.20 mm` dia) — milled automatically on the contour pass with zero extra drill bits.
+  - `T1 = 0.90 mm`: Axial resistors (`RS1–RS8`, `R1a/b`, `R2a/b`) and ceramic capacitors (`C1_1–C1_5`).
+  - `T2 = 1.00 mm`: Samtec `SSW-115-01-F-S` Nano socket tails (`J5` / `U1`), Molex SL `171971-0009` (`J1/J2`) and JST XA `B03B-XASK-1` (`J3/J4`) header pins, `SW0` jumper header, and the `1N5819` diode (`D1`, DO-41 leads up to `0.86 mm`). The `0.64 mm` square posts (`0.905 mm` diagonal) are a snug fit in an unplated `1.00 mm` hole — prove it on the coupon first.
+  - `0.80 mm` corn endmill (`Edge.Cuts`): Board perimeter and corner `M2.5` mounting holes (`2.70 mm` dia) — milled automatically on the contour pass with zero extra drill bits.
 
 ---
 
-## 3. Deliverable A: Calibration Coupon (`25 × 20 mm`)
+## 3. Deliverable A: Calibration Coupon v2 (`34 × 20 mm`)
 
-Mill the coupon first in the corner of a **single-sided blank** (`100 × 150 mm`) to dial in your V-bit cut depth and drill fit before cutting the full `70 × 50 mm` board:
+Mill the coupon first in the corner of a **single-sided blank** (`100 × 150 mm`) to dial in your V-bit cut depth and drill fit before cutting the full `76 × 63 mm` board:
 
-- Tests one `÷4` motor-sense divider cell (`R_DIV1 30 kΩ`, `R_DIV2 10 kΩ`) + `C_FILT1 100 nF` cap + `J_LOOM1` (`1×2` pigtail pads) + `J_TEST1` (`1×3` Nano socket strip) + one `2.2 mm` strain-relief hole.
+- Tests one `÷4` motor-sense divider cell (`R_DIV1 30 kΩ`, `R_DIV2 10 kΩ`) + `C_FILT1 100 nF` cap + `J_LOOM1` (`1×2` pads) + `J_TEST1` (`1×3` Nano socket strip) + one `2.2 mm` hole.
+- **v2 fit-test sites** (board-only, no nets, all unplated `1.00 mm`): `XA` (`1×3` at `2.50 mm` pitch for JST `B03B-XASK-1`), `SQ` (`1×3` at `2.54 mm` for the `0.64 mm` square posts of Molex SL `171971-0009`, Samtec `SSW-115-01-F-S` and Harwin `M20-9990246`), and `DO41` (`2` holes at `7.62 mm` for `1N5819` leads).
 - **Check after milling:**
   1. Confirm `0.50 mm` & `1.00 mm` copper traces are crisp with clean isolation channels and no copper whiskers.
-  2. Test-fit your `2.54 mm` female socket strip into `J_TEST1` (`1.00 mm` holes), `1/4 W` axial resistor leads into `R_DIV1` (`0.90 mm` holes), and stripped `22 AWG` JST pigtail wire into `J_LOOM1` (`1.00 mm` holes).
+  2. Test-fit your socket strip into `J_TEST1`, `1/4 W` axial resistor leads into `R_DIV1` (`0.90 mm` holes), a JST XA header into `XA`, a Molex SL / Samtec / Harwin pin row into `SQ`, and a `1N5819` into `DO41`. Pins should drop in by hand without forcing; if the square posts bind, increase `T2` before milling the main board.
 
 ---
 
-## 4. Deliverable B: Echenon v1 Passive Tap Board (`70 × 50 mm`)
+## 4. Deliverable B: Echenon v1 Passive Tap Board r2 (`76 × 63 mm`)
 
-Matches the DR-1 frozen schematic in [beta-build-guide.md](../../../docs/beta-build-guide.md) and [board.h](../board.h):
+Matches the DR-1 frozen schematic in [beta-build-guide.md](../../../docs/beta-build-guide.md) and [board.h](../board.h). r2 is laid out around the bench-finish parts from Mouser order `41468570`:
+
+| Ref | Part | Notes |
+|---|---|---|
+| `J1`, `J2` | Molex SL `171971-0009` 9-pin vertical shrouded header (`2.54 mm`) | Mates with `50-57-9409` plug housing |
+| `J3`, `J4` | JST XA `B03B-XASK-1(LF)(SN)` 3-pin vertical header (**`2.50 mm`**, no boss) | Mates with `XAP-03V-1` housing |
+| `U1` socket | 2× Samtec `SSW-115-01-F-S` `1×15` sockets (`8.5 mm` tall) | |
+| `SW0` | Harwin `M20-9990246` `1×2` header + `M7567-05` red handled shunt | Plain jumper (see below) |
+| Passives / `D1` | Yageo `MFR-25` `1/4 W` `1%`, Taiwan Semi `1N5819 A0G` | |
 
 - **Top-Side Component Placement (`F.SilkS`):**
-  - `J4` (Console) ↔ `J3` (Resistance Knob), 3-pin JST pigtail banks (`1: Black ENC_CHA`, `2: Orange/Yellow ENC_VCC`, `3: Red ENC_CHB`).
-  - `J2` (Console) ↔ `J1` (Bike Frame), 9-pin JST-SM pigtail banks (`1: Red MOT+`, `2: Black MOT−`, `3: Yellow POT_HI`, `4: Blue POT_WIPER`, `5: Green POT_LO`, `6: Orange CAD`, `7: Grey CAD_RTN`, `8: White +9V`, `9: Brown GND`).
-  - **Strain Relief:** Loop a small nylon zip-tie through the `2.2 mm` holes beside `J1/J2` and `J3/J4` around each pigtail cable jacket so pulling the plugs never stresses the solder joints.
-  - **`SW0` Physical USB-C Blocker (`x = 4.80 mm`):** Mount a `2-pin` header or socket/jumper block straddling the USB-C port entrance of `U1`. When the `+9 V` bridge jumper is installed across `SW0`, it **physically blocks insertion of a USB-C cable**.
+  - **Connector rows `11 mm` apart** (console row on top: `J4`, `J2`; bike row below: `J3`, `J1`), leaving a `~4.2–4.4 mm` gap between shrouds for thumb access to the latches. Pass-through traces stay straight on `B.Cu`. Pads are elongated (`1.75 × 3.0 mm`) across the row to resist pad lift when unplugging from an unplated board.
+  - `J4` (Console) ↔ `J3` (Resistance Knob): `1: Black ENC_CHA`, `2: Orange/Yellow ENC_VCC`, `3: Red ENC_CHB`.
+  - `J2` (Console) ↔ `J1` (Bike Frame): `1: Red MOT+`, `2: Black MOT−`, `3: Yellow POT_HI`, `4: Blue POT_WIPER`, `5: Green POT_LO`, `6: Orange CAD`, `7: Grey CAD_RTN`, `8: White +9V`, `9: Brown GND`.
+  - Square pad + small circle mark pin 1 on every header. The plugs are keyed, so they only mate one way. Before milling, confirm with the real bike harnesses that harness wire 1 lands on header pin 1.
+  - **Nano keep-out:** nothing is soldered under the Nano module (`45 × 17.8 mm` outline on silkscreen). `C1_2`, `C1_1` and `D1` sit in a column just past the Nano's far end.
+  - **`SW0` VIN jumper (left of the USB-C end):** fit the red handled shunt for bike `+9 V`; **remove it before plugging USB-C** (silkscreen warning under the Nano). It is a procedural interlock, not a physical blocker: the USB-C port sits `~12–14 mm` above the board, higher than the shunt.
+  - **`R1b`, `R2b`** (`5.08 mm` spacing) are mounted **upright** (silk circle = body over pad 1).
   - **`D1` (`1N5819` Schottky Diode):** Bridges vertically over the bottom `A0–A3` tracks (`Pad 1` square cathode toward `U1` `VIN`, `Pad 2` round anode toward `SW0`). Match the diode silver/white cathode band to the square pad!
   - **Reserved Pins Left Unconnected:** `U1` `D8` (`GPIO 17`), `D1/TX1` (`GPIO 43`), `D0/RX0` (`GPIO 44`).
 - **Schematics & Off-Board Reference Circuitry:** Both schematics use official KiCad 10 IEC symbols (`Device:R`, `Device:C`, `Device:D_Schottky`, `Switch:SW_SPST`, `Connector_Generic:Conn_01x*`, `power:GND`) with continuous wired dividers, RC filters, and harnesses. [echenon_v1_passive_tap.kicad_sch](v1-passive-tap/echenon_v1_passive_tap.kicad_sch) also includes dashed off-board EX-3 bike and stock console reference blocks (`M1`, `RV1`, `SW_CAD1`, `PS1`, `ENC1`, `CON1`) marked `on_board no`, `in_bom no`, and `in_pos_files no` so end-to-end signal flow is documented without entering the PCB or BOM.
@@ -88,9 +101,9 @@ Matches the DR-1 frozen schematic in [beta-build-guide.md](../../../docs/beta-bu
 2. **Drilling (`*-PTH.drl`):**
    - `T1 = 0.90 mm` (`10,000 RPM`, plunge `120–150 mm/min`, depth `-1.85 mm` for `1.5 mm` FR-4/FR-1 blank).
    - `T2 = 1.00 mm` (same speed/feed/depth).
-3. **Contour & Mounting/Strain-Relief Holes (`*-Edge_Cuts.gm1`):**
+3. **Contour & Mounting Holes (`*-Edge_Cuts.gm1`):**
    - Bit: `0.80 mm` corn endmill (`10,000–12,000 RPM`, `2–3` step-downs to `-1.85 mm` depth, feed `150–200 mm/min`).
-   - Add **4 small holding tabs** (`1.5 mm` wide × `0.6 mm` high) on the outer board rectangle (not inside the mounting/strain-relief circles).
+   - Add **4 small holding tabs** (`1.5 mm` wide × `0.6 mm` high) on the outer board rectangle (not inside the mounting-hole circles).
 
 ### Step 4: Carvera Controller Execution & Safety
 1. Enable **Auto-Leveling (`G32` wireless Z-probe mesh)** across the PCB bounding box (e.g., `5 × 4` or `7 × 5` grid points) before cutting traces.
@@ -108,10 +121,10 @@ Before inserting the **Waveshare ESP32-S3-Nano** (`U1`) into `J5`:
 1. Visually inspect all isolation moats under bright light/magnifier and scrub lightly with Scotch-Brite/IPA to remove any fine copper burrs.
 2. Buzz out continuity on all 12 straight pass-through pins (`J1-1..9 ↔ J2-1..9`, `J3-1..3 ↔ J4-1..3`).
 3. Verify **zero continuity (open circuit)** between adjacent pads and between `+9 V` (`J1-8`), `VIN` (`U1-30`), and `GND` (`J1-9`).
-4. Solder `RS1–RS8`, `R1a/b`, `R2a/b`, `C1_1–C1_5`, `D1`, `SW0`, `J5` headers, and `J1–J4` pigtails.
+4. Solder `RS1–RS8`, `R1a/b`, `R2a/b`, `C1_1–C1_5`, `D1`, then the `SW0` header, the `J5` socket strips, and the `J1–J4` shrouded headers (lowest parts first).
 5. **Interlock Check:** With `U1` still unseated, apply `+9 V` to `J1-8`/`J1-9`:
-   - `SW0` **OPEN (USB position):** `0.0 V` at `U1` `VIN` (`Pad 30`).
-   - `SW0` **BRIDGED (BIKE position):** `~8.6–8.7 V` at `U1` `VIN` (`Pad 30`, accounting for `D1` `~0.35 V` Schottky drop), and USB-C port physically blocked.
+   - `SW0` **jumper removed (USB position):** `0.0 V` at `U1` `VIN` (`Pad 30`).
+   - `SW0` **jumper fitted (BIKE position):** `~8.6–8.7 V` at `U1` `VIN` (`Pad 30`, accounting for `D1` `~0.35 V` Schottky drop). Never plug USB-C while the jumper is fitted.
 6. Proceed with [beta-build-guide.md §5–§7](../../../docs/beta-build-guide.md) to seat `U1` and commission on the EX-3.
 
 ---
