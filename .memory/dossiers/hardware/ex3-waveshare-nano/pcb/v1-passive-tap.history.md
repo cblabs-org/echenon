@@ -1,4 +1,4 @@
-# hardware/ex3-waveshare-nano/pcb/v1-passive-tap
+# hardware/ex3-waveshare-nano/pcb/v1-passive-tap (History)
 
 ## Invariants & contracts
 
