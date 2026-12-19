@@ -18,7 +18,7 @@ Self-contained parts list for one JLCPCB PCBA board. For console jumper cables, 
 ## Part 2 — Bench-Finish Through-Hole Parts (Hand-Soldered on Arrival)
 
 > [!NOTE]
-> The r1 JLCPCB board currently has bare `2.54 mm` pigtail pads for `J1–J4`. Once updated to the Molex SL + JST XA footprints after the Carvera r2 check, these exact parts drop straight in.
+> The r2 (`60 × 48 mm`) JLCPCB PCB uses the exact footprints and PTH drills for all purchased Mouser order `41468570` through-hole parts: `1.09 mm` Molex SL (`J1/J2`), `0.95 mm` at exact `2.50 mm` pitch for JST XA (`J3/J4`), and `1.05 mm` for Samtec `SSW-115-01-F-S` (`U1`) and Harwin `M20-9990246` (`SW0`). Everything drops straight in with zero modifications.
 
 | Designator | Part | Manufacturer / MPN | Mouser No. | Qty |
 |---|---|---|---|---|

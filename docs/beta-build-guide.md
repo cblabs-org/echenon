@@ -31,8 +31,8 @@ Pick whichever fabrication method matches your setup — all three build the exa
 
 | Build Option | Guide & Fabrication Files | Per-Board BOM | Status |
 |---|---|---|---|
-| **JLCPCB 2-Layer SMD PCBA** | [`pcb/v1-passive-tap/jlcpcb/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/BOM.md) | r1 (`70 × 50 mm`, 18 Basic SMDs; header footprint update queued behind Carvera r2) |
-| **Carvera Air CNC (`B.Cu`)** | [`pcb/v1-passive-tap/carvera/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) *(mill [`calibration-test/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/calibration-test/README.md) first)* | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/BOM.md) | **r2** (`76 × 63 mm`, Molex SL + JST XA shrouded headers) |
+| **JLCPCB 2-Layer SMD PCBA** | [`pcb/v1-passive-tap/jlcpcb/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/BOM.md) | **r2** (`60 × 48 mm`, 18 Basic SMDs + Molex SL & JST XA footprints, ready to order) |
+| **Carvera Air CNC (`B.Cu`)** | [`pcb/v1-passive-tap/carvera/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) *(mill [`calibration-test/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/calibration-test/README.md) first)* | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/BOM.md) | **r2** (`76 × 68 mm`, Molex SL + JST XA shrouded headers) |
 | **Breadboard / Stripboard** | [`pcb/v1-passive-tap/breadboard-stripboard/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/BOM.md) | Legacy hand-wired prototype |
 
 **Shared v1 hardware docs:**

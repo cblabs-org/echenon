@@ -1,9 +1,9 @@
-# v1 Passive Tap — Carvera Air CNC Board r2 (`76 × 63 mm`)
+# v1 Passive Tap — Carvera Air CNC Board r2 (`76 × 68 mm`)
 
 **100% single-sided bottom-copper (`B.Cu`)** through-hole KiCad 10 layout for the **Makera Carvera Air**, laid out around the purchased bench-finish parts (Mouser order `41468570`). Zero copper via rivets, zero double-sided board flips, and zero parts soldered beneath the Nano module.
 
 > [!TIP]
-> **Mill the calibration coupon first:** [`calibration-test/`](calibration-test/README.md) (`34 × 20 mm`) verifies V-bit isolation depth and `T2 = 1.00 mm` unplated fits for the JST XA pins, `0.64 mm` square posts, and `1N5819` leads before you commit a full board.
+> **Mill the calibration coupon first:** [`calibration-test/`](calibration-test/README.md) (`34 × 23 mm`) verifies V-bit isolation depth and `T2 = 1.00 mm` unplated fits for the JST XA pins, `0.64 mm` square posts, and `1N5819` leads before you commit a full board.
 
 - **Circuit, pin map, schematics & pre-power multimeter checks:** [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md)
 - **Console jumper cables (shared by all v1 builds):** [../README.md §3](../README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)
@@ -38,7 +38,7 @@
 - **Pin 1 markings:** Square pad + small circle mark pin 1 on every header. Plugs are keyed and only mate one way — before milling, verify with the real bike harnesses that harness wire 1 lands on header pin 1.
 - **Nano keep-out:** Nothing is soldered under the Nano module (`45 × 17.8 mm` outline on silkscreen). `C1_2`, `C1_1`, and `D1` sit in a column just past the Nano's far end.
 - **`SW0` `VIN` jumper (left of USB-C end):** Fit the red handled shunt for bike `+9 V`; **remove it before plugging USB-C** (silkscreen warning under the Nano). It is a procedural interlock, not a physical blocker — the USB-C port sits `~12–14 mm` above the board, higher than the shunt.
-- **`R1b`, `R2b`** (`5.08 mm` spacing) are mounted **upright** (silkscreen circle = body over pad 1).
+- **All 12 axial resistors mount flat at `10.16 mm` spacing** (`RS1–RS8`, `R1a/b`, `R2a/b`) — sized for Yageo `MFR-25` 1/4 W bodies (`6.3 ± 0.5 mm`) with clean lead bends.
 - **`D1` (`1N5819` Schottky diode):** Bridges vertically over the bottom `A0–A3` tracks (`Pad 1` square cathode toward `U1 VIN`, `Pad 2` round anode toward `SW0`). Match the silver/white cathode band to the square pad!
 - **Reserved pins left unconnected:** `U1` `D8` (`GPIO 17`), `D1/TX1` (`GPIO 43`), `D0/RX0` (`GPIO 44`).
 - **Off-board schematic blocks:** [`previews/echenon_v1_passive_tap.pdf`](previews/echenon_v1_passive_tap.pdf) uses KiCad 10 IEC symbols plus dashed off-board EX-3 bike and console reference blocks (`M1`, `RV1`, `SW_CAD1`, `PS1`, `ENC1`, `CON1`) excluded from PCB/BOM.
@@ -89,7 +89,7 @@
 ## 4. Soldering & Pre-Power Verification
 
 1. Visually inspect all isolation moats under bright light/magnifier and scrub lightly with Scotch-Brite/IPA to remove any copper burrs.
-2. Solder lowest parts first: `RS1–RS8`, `R1a/b` & `R2a/b` (`R1b`/`R2b` upright), `C1_1–C1_5`, `D1`, then `SW0` header, `J5` (`U1`) socket strips, and `J1–J4` shrouded headers.
+2. Solder lowest parts first: `RS1–RS8`, `R1a/b` & `R2a/b` (all flat at `10.16 mm`), `C1_1–C1_5`, `D1`, then `SW0` header, `J5` (`U1`) socket strips, and `J1–J4` shrouded headers.
 3. With **`U1` still unseated**, run the full multimeter continuity, resistor/divider, and live `+9 V` checks in [../CIRCUIT_DESIGN.md §4](../CIRCUIT_DESIGN.md#4-pre-power-sanity-checks-critical--perform-with-u1-unseated).
 4. Proceed to [docs/beta-build-guide.md](../../../../../docs/beta-build-guide.md) to seat `U1`, flash firmware, calibrate, and commission on the EX-3.
 

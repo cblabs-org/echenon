@@ -1,4 +1,4 @@
-# Carvera Air Calibration Coupon v2 (`34 × 20 mm`)
+# Carvera Air Calibration Coupon v2 (`34 × 23 mm`)
 
 Mill this tiny swatch in the corner of a **single-sided copper-clad blank (`100 × 150 mm`)** *before* milling the full [`v1-passive-tap` r2 board](../README.md) to dial in V-bit cut depth, isolation channels, and unplated drill fits for the purchased parts.
 

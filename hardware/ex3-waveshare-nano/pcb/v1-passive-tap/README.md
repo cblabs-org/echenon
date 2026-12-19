@@ -14,8 +14,8 @@ All three builds implement the **exact same v1 electrical circuit** ([CIRCUIT_DE
 
 | Option | Folder | Best For | Status |
 |---|---|---|---|
-| **JLCPCB 2-Layer SMD PCBA** | [jlcpcb/](jlcpcb/README.md) | Cleanest final bike-installed board (18 factory-soldered Basic SMDs; hand-solder headers only) | r1 (`70 × 50 mm`, pigtail pads) — pending update to Molex SL + JST XA |
-| **Carvera Air CNC (`B.Cu`)** | [carvera/](carvera/README.md) | Home-milled single-sided prototype using purchased Molex SL + JST XA shrouded headers | **r2** (`76 × 63 mm`) — ready to mill (run [calibration-test/](carvera/calibration-test/README.md) first) |
+| **JLCPCB 2-Layer SMD PCBA** | [jlcpcb/](jlcpcb/README.md) | Cleanest final bike-installed board (18 factory-soldered Basic SMDs; hand-solder headers only) | **r2** (`60 × 48 mm`) — Molex SL + JST XA + Harwin `SW0` footprints, ready to order |
+| **Carvera Air CNC (`B.Cu`)** | [carvera/](carvera/README.md) | Home-milled single-sided prototype using purchased Molex SL + JST XA shrouded headers | **r2** (`76 × 68 mm`) — ready to mill (run [calibration-test/](carvera/calibration-test/README.md) first) |
 | **Breadboard / Stripboard** | [breadboard-stripboard/](breadboard-stripboard/README.md) | Hand-wired prototype without a CNC mill or factory PCB order | Legacy v1 reference (original build) |
 
 ## 2. Shared v1 Documentation

@@ -1,4 +1,4 @@
-# BOM — v1 Passive Tap (Carvera Air r2, `76 × 63 mm`)
+# BOM — v1 Passive Tap (Carvera Air r2, `76 × 68 mm`)
 
 Self-contained per-board parts list for one Carvera Air r2 PCB. For console jumper cables, see [../README.md §3](../README.md#3-console-jumper-cable-set-shared-by-all-v1-builds). For supplier alternates and stock on hand, see [../../SOURCING.md](../../SOURCING.md).
 
@@ -12,7 +12,7 @@ Self-contained per-board parts list for one Carvera Air r2 PCB. For console jump
 | `RS1–RS3` | `22 kΩ` 1% 1/4 W axial metal film | Yageo `MFR-25FBF52-22K` | `603-MFR-25FBF52-22K` | 3 | `T1 = 0.90 mm` |
 | `RS4–RS8` | `4.7 kΩ` 1% 1/4 W axial metal film | Yageo `MFR-25FRF52-4K7` | `603-MFR-25FRF52-4K7` | 5 | `T1 = 0.90 mm` |
 | `R1a`, `R2a` | `30 kΩ` 1% 1/4 W axial metal film | Yageo `MFR-25FTF52-30K` | `603-MFR-25FTF52-30K` | 2 | `T1 = 0.90 mm` |
-| `R1b`, `R2b` | `10 kΩ` 1% 1/4 W axial metal film | Yageo `MFR-25FTF52-10K` | `603-MFR-25FTF52-10K` | 2 | `T1 = 0.90 mm`; **mounted upright** (`5.08 mm` spacing) |
+| `R1b`, `R2b` | `10 kΩ` 1% 1/4 W axial metal film | Yageo `MFR-25FTF52-10K` | `603-MFR-25FTF52-10K` | 2 | `T1 = 0.90 mm`; flat mount (`10.16 mm`) |
 | `D1` | `1N5819` 40 V 1 A Schottky (DO-41 axial) | Taiwan Semi `1N5819 A0G` *(alt: Vishay `1N5819-E3/54`)* | `821-1N5819A0G` | 1 | `T2 = 1.00 mm`; band = square pad (cathode to `VIN`) |
 | `C1_1–C1_5` | `100 nF` X7R ceramic cap, radial | *(own stock)* | — | 5 | `T1 = 0.90 mm` |
 | `U1` | Waveshare ESP32-S3-Nano | *(own stock)* | — | 1 | Seat only after pre-power checks |

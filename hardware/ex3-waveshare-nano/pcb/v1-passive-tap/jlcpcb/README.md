@@ -1,9 +1,9 @@
-# v1 Passive Tap — JLCPCB 2-Layer SMD PCBA (`70 × 50 mm`)
+# v1 Passive Tap — JLCPCB 2-Layer SMD PCBA r2 (`60 × 48 mm`)
 
 2-layer FR-4 (`1.6 mm`, `F.Cu` + solid thermal-relieved `B.Cu` `GND` plane) **Hybrid SMD Carrier** implementing the identical DR-1 frozen v1 circuit. JLCPCB factory-populates all **18 SMD passives + Schottky diode** using **100% \$0-setup JLCPCB Basic Parts**, leaving only the through-hole headers/sockets (`J1–J4`, `SW0`, `U1` socket) for quick bench soldering.
 
 > [!IMPORTANT]
-> **Layout Status (r1 — pending Molex SL + JST XA update):** This PCB is still at the original `70 × 50 mm` pigtail-pad layout. Updating it to the purchased Molex SL `171971-0009` and JST XA `B03B-XASK-1(LF)(SN)` shrouded header footprints (and compacting the outline if desired) is queued behind validating the [Carvera r2 prototype](../carvera/README.md).
+> **Layout Status (r2 — ready to order):** Compact `60 × 48 mm` (`28.8 cm²`) layout matching the exact purchased Mouser order `41468570` through-hole parts: **Molex SL `171971-0009`** (`J1/J2`), **JST XA `B03B-XASK-1(LF)(SN)`** (`J3/J4`, exact `2.50 mm` pitch), **Harwin `M20-9990246` + `M7567-05`** (`SW0`, `2.54 mm` jumper), and **Samtec `SSW-115-01-F-S`** (`U1` socket strips). Old `SR1–SR3` zip-tie holes are removed because the shrouded headers positively latch.
 
 - **Circuit, pin map, schematics & pre-power multimeter checks:** [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md)
 - **Console jumper cables (shared by all v1 builds):** [../README.md §3](../README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)
@@ -21,8 +21,10 @@
 
 ## Board Features
 
-- **2-Layer Signal Integrity:** Top-side (`F.Cu`) `0805`/`SMA` SMD placement over an unbroken thermal-relieved `B.Cu` `GND` plane with dedicated ground vias beside every `100 nF` RC filter capacitor (`C1_1–C1_5`) and `÷4` divider leg (`R1b`, `R2b`).
-- **Optical & Mechanical Features:** 3 asymmetric `1.0 mm` optical fiducials (`FID1–FID3`, `>= 5 mm` from edges), 4 corner `M2.5` (`2.70 mm` NPTH) mounting holes (`MH1–MH4`), and (in r1) 3 `2.20 mm` NPTH zip-tie strain-relief holes (`SR1–SR3`). All 18 SMD components sit well inside JLCPCB's `5 mm` conveyor rail margin.
+- **2-Layer Signal Integrity:** All **18 top-side (`F.Cu`) `0805`/`SMA` SMDs** sit cleanly inside the `8.5 mm`-tall Samtec `SSW-115` socket cavity (`> 5 mm` vertical clearance under the Nano, completely exposed for probing when `U1` is unseated) over an unbroken thermal-relieved `B.Cu` `GND` plane, with dedicated ground vias beside every `100 nF` RC filter capacitor (`C1_1–C1_5`) and `÷4` divider leg (`R1b`, `R2b`).
+- **Shrouded Connector Clearances (`>= 2.5 mm` everywhere):** Console row (`J4`, `J2`) and bike row (`J3`, `J1`) sit on an `11.0 mm` row pitch (`4.40–4.60 mm` body-to-body gap for thumb latch access), `6.00 mm` apart horizontally between `J3/J4` and `J1/J2`, and `3.18 mm` above `U1`'s Nano outline.
+- **Optical & Mechanical Features:** 3 asymmetric `1.0 mm` optical fiducials (`FID1–FID3`, `>= 5 mm` from edges) and 4 corner `M2.5` (`2.70 mm` NPTH) mounting holes (`MH1–MH4`). All 18 SMD components sit `>= 10 mm` from every board edge (well inside JLCPCB's `5 mm` conveyor rail margin).
+- **Procedural `SW0` Interlock:** The Harwin `M20-9990246` + `M7567-05` plain `2.54 mm` jumper sits beside the USB-C end of `U1`. It does **not** physically block the raised USB-C port — follow the `REMOVE SW0 BEFORE USB-C` silkscreen warning and checklist in [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md).
 
 ---
 
@@ -38,7 +40,7 @@
    - **BOM File:** [`fab/echenon_v1_passive_tap_jlcpcb_bom.csv`](fab/echenon_v1_passive_tap_jlcpcb_bom.csv)
    - **CPL File:** [`fab/echenon_v1_passive_tap_jlcpcb_cpl.csv`](fab/echenon_v1_passive_tap_jlcpcb_cpl.csv)
 5. **DFM / Polarity Sanity Check (10 seconds):** On JLCPCB's 2D/3D component placement preview, confirm that **`D1` (`SS14`)** has its cathode band facing **LEFT** over the **`K`** silkscreen bar (matching [`previews/echenon_v1_passive_tap_jlcpcb_3d_top.png`](previews/echenon_v1_passive_tap_jlcpcb_3d_top.png)). If a reel change ever flips `D1`, click `D1` in the preview and rotate `180°`.
-6. **Bench Finish Upon Arrival (~5 minutes):** Solder the `2×15` `2.54 mm` female socket strips (`U1`), the `2-pin` `SW0` jumper header, and `J1–J4` headers/pigtails (see [BOM.md](BOM.md)). Run the unseated-`U1` checks in [../CIRCUIT_DESIGN.md §4](../CIRCUIT_DESIGN.md#4-pre-power-sanity-checks-critical--perform-with-u1-unseated), then proceed to [docs/beta-build-guide.md](../../../../../docs/beta-build-guide.md).
+6. **Bench Finish Upon Arrival (~5 minutes):** Solder the drop-in through-hole parts directly: `2×` Samtec `SSW-115-01-F-S` socket strips (`U1`), Harwin `M20-9990246` `2-pin` `SW0` header, `2×` Molex SL `171971-0009` (`J1`, `J2`), and `2×` JST XA `B03B-XASK-1(LF)(SN)` (`J3`, `J4`) (see [BOM.md](BOM.md)). Run the unseated-`U1` checks in [../CIRCUIT_DESIGN.md §4](../CIRCUIT_DESIGN.md#4-pre-power-sanity-checks-critical--perform-with-u1-unseated), then proceed to [docs/beta-build-guide.md](../../../../../docs/beta-build-guide.md).
 
 ---
 

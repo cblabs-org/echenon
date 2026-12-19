@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Deterministic KiCad 10 generator and verification script for:
-1. coupon:  Makera Carvera Air Calibration Coupon v2 (34 x 20 mm, B.Cu single-sided)
+1. coupon:  Makera Carvera Air Calibration Coupon v2 (34 x 23 mm, B.Cu single-sided)
             -> v1-passive-tap/carvera/calibration-test/{kicad,fab,previews}/
-2. carvera: Echenon v1 Passive Tap Board r2 (76 x 63 mm, B.Cu single-sided, DR-1 frozen)
+2. carvera: Echenon v1 Passive Tap Board r2 (76 x 68 mm, B.Cu single-sided, DR-1 frozen)
             -> v1-passive-tap/carvera/{kicad,fab,previews}/  (cam/ is never touched)
-3. jlcpcb:  Echenon v1 Passive Tap Board — JLCPCB 2-Layer SMD PCBA Edition (70 x 50 mm)
+3. jlcpcb:  Echenon v1 Passive Tap Board r2 — JLCPCB 2-Layer SMD PCBA Edition (60 x 48 mm)
             -> v1-passive-tap/jlcpcb/{kicad,fab,previews}/
 
 Generates .kicad_pro, real IEC wired .kicad_sch (including off-board EX-3 reference
@@ -743,6 +743,8 @@ def make_kicad_sch(
 
     # Placed symbols
     for sym in sch_spec.symbols:
+        assert isinstance(sym.dnp, bool), f"SchSymbolInstance({sym.ref}).dnp must be bool, got {sym.dnp!r}"
+        assert sym.sym_uuid is None or isinstance(sym.sym_uuid, str), f"SchSymbolInstance({sym.ref}).sym_uuid must be str/None, got {sym.sym_uuid!r}"
         suuid = sym.sym_uuid if sym.sym_uuid else det_uuid(f"sym:{sym.ref}")
         rx, ry, rrot = sym.ref_at if sym.ref_at else (sym.sx, sym.sy - 5.08, 0)
         vx, vy, vrot = sym.val_at if sym.val_at else (sym.sx, sym.sy + 5.08, 0)
@@ -1140,16 +1142,16 @@ def add_chain(
 
 
 def build_coupon_project():
-    """Deliverable A (v2): 34 x 20 mm Carvera Air Calibration Coupon.
+    """Deliverable A (v2): 34 x 23 mm Carvera Air Calibration Coupon.
 
     v2 adds board-only fit-test sites (no schematic symbols, no nets) for the purchased
     bench-finish parts: JST XA B03B-XASK-1 tails at 2.50 mm pitch, 0.64 mm square posts
     (Molex SL 171971 / Samtec SSW-115-01 / Harwin M20) at 2.54 mm, and 1N5819 DO-41 leads,
-    all in unplated T2 = 1.00 mm holes.
+    all in unplated T2 = 1.00 mm holes. Both axial resistors mount flat at 10.16 mm.
     """
     proj_name = "carvera_calibration_coupon"
-    title = "Echenon Carvera Air Calibration Coupon v2 (34x20mm)"
-    w_mm, h_mm = 34.0, 20.0
+    title = "Echenon Carvera Air Calibration Coupon v2 (34x23mm)"
+    w_mm, h_mm = 34.0, 23.0
 
     j_loom1 = ComponentSpec(
         ref="J_LOOM1",
@@ -1192,19 +1194,19 @@ def build_coupon_project():
         ref="R_DIV1",
         value="30k",
         lib_id="Device:R",
-        fp_name="echenon:R_Axial_P7.62mm_CNC",
+        fp_name="echenon:R_Axial_P10.16mm_CNC",
         x=7.54,
         y=8.50,
         pads=[
             PadSpec("1", 0.0, 0.0, "circle", 2.10, 2.10, 0.90, "/MOT_RAW"),
-            PadSpec("2", 0.0, 7.62, "circle", 2.10, 2.10, 0.90, "/TAP_OUT"),
+            PadSpec("2", 0.0, 10.16, "circle", 2.10, 2.10, 0.90, "/TAP_OUT"),
         ],
         sch_x=130.0,
         sch_y=50.0,
-        descr="30k 1/4W axial resistor (0.9mm drill)",
-        extra_fp_graphics=['(fp_rect (start -1.25 1.3) (end 1.25 6.32) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))'],
-        ref_offset=(-2.4, 3.81),
-        val_offset=(0.0, 3.81),
+        descr="30k 1/4W axial resistor (10.16mm flat mount, 0.9mm drill)",
+        extra_fp_graphics=['(fp_rect (start -1.25 1.4) (end 1.25 8.76) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))'],
+        ref_offset=(-2.4, 5.08),
+        val_offset=(0.0, 5.08),
         ref_angle=90.0,
     )
 
@@ -1212,19 +1214,19 @@ def build_coupon_project():
         ref="R_DIV2",
         value="10k",
         lib_id="Device:R",
-        fp_name="echenon:R_Axial_P7.62mm_CNC",
+        fp_name="echenon:R_Axial_P10.16mm_CNC",
         x=12.50,
         y=8.50,
         pads=[
             PadSpec("1", 0.0, 0.0, "circle", 2.10, 2.10, 0.90, "GND"),
-            PadSpec("2", 0.0, 7.62, "circle", 2.10, 2.10, 0.90, "/TAP_OUT"),
+            PadSpec("2", 0.0, 10.16, "circle", 2.10, 2.10, 0.90, "/TAP_OUT"),
         ],
         sch_x=130.0,
         sch_y=80.0,
-        descr="10k 1/4W axial resistor (0.9mm drill)",
-        extra_fp_graphics=['(fp_rect (start -1.25 1.3) (end 1.25 6.32) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))'],
-        ref_offset=(-2.0, 3.81),
-        val_offset=(0.0, 3.81),
+        descr="10k 1/4W axial resistor (10.16mm flat mount, 0.9mm drill)",
+        extra_fp_graphics=['(fp_rect (start -1.25 1.4) (end 1.25 8.76) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))'],
+        ref_offset=(-2.0, 5.08),
+        val_offset=(0.0, 5.08),
         ref_angle=90.0,
     )
 
@@ -1234,7 +1236,7 @@ def build_coupon_project():
         lib_id="Device:C",
         fp_name="echenon:C_Disc_P5.08mm_CNC",
         x=16.50,
-        y=11.04,
+        y=13.58,
         pads=[
             PadSpec("1", 0.0, 0.0, "circle", 2.10, 2.10, 0.90, "GND"),
             PadSpec("2", 0.0, 5.08, "circle", 2.10, 2.10, 0.90, "/TAP_OUT"),
@@ -1288,7 +1290,7 @@ def build_coupon_project():
             r_div1.pad_board_xy("2"),
             r_div2.pad_board_xy("2"),
             c_filt1.pad_board_xy("2"),
-            (19.50, 16.12),
+            (19.50, 18.66),
             (19.50, 7.20),
             (17.54, 7.20),
             j_test1.pad_board_xy("2"),
@@ -1299,8 +1301,8 @@ def build_coupon_project():
 
     edge_circles = [(2.40, 4.50, 1.10)]
     silk_texts = [
-        SilkText("CARVERA AIR COUPON v2", 12.5, 18.4, "F.SilkS", 0.95, 0.14),
-        SilkText("ECHENON V1 TEST", 12.5, 18.4, "B.SilkS", 0.95, 0.14, mirror=True),
+        SilkText("CARVERA AIR COUPON v2", 12.5, 21.3, "F.SilkS", 0.95, 0.14),
+        SilkText("ECHENON V1 TEST", 12.5, 21.3, "B.SilkS", 0.95, 0.14, mirror=True),
         SilkText("XA", 26.50, 1.60, "F.SilkS", 0.80, 0.12),
         SilkText("SQ", 26.54, 7.60, "F.SilkS", 0.80, 0.12),
         SilkText("DO41", 27.81, 14.40, "F.SilkS", 0.80, 0.12),
@@ -1347,14 +1349,75 @@ def build_coupon_project():
     add_sch_wire_chain(wires, [(185.42, 91.44), (177.80, 91.44), (177.80, 116.84)])
 
     sch_symbols = [
-        SchSymbolInstance("J_LOOM1", "PIGTAIL_2P", "Connector_Generic:Conn_01x02", jl_sx, jl_sy, 0, "y", ["1", "2"], j_loom1.fp_name, j_loom1.descr, True, True, False, j_loom1.sym_uuid, (jl_sx, jl_sy - 5.08, 0), (jl_sx, jl_sy + 6.35, 0)),
-        SchSymbolInstance("R_DIV1", "30k", "Device:R", r1_sx, r1_sy, 90, None, ["1", "2"], r_div1.fp_name, r_div1.descr, True, True, False, r_div1.sym_uuid, (r1_sx, r1_sy - 3.302, 90), (r1_sx, r1_sy + 3.302, 90)),
-        SchSymbolInstance("R_DIV2", "10k", "Device:R", r2_sx, r2_sy, 180, None, ["1", "2"], r_div2.fp_name, r_div2.descr, True, True, False, r_div2.sym_uuid, (r2_sx - 2.54, r2_sy, 0), (r2_sx + 2.54, r2_sy, 0), ref_justify="left", val_justify="right"),
-        SchSymbolInstance("C_FILT1", "100nF", "Device:C", c1_sx, c1_sy, 180, None, ["1", "2"], c_filt1.fp_name, c_filt1.descr, True, True, False, c_filt1.sym_uuid, (c1_sx - 3.048, c1_sy, 0), (c1_sx + 3.048, c1_sy, 0), ref_justify="left", val_justify="right"),
-        SchSymbolInstance("J_TEST1", "NANO_HDR_3P", "Connector_Generic:Conn_01x03", jt_sx, jt_sy, 0, "x", ["1", "2", "3"], j_test1.fp_name, j_test1.descr, True, True, False, j_test1.sym_uuid, (jt_sx, jt_sy - 6.35, 0), (jt_sx, jt_sy + 6.35, 0)),
-        SchSymbolInstance("#PWR01", "GND", "power:GND", 139.70, 116.84, 0, None, ["1"], "", "GND", False, False, False, None, (139.70, 123.19, 0), (139.70, 120.65, 0), hide_ref=True),
-        SchSymbolInstance("#PWR02", "GND", "power:GND", 157.48, 116.84, 0, None, ["1"], "", "GND", False, False, False, None, (157.48, 123.19, 0), (157.48, 120.65, 0), hide_ref=True),
-        SchSymbolInstance("#PWR03", "GND", "power:GND", 177.80, 116.84, 0, None, ["1"], "", "GND", False, False, False, None, (177.80, 123.19, 0), (177.80, 120.65, 0), hide_ref=True),
+        SchSymbolInstance(
+            ref="J_LOOM1", value="PIGTAIL_2P", lib_id="Connector_Generic:Conn_01x02",
+            sx=jl_sx, sy=jl_sy, rot=0, mirror="y", pins=["1", "2"],
+            footprint=j_loom1.fp_name, descr=j_loom1.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=j_loom1.sym_uuid,
+            ref_at=(jl_sx, jl_sy - 5.08, 0), val_at=(jl_sx, jl_sy + 6.35, 0),
+        ),
+        SchSymbolInstance(
+            ref="R_DIV1", value="30k", lib_id="Device:R",
+            sx=r1_sx, sy=r1_sy, rot=90, mirror=None, pins=["1", "2"],
+            footprint=r_div1.fp_name, descr=r_div1.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=r_div1.sym_uuid,
+            ref_at=(r1_sx, r1_sy - 3.302, 90), val_at=(r1_sx, r1_sy + 3.302, 90),
+        ),
+        SchSymbolInstance(
+            ref="R_DIV2", value="10k", lib_id="Device:R",
+            sx=r2_sx, sy=r2_sy, rot=180, mirror=None, pins=["1", "2"],
+            footprint=r_div2.fp_name, descr=r_div2.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=r_div2.sym_uuid,
+            ref_at=(r2_sx - 2.54, r2_sy, 0), val_at=(r2_sx + 2.54, r2_sy, 0),
+            ref_justify="left", val_justify="right",
+        ),
+        SchSymbolInstance(
+            ref="C_FILT1", value="100nF", lib_id="Device:C",
+            sx=c1_sx, sy=c1_sy, rot=180, mirror=None, pins=["1", "2"],
+            footprint=c_filt1.fp_name, descr=c_filt1.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=c_filt1.sym_uuid,
+            ref_at=(c1_sx - 3.048, c1_sy, 0), val_at=(c1_sx + 3.048, c1_sy, 0),
+            ref_justify="left", val_justify="right",
+        ),
+        SchSymbolInstance(
+            ref="J_TEST1", value="NANO_HDR_3P", lib_id="Connector_Generic:Conn_01x03",
+            sx=jt_sx, sy=jt_sy, rot=0, mirror="x", pins=["1", "2", "3"],
+            footprint=j_test1.fp_name, descr=j_test1.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=j_test1.sym_uuid,
+            ref_at=(jt_sx, jt_sy - 6.35, 0), val_at=(jt_sx, jt_sy + 6.35, 0),
+        ),
+        SchSymbolInstance(
+            ref="#PWR01", value="GND", lib_id="power:GND",
+            sx=139.70, sy=116.84, rot=0, mirror=None, pins=["1"],
+            footprint="", descr="GND",
+            on_board=False, in_bom=False, in_pos_files=False, dnp=False,
+            sym_uuid=None,
+            ref_at=(139.70, 123.19, 0), val_at=(139.70, 120.65, 0),
+            hide_ref=True,
+        ),
+        SchSymbolInstance(
+            ref="#PWR02", value="GND", lib_id="power:GND",
+            sx=157.48, sy=116.84, rot=0, mirror=None, pins=["1"],
+            footprint="", descr="GND",
+            on_board=False, in_bom=False, in_pos_files=False, dnp=False,
+            sym_uuid=None,
+            ref_at=(157.48, 123.19, 0), val_at=(157.48, 120.65, 0),
+            hide_ref=True,
+        ),
+        SchSymbolInstance(
+            ref="#PWR03", value="GND", lib_id="power:GND",
+            sx=177.80, sy=116.84, rot=0, mirror=None, pins=["1"],
+            footprint="", descr="GND",
+            on_board=False, in_bom=False, in_pos_files=False, dnp=False,
+            sym_uuid=None,
+            ref_at=(177.80, 123.19, 0), val_at=(177.80, 120.65, 0),
+            hide_ref=True,
+        ),
     ]
 
     sch_spec = SchSpec(
@@ -1366,31 +1429,31 @@ def build_coupon_project():
         labels=labels,
         rects=[(40.64, 63.50, 208.28, 132.08, "solid", "0 90 150 1")],
         texts=[
-            ("CARVERA AIR CALIBRATION COUPON v2 (34x20 mm SINGLE-SIDED B.Cu)", 43.18, 66.04, 1.778, "0 90 150 1"),
+            ("CARVERA AIR CALIBRATION COUPON v2 (34x23 mm SINGLE-SIDED B.Cu)", 43.18, 66.04, 1.778, "0 90 150 1"),
             ("DIV4 MOTOR SENSE TEST CELL (30k / 10k + 100nF)", 109.22, 71.12, 1.27, "80 80 80 1"),
         ],
-        sch_title="Carvera Calibration Coupon v2 (34x20mm)",
+        sch_title="Carvera Calibration Coupon v2 (34x23mm)",
     )
 
     return proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec
 
 
 def build_v1_passive_tap_project():
-    """Deliverable B (r2): 76 x 63 mm Echenon v1 Passive Tap Board (100% B.Cu single-sided).
+    """Deliverable B (r2): 76 x 68 mm Echenon v1 Passive Tap Board (100% B.Cu single-sided).
 
     r2 lays the board out around the real purchased bench-finish parts (Mouser order 41468570):
     Molex SL 171971-0009 (J1/J2), JST XA B03B-XASK-1 at 2.50 mm pitch (J3/J4), Samtec
     SSW-115-01-F-S sockets (U1), Harwin M20-9990246 + M7567-05 plain jumper (SW0).
     Connector rows sit 11 mm apart for latch access, nothing is soldered under the Nano
-    module, and the resistor band / Nano / buses are the verified r1 geometry shifted down.
+    module, and all 12 axial 1/4W resistors mount flat at 10.16 mm pitch.
     """
     proj_name = "echenon_v1_passive_tap"
     title = "Echenon v1 Passive Tap Board r2 (EX-3 / Waveshare ESP32-S3-Nano)"
-    w_mm, h_mm = 76.0, 63.0
+    w_mm, h_mm = 76.0, 68.0
 
-    # r1 -> r2 vertical shifts: resistor band (+12 mm) and Nano / bus group (+13 mm)
+    # r1 -> r2 vertical shifts: resistor band (+12 mm) and Nano / bus group (+18 mm)
     BY = 12.0
-    NY = 13.0
+    NY = 18.0
 
     def b(x: float, y: float) -> Tuple[float, float]:
         return (x, round(y + BY, 4))
@@ -1667,23 +1730,17 @@ def build_v1_passive_tap_project():
             hide_val=True,
         )
 
-    # Upright ("hairpin") resistor marker: body stands over pad 1
-    upright = '(fp_circle (center 0 0) (end 1.45 0) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))'
+    rs8 = make_v_res("RS8", "4.7k", 10.40, b(0, 10.20)[1], b(0, 20.36)[1], "/NET_J3_2_ENC_VCC", "/GPIO10_ENC_VCC")
+    c1_5 = make_v_cap("C1_5", "100nF", 13.10, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO10_ENC_VCC", ref_off=(0.0, -2.0))
+    rs7 = make_v_res("RS7", "4.7k", 15.80, b(0, 10.20)[1], b(0, 20.36)[1], "/NET_J3_3_ENC_B", "/GPIO9_ENC_B")
+    c1_4 = make_v_cap("C1_4", "100nF", 18.50, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO9_ENC_B", ref_off=(0.0, -2.0))
+    rs6 = make_v_res("RS6", "4.7k", 21.50, b(0, 10.20)[1], b(0, 20.36)[1], "/NET_J3_1_ENC_A", "/GPIO8_ENC_A")
+    c1_3 = make_v_cap("C1_3", "100nF", 24.20, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO8_ENC_A", ref_off=(0.0, -2.0))
 
-    rs8 = make_v_res("RS8", "4.7k", 10.40, b(0, 10.20)[1], b(0, 17.82)[1], "/NET_J3_2_ENC_VCC", "/GPIO10_ENC_VCC")
-    c1_5 = make_v_cap("C1_5", "100nF", 13.10, b(0, 14.01)[1], b(0, 17.82)[1], "GND", "/GPIO10_ENC_VCC", ref_off=(0.0, -2.0))
-    rs7 = make_v_res("RS7", "4.7k", 15.80, b(0, 10.20)[1], b(0, 17.82)[1], "/NET_J3_3_ENC_B", "/GPIO9_ENC_B")
-    c1_4 = make_v_cap("C1_4", "100nF", 18.50, b(0, 14.01)[1], b(0, 17.82)[1], "GND", "/GPIO9_ENC_B", ref_off=(0.0, -2.0))
-    rs6 = make_v_res("RS6", "4.7k", 21.50, b(0, 10.20)[1], b(0, 17.82)[1], "/NET_J3_1_ENC_A", "/GPIO8_ENC_A")
-    c1_3 = make_v_cap("C1_3", "100nF", 24.20, b(0, 14.01)[1], b(0, 17.82)[1], "GND", "/GPIO8_ENC_A", ref_off=(0.0, -2.0))
-
-    r2a = make_v_res("R2a", "30k", 28.60, b(0, 9.70)[1], b(0, 17.32)[1], "/NET_J1_2_MOT_N", "/GPIO7_MOT_N")
-    r2b = make_v_res("R2b", "10k", 31.32, b(0, 13.65)[1], b(0, 18.73)[1], "GND", "/GPIO7_MOT_N", ref_off=(0.0, -2.2))
-    r1a = make_v_res("R1a", "30k", 35.00, b(0, 9.70)[1], b(0, 17.32)[1], "/NET_J1_1_MOT_P", "/GPIO6_MOT_P")
-    r1b = make_v_res("R1b", "10k", 37.70, b(0, 13.65)[1], b(0, 18.73)[1], "GND", "/GPIO6_MOT_P", ref_off=(0.0, -2.2))
-    for rr in (r2b, r1b):
-        rr.extra_fp_graphics = [upright]
-        rr.descr = f"{rr.value} 1% 1/4W metal film axial resistor, mounted upright (5.08mm, 0.9mm drill)"
+    r2a = make_v_res("R2a", "30k", 28.60, b(0, 9.70)[1], b(0, 19.86)[1], "/NET_J1_2_MOT_N", "/GPIO7_MOT_N")
+    r2b = make_v_res("R2b", "10k", 31.32, b(0, 13.65)[1], b(0, 23.81)[1], "GND", "/GPIO7_MOT_N")
+    r1a = make_v_res("R1a", "30k", 35.00, b(0, 9.70)[1], b(0, 19.86)[1], "/NET_J1_1_MOT_P", "/GPIO6_MOT_P")
+    r1b = make_v_res("R1b", "10k", 37.70, b(0, 13.65)[1], b(0, 23.81)[1], "GND", "/GPIO6_MOT_P")
 
     # Cadence pair + pot taps. RS4..RS1 move right (board widened to 76 mm) so the
     # C1_2 / C1_1 / D1 column sits clear of the Nano module end.
@@ -1724,16 +1781,16 @@ def build_v1_passive_tap_project():
     add_chain(segments, [j3.pad_board_xy("2"), (13.50, b(0, 9.10)[1]), (10.40, b(0, 9.10)[1]), rs8.pad_board_xy("1")], 0.50, "/NET_J3_2_ENC_VCC")
     add_chain(segments, [j3.pad_board_xy("3"), (16.00, b(0, 9.10)[1]), rs7.pad_board_xy("1")], 0.50, "/NET_J3_3_ENC_B")
 
-    add_chain(segments, [rs8.pad_board_xy("2"), c1_5.pad_board_xy("2"), b(13.10, 22.00), b(23.70, 22.00), u1.pad_board_xy("10")], 0.50, "/GPIO10_ENC_VCC")
-    add_chain(segments, [rs7.pad_board_xy("2"), c1_4.pad_board_xy("2"), b(18.50, 20.90), b(26.24, 20.90), u1.pad_board_xy("9")], 0.50, "/GPIO9_ENC_B")
-    add_chain(segments, [rs6.pad_board_xy("2"), c1_3.pad_board_xy("2"), b(24.20, 19.80), b(28.78, 19.80), u1.pad_board_xy("8")], 0.50, "/GPIO8_ENC_A")
+    add_chain(segments, [rs8.pad_board_xy("2"), c1_5.pad_board_xy("2"), (13.10, 39.70), (23.70, 39.70), u1.pad_board_xy("10")], 0.50, "/GPIO10_ENC_VCC")
+    add_chain(segments, [rs7.pad_board_xy("2"), c1_4.pad_board_xy("2"), (18.50, 38.60), (26.24, 38.60), u1.pad_board_xy("9")], 0.50, "/GPIO9_ENC_B")
+    add_chain(segments, [rs6.pad_board_xy("2"), c1_3.pad_board_xy("2"), (24.20, 37.50), (28.78, 37.50), u1.pad_board_xy("8")], 0.50, "/GPIO8_ENC_A")
 
     # Motor sense dividers
     add_chain(segments, [j1.pad_board_xy("1"), r1a.pad_board_xy("1")], 0.60, "/NET_J1_1_MOT_P")
     add_chain(segments, [j1.pad_board_xy("2"), b(37.54, 11.75), b(28.60, 11.75), r2a.pad_board_xy("1")], 0.60, "/NET_J1_2_MOT_N")
-    add_chain(segments, [r2a.pad_board_xy("2"), b(28.60, 18.73), r2b.pad_board_xy("2"), u1.pad_board_xy("7")], 0.50, "/GPIO7_MOT_N")
-    add_chain(segments, [r1a.pad_board_xy("2"), b(35.00, 17.32), b(33.86, 17.32), u1.pad_board_xy("6")], 0.50, "/GPIO6_MOT_P")
-    add_chain(segments, [r1b.pad_board_xy("2"), b(35.00, 18.73), r1a.pad_board_xy("2")], 0.50, "/GPIO6_MOT_P")
+    add_chain(segments, [r2a.pad_board_xy("2"), (28.60, 35.81), r2b.pad_board_xy("2"), u1.pad_board_xy("7")], 0.50, "/GPIO7_MOT_N")
+    add_chain(segments, [r1a.pad_board_xy("2"), (35.00, 31.86), (33.86, 31.86), u1.pad_board_xy("6")], 0.50, "/GPIO6_MOT_P")
+    add_chain(segments, [r1b.pad_board_xy("2"), (35.00, 35.81), r1a.pad_board_xy("2")], 0.50, "/GPIO6_MOT_P")
 
     # Pot taps (horizontal runs extended to the relocated RS3/RS2/RS1)
     add_chain(segments, [j1.pad_board_xy("5"), b(45.16, 13.60), rs3.pad_board_xy("1")], 0.50, "/NET_J1_5_POT_LO")
@@ -1741,7 +1798,7 @@ def build_v1_passive_tap_project():
     add_chain(segments, [j1.pad_board_xy("3"), b(40.08, 17.60), rs2.pad_board_xy("1")], 0.50, "/NET_J1_3_POT_HI")
 
     # Cadence: GPIO5 node feeds U1.5 and C1_2 (now right of the Nano end)
-    gpio5_y = b(0, 22.40)[1]
+    gpio5_y = 38.00
     add_chain(segments, [j1.pad_board_xy("6"), rs5.pad_board_xy("1")], 0.50, "/NET_J1_6_CADENCE")
     add_chain(segments, [rs5.pad_board_xy("2"), (47.70, gpio5_y), (CAP_X, gpio5_y), c1_2.pad_board_xy("1")], 0.50, "/GPIO5_CADENCE")
     add_chain(segments, [(47.70, gpio5_y), (36.40, gpio5_y), u1.pad_board_xy("5")], 0.50, "/GPIO5_CADENCE")
@@ -1768,10 +1825,10 @@ def build_v1_passive_tap_project():
 
     # Ground
     add_chain(segments, [j2.pad_board_xy("9"), (55.32, 1.50), (26.40, 1.50), b(26.40, 13.65)], 0.70, "GND")
-    add_chain(segments, [c1_5.pad_board_xy("1"), c1_4.pad_board_xy("1"), c1_3.pad_board_xy("1"), b(26.40, 14.01), b(26.40, 13.65), r2b.pad_board_xy("1"), r1b.pad_board_xy("1")], 0.70, "GND")
+    add_chain(segments, [c1_5.pad_board_xy("1"), c1_4.pad_board_xy("1"), c1_3.pad_board_xy("1"), b(26.40, 16.55), b(26.40, 13.65), r2b.pad_board_xy("1"), r1b.pad_board_xy("1")], 0.70, "GND")
     add_chain(
         segments,
-        [c1_5.pad_board_xy("1"), b(6.20, 14.01), n(6.20, 24.50), n(8.20, 26.50), n(8.20, 31.20), n(38.94, 31.20), n(44.02, 31.20), c1_1.pad_board_xy("1")],
+        [c1_5.pad_board_xy("1"), b(6.20, 16.55), n(6.20, 24.50), n(8.20, 26.50), n(8.20, 31.20), n(38.94, 31.20), n(44.02, 31.20), c1_1.pad_board_xy("1")],
         0.70,
         "GND",
     )
@@ -1784,14 +1841,14 @@ def build_v1_passive_tap_project():
         (3.00, 3.00, 1.35),
         (73.00, 3.00, 1.35),
         n(4.20, 43.20) + (1.35,),
-        (73.40, 60.20, 1.35),
+        (73.40, 65.20, 1.35),
     ]
     silk_texts = [
         SilkText("ECHENON v1 PASSIVE TAP r2 (EX-3)", 28.78, n(0, 28.20)[1], "F.SilkS", 1.0, 0.15),
         SilkText("RSVD: D8 TX1 RX0", 41.50, n(0, 26.70)[1], "F.SilkS", 0.80, 0.12),
         SilkText("USB", 9.60, sw0_cy, "F.SilkS", 0.80, 0.12, angle=90.0),
-        SilkText("REMOVE SW0 JUMPER BEFORE PLUGGING USB-C", 30.00, 56.40, "F.SilkS", 1.0, 0.15),
-        SilkText("SW0 FITTED = BIKE +9V ON VIN", 30.00, 58.20, "F.SilkS", 0.80, 0.12),
+        SilkText("REMOVE SW0 JUMPER BEFORE PLUGGING USB-C", 30.00, 61.40, "F.SilkS", 1.0, 0.15),
+        SilkText("SW0 FITTED = BIKE +9V ON VIN", 30.00, 63.20, "F.SilkS", 0.80, 0.12),
         SilkText("1:BLK 2:ORG 3:RED", 13.50, 10.60, "F.SilkS", 0.80, 0.12),
         SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 45.16, 11.25, "F.SilkS", 0.80, 0.12),
         SilkText("CONSOLE", 66.00, ROW_CONSOLE, "F.SilkS", 0.80, 0.12),
@@ -2030,10 +2087,24 @@ def build_v1_passive_tap_project():
     j12_sy = 170.18
     j1_sx, j2_sx = 109.22, 144.78
     sch_syms.append(
-        SchSymbolInstance("J1", "MOLEX_SL_9P_BIKE", "Connector_Generic:Conn_01x09", j1_sx, j12_sy, 270, None, [str(i) for i in range(1, 10)], j1.fp_name, j1.descr, True, True, False, j1.sym_uuid, (j1_sx, j12_sy + 4.318, 90), (j1_sx, j12_sy + 7.112, 90))
+        SchSymbolInstance(
+            ref="J1", value="MOLEX_SL_9P_BIKE", lib_id="Connector_Generic:Conn_01x09",
+            sx=j1_sx, sy=j12_sy, rot=270, mirror=None, pins=[str(i) for i in range(1, 10)],
+            footprint=j1.fp_name, descr=j1.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=j1.sym_uuid,
+            ref_at=(j1_sx, j12_sy + 4.318, 90), val_at=(j1_sx, j12_sy + 7.112, 90),
+        )
     )
     sch_syms.append(
-        SchSymbolInstance("J2", "MOLEX_SL_9P_CONSOLE", "Connector_Generic:Conn_01x09", j2_sx, j12_sy, 270, None, [str(i) for i in range(1, 10)], j2.fp_name, j2.descr, True, True, False, j2.sym_uuid, (j2_sx, j12_sy + 4.318, 90), (j2_sx, j12_sy + 7.112, 90))
+        SchSymbolInstance(
+            ref="J2", value="MOLEX_SL_9P_CONSOLE", lib_id="Connector_Generic:Conn_01x09",
+            sx=j2_sx, sy=j12_sy, rot=270, mirror=None, pins=[str(i) for i in range(1, 10)],
+            footprint=j2.fp_name, descr=j2.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=j2.sym_uuid,
+            ref_at=(j2_sx, j12_sy + 4.318, 90), val_at=(j2_sx, j12_sy + 7.112, 90),
+        )
     )
     for k in range(1, 10):
         j1_px, j1_py = sym_pin_to_sheet(j1_sx, j12_sy, -5.08, 10.16 - (k - 1) * 2.54, 270, None)
@@ -2046,10 +2117,24 @@ def build_v1_passive_tap_project():
     j34_sy = 248.92
     j3_sx, j4_sx = 109.22, 144.78
     sch_syms.append(
-        SchSymbolInstance("J3", "JST_XA_3P_KNOB", "Connector_Generic:Conn_01x03", j3_sx, j34_sy, 270, None, ["1", "2", "3"], j3.fp_name, j3.descr, True, True, False, j3.sym_uuid, (j3_sx, j34_sy + 4.318, 90), (j3_sx, j34_sy + 7.112, 90))
+        SchSymbolInstance(
+            ref="J3", value="JST_XA_3P_KNOB", lib_id="Connector_Generic:Conn_01x03",
+            sx=j3_sx, sy=j34_sy, rot=270, mirror=None, pins=["1", "2", "3"],
+            footprint=j3.fp_name, descr=j3.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=j3.sym_uuid,
+            ref_at=(j3_sx, j34_sy + 4.318, 90), val_at=(j3_sx, j34_sy + 7.112, 90),
+        )
     )
     sch_syms.append(
-        SchSymbolInstance("J4", "JST_XA_3P_CONSOLE", "Connector_Generic:Conn_01x03", j4_sx, j34_sy, 270, None, ["1", "2", "3"], j4.fp_name, j4.descr, True, True, False, j4.sym_uuid, (j4_sx, j34_sy + 4.318, 90), (j4_sx, j34_sy + 7.112, 90))
+        SchSymbolInstance(
+            ref="J4", value="JST_XA_3P_CONSOLE", lib_id="Connector_Generic:Conn_01x03",
+            sx=j4_sx, sy=j34_sy, rot=270, mirror=None, pins=["1", "2", "3"],
+            footprint=j4.fp_name, descr=j4.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=j4.sym_uuid,
+            ref_at=(j4_sx, j34_sy + 4.318, 90), val_at=(j4_sx, j34_sy + 7.112, 90),
+        )
     )
     for idx, k in enumerate([1, 2, 3]):
         j3_px, j3_py = sym_pin_to_sheet(j3_sx, j34_sy, -5.08, 2.54 - idx * 2.54, 270, None)
@@ -2108,14 +2193,34 @@ def build_v1_passive_tap_project():
 
     # Motor sense ÷4 dividers (R1a+R1b -> D3, R2a+R2b -> D4)
     place_series_r(r1a, r_x, row_y[1], "6", "GPIO6_MOT_P")
-    sch_syms.append(SchSymbolInstance(r1b.ref, r1b.value, "Device:R", shunt_x, row_y[1] + 6.35, 180, None, ["1", "2"], r1b.fp_name, r1b.descr, True, True, False, r1b.sym_uuid, (shunt_x - 2.54, row_y[1] + 6.35, 0), (shunt_x + 2.54, row_y[1] + 6.35, 0), ref_justify="left", val_justify="right"))
+    sch_syms.append(
+        SchSymbolInstance(
+            ref=r1b.ref, value=r1b.value, lib_id="Device:R",
+            sx=shunt_x, sy=row_y[1] + 6.35, rot=180, mirror=None, pins=["1", "2"],
+            footprint=r1b.fp_name, descr=r1b.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=r1b.sym_uuid,
+            ref_at=(shunt_x - 2.54, row_y[1] + 6.35, 0), val_at=(shunt_x + 2.54, row_y[1] + 6.35, 0),
+            ref_justify="left", val_justify="right",
+        )
+    )
     add_sch_wire_chain(wires, [(shunt_x, row_y[1]), (shunt_x, row_y[1] + 2.54)])
     junctions.append((shunt_x, row_y[1]))
     add_sch_wire_chain(wires, [(shunt_x, row_y[1] + 10.16), (shunt_x, row_y[1] + 11.43)])
     add_gnd(shunt_x, row_y[1] + 11.43)
 
     place_series_r(r2a, r_x, row_y[2], "7", "GPIO7_MOT_N")
-    sch_syms.append(SchSymbolInstance(r2b.ref, r2b.value, "Device:R", shunt_x, row_y[2] + 6.35, 180, None, ["1", "2"], r2b.fp_name, r2b.descr, True, True, False, r2b.sym_uuid, (shunt_x - 2.54, row_y[2] + 6.35, 0), (shunt_x + 2.54, row_y[2] + 6.35, 0), ref_justify="left", val_justify="right"))
+    sch_syms.append(
+        SchSymbolInstance(
+            ref=r2b.ref, value=r2b.value, lib_id="Device:R",
+            sx=shunt_x, sy=row_y[2] + 6.35, rot=180, mirror=None, pins=["1", "2"],
+            footprint=r2b.fp_name, descr=r2b.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=r2b.sym_uuid,
+            ref_at=(shunt_x - 2.54, row_y[2] + 6.35, 0), val_at=(shunt_x + 2.54, row_y[2] + 6.35, 0),
+            ref_justify="left", val_justify="right",
+        )
+    )
     add_sch_wire_chain(wires, [(shunt_x, row_y[2]), (shunt_x, row_y[2] + 2.54)])
     junctions.append((shunt_x, row_y[2]))
     add_sch_wire_chain(wires, [(shunt_x, row_y[2] + 10.16), (shunt_x, row_y[2] + 11.43)])
@@ -2131,7 +2236,17 @@ def build_v1_passive_tap_project():
         place_series_r(res_comp, r_x, ry, u1_pin, net_label)
         cy = ry + 6.35
         rj_c, vj_c = ("left", "right") if cap_rot == 180 else ("right", "left")
-        sch_syms.append(SchSymbolInstance(cap_comp.ref, cap_comp.value, "Device:C", shunt_x, cy, cap_rot, None, ["1", "2"], cap_comp.fp_name, cap_comp.descr, True, True, False, cap_comp.sym_uuid, (shunt_x - 3.048, cy, 0), (shunt_x + 3.048, cy, 0), ref_justify=rj_c, val_justify=vj_c))
+        sch_syms.append(
+            SchSymbolInstance(
+                ref=cap_comp.ref, value=cap_comp.value, lib_id="Device:C",
+                sx=shunt_x, sy=cy, rot=cap_rot, mirror=None, pins=["1", "2"],
+                footprint=cap_comp.fp_name, descr=cap_comp.descr,
+                on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+                sym_uuid=cap_comp.sym_uuid,
+                ref_at=(shunt_x - 3.048, cy, 0), val_at=(shunt_x + 3.048, cy, 0),
+                ref_justify=rj_c, val_justify=vj_c,
+            )
+        )
         add_sch_wire_chain(wires, [(shunt_x, ry), (shunt_x, cy - 3.81)])
         junctions.append((shunt_x, ry))
         add_sch_wire_chain(wires, [(shunt_x, cy + 3.81), (shunt_x, cy + 5.08)])
@@ -2144,10 +2259,24 @@ def build_v1_passive_tap_project():
     sw_sx, sw_sy = 203.20, row_y[8]
     d1_sx, d1_sy = 236.22, row_y[8]
     sch_syms.append(
-        SchSymbolInstance(sw0.ref, sw0.value, "Switch:SW_SPST", sw_sx, sw_sy, 0, None, ["1", "2"], sw0.fp_name, sw0.descr, True, True, False, sw0.sym_uuid, (sw_sx, sw_sy - 3.556, 0), (sw_sx, sw_sy + 3.81, 0))
+        SchSymbolInstance(
+            ref=sw0.ref, value=sw0.value, lib_id="Switch:SW_SPST",
+            sx=sw_sx, sy=sw_sy, rot=0, mirror=None, pins=["1", "2"],
+            footprint=sw0.fp_name, descr=sw0.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=sw0.sym_uuid,
+            ref_at=(sw_sx, sw_sy - 3.556, 0), val_at=(sw_sx, sw_sy + 3.81, 0),
+        )
     )
     sch_syms.append(
-        SchSymbolInstance(d1.ref, d1.value, "Device:D_Schottky", d1_sx, d1_sy, 180, None, ["1", "2"], d1.fp_name, d1.descr, True, True, False, d1.sym_uuid, (d1_sx, d1_sy - 3.556, 0), (d1_sx, d1_sy + 3.81, 0))
+        SchSymbolInstance(
+            ref=d1.ref, value=d1.value, lib_id="Device:D_Schottky",
+            sx=d1_sx, sy=d1_sy, rot=180, mirror=None, pins=["1", "2"],
+            footprint=d1.fp_name, descr=d1.descr,
+            on_board=True, in_bom=True, in_pos_files=True, dnp=False,
+            sym_uuid=d1.sym_uuid,
+            ref_at=(d1_sx, d1_sy - 3.556, 0), val_at=(d1_sx, d1_sy + 3.81, 0),
+        )
     )
     add_sch_wire_chain(wires, [(198.12, row_y[8]), (sw_sx - 5.08, row_y[8])])
     add_sch_wire_chain(wires, [(sw_sx + 5.08, row_y[8]), (d1_sx - 3.81, row_y[8])])
@@ -2226,7 +2355,7 @@ def build_v1_passive_tap_project():
     texts = [
         ("OFF-BOARD REFERENCE: ECHELON EX-3 BIKE", 20.32, 22.86, 1.524, "90 90 90 1"),
         ("(EXCLUDED FROM PCB & BOM)", 20.32, 25.40, 1.143, "110 110 110 1"),
-        ("ECHENON v1 PASSIVE TAP BOARD r2 (76x63 mm SINGLE-SIDED B.Cu)", 88.90, 22.86, 1.651, "0 90 150 1"),
+        ("ECHENON v1 PASSIVE TAP BOARD r2 (76x68 mm SINGLE-SIDED B.Cu)", 88.90, 22.86, 1.651, "0 90 150 1"),
         ("MOTOR SENSE DIV4 DIVIDERS (0..9V -> 0..2.25V)", 190.50, 24.13, 1.143, "80 80 80 1"),
         ("POTENTIOMETER HIGH-Z TAPS (NO CAPS ON WIPER)", 172.72, 68.58, 1.143, "80 80 80 1"),
         ("CADENCE RC FILTERS (fc ~ 338 Hz)", 190.50, 99.06, 1.143, "80 80 80 1"),
@@ -2256,12 +2385,19 @@ def build_v1_passive_tap_project():
 
 
 def build_v1_passive_tap_jlcpcb_project():
-    """Deliverable C: 70 x 50 mm Echenon v1 Passive Tap Board — 2-Layer JLCPCB SMD PCBA Edition."""
-    proj_name = "echenon_v1_passive_tap_jlcpcb"
-    title = "Echenon v1 Passive Tap Board (JLCPCB 2-Layer SMD PCBA)"
-    w_mm, h_mm = 70.0, 50.0
+    """Deliverable C (r2): 60 x 48 mm Echenon v1 Passive Tap Board — 2-Layer JLCPCB SMD PCBA Edition.
 
-    # U1 (Waveshare ESP32-S3-Nano in J5 2x15 socket — user-populated, excluded from SMT BOM/CPL)
+    r2 uses the exact purchased bench-finish through-hole footprints (Mouser order 41468570):
+    Molex SL 171971-0009 (J1/J2), JST XA B03B-XASK-1 at 2.50 mm pitch (J3/J4), Samtec
+    SSW-115-01-F-S sockets (U1), Harwin M20-9990246 + M7567-05 jumper (SW0), and drops SR1-SR3.
+    All 18 JLCPCB Basic SMD parts sit inside the 8.5 mm-tall socketed Nano cavity (>= 10 mm
+    from board edges) over an unbroken B.Cu GND plane.
+    """
+    proj_name = "echenon_v1_passive_tap_jlcpcb"
+    title = "Echenon v1 Passive Tap Board r2 (JLCPCB 2-Layer SMD PCBA)"
+    w_mm, h_mm = 60.0, 48.0
+
+    # U1 (Waveshare ESP32-S3-Nano in 2x Samtec SSW-115-01-F-S sockets — user-populated)
     u1_top_nets: Dict[int, str] = {
         10: "/GPIO10_ENC_VCC",
         9: "/GPIO9_ENC_B",
@@ -2291,72 +2427,142 @@ def build_v1_passive_tap_jlcpcb_project():
             net = row_nets.get(pnum, "")
             unconn = "" if net else kicad_unconnected_net("U1", NANO_PIN_NAMES[str(pnum)], str(pnum))
             shape = "rect" if pnum == 1 else "oval"
-            u1_pads.append(PadSpec(str(pnum), dx, dy, shape, 1.75, 2.20, 1.00, net, unconnected_net=unconn))
+            u1_pads.append(PadSpec(str(pnum), dx, dy, shape, 1.75, 2.10, 1.05, net, unconnected_net=unconn))
 
     u1 = ComponentSpec(
         ref="U1",
         value="Waveshare_ESP32-S3-Nano",
         lib_id="echenon:Waveshare_ESP32_S3_Nano",
         fp_name="echenon:Waveshare_ESP32_S3_Nano_Socket_THT",
-        x=11.00,
-        y=26.50,
+        x=12.50,
+        y=26.00,
         pads=u1_pads,
         sch_x=317.50,
         sch_y=142.24,
-        descr="Waveshare ESP32-S3-Nano in J5 2x15 female header strips (user-populated)",
+        descr="Waveshare ESP32-S3-Nano in 2x Samtec SSW-115-01-F-S 1x15 socket strips (1.05mm PTH, user-populated)",
         extra_fp_graphics=[
-            '(fp_rect (start -1.80 -1.80) (end 37.36 17.04) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))',
-            '(fp_rect (start -3.00 4.12) (end -0.40 11.12) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))',
-            '(fp_rect (start -1.80 -1.80) (end 37.36 17.04) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+            # True 43.18 x 17.78 mm Waveshare ESP32-S3-Nano outline + USB-C overhang on F.Fab / F.SilkS
+            '(fp_rect (start -3.81 -1.27) (end 39.37 16.51) (stroke (width 0.10) (type solid)) (fill no) (layer "F.Fab"))',
+            '(fp_rect (start -5.11 3.12) (end -3.81 12.12) (stroke (width 0.10) (type solid)) (fill no) (layer "F.Fab"))',
+            '(fp_rect (start -3.81 -1.55) (end 39.37 16.79) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))',
+            '(fp_rect (start -5.11 3.12) (end -3.81 12.12) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))',
+            # Two separate strip courtyards so the 18 SMDs inside the 8.5 mm-tall socket cavity never overlap F.CrtYd
+            '(fp_rect (start -1.55 -1.55) (end 37.11 1.55) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+            '(fp_rect (start -1.55 13.69) (end 37.11 16.79) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
         ],
-        ref_offset=(17.78, 5.20),
-        val_offset=(17.78, 10.20),
+        ref_offset=(38.20, 7.62),
+        val_offset=(17.78, 7.62),
+        hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
+
+    # Exact KiCad 10 official graphics for JST XA B03B-XASK-1 (1x03, 2.50 mm pitch, vertical)
+    xa_graphics = [
+        '(fp_line (start -2.91 -3.61) (end -2.91 -2.36) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 -3.31) (end -2.61 3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 0) (end -1.6 0) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 3.31) (end 7.61 3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -1.66 -3.61) (end -2.91 -3.61) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -1.6 -1.7) (end -1.6 2.6) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -1.6 2.6) (end 6.6 2.6) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 0.1 -3.31) (end -2.61 -3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 0.1 -2.31) (end 0.1 -3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 1.7 -2.91) (end 1.7 -2.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 1.7 -2.31) (end 0.1 -2.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 3.3 -2.91) (end 1.7 -2.91) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 3.3 -2.31) (end 3.3 -2.91) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 4.9 -3.31) (end 4.9 -2.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 4.9 -2.31) (end 3.3 -2.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 6.6 -1.7) (end -1.6 -1.7) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 6.6 2.6) (end 6.6 -1.7) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 7.61 -3.31) (end 4.9 -3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 7.61 0) (end 6.6 0) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 7.61 3.31) (end 7.61 -3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_rect (start -3 -3.7) (end 8 3.7) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+        '(fp_line (start -2.91 -3.61) (end -2.91 -2.36) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -1.66 -3.61) (end -2.91 -3.61) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_rect (start -2.5 -3.2) (end 7.5 3.2) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',
+    ]
 
     j3_nets = ["/NET_J3_1_ENC_A", "/NET_J3_2_ENC_VCC", "/NET_J3_3_ENC_B"]
     j4 = ComponentSpec(
         ref="J4",
-        value="JST_3P_CONSOLE",
+        value="JST_XA_3P_CONSOLE",
         lib_id="Connector_Generic:Conn_01x03",
-        fp_name="echenon:Header_Pigtail_1x03_P2.54mm",
+        fp_name="Connector_JST:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical",
         x=11.00,
-        y=3.80,
+        y=6.50,
         pads=[
-            PadSpec(str(i + 1), round(i * 2.54, 4), 0.0, "rect" if i == 0 else "oval", 1.75, 2.20, 1.00, j3_nets[i])
+            PadSpec(str(i + 1), round(i * 2.50, 4), 0.0, "roundrect" if i == 0 else "oval", 1.70, 1.95, 0.95, j3_nets[i], rratio=0.147059 if i == 0 else 0.0)
             for i in range(3)
         ],
         sch_x=152.40,
         sch_y=266.70,
-        descr="3-pin encoder pass-through to stock console (2.54mm header or pigtail, user-populated)",
-        extra_fp_graphics=[
-            '(fp_rect (start -1.20 -1.35) (end 6.28 1.35) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
-        ],
-        ref_offset=(-2.3, 0.0),
+        descr="JST XA B03B-XASK-1(LF)(SN) 3-pin 2.50mm vertical header (user-populated)",
+        extra_fp_graphics=list(xa_graphics),
+        ref_offset=(-4.20, 0.0),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
     j3 = ComponentSpec(
         ref="J3",
-        value="JST_3P_KNOB",
+        value="JST_XA_3P_KNOB",
         lib_id="Connector_Generic:Conn_01x03",
-        fp_name="echenon:Header_Pigtail_1x03_P2.54mm",
+        fp_name="Connector_JST:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical",
         x=11.00,
-        y=7.00,
+        y=17.50,
         pads=[
-            PadSpec(str(i + 1), round(i * 2.54, 4), 0.0, "rect" if i == 0 else "oval", 1.75, 2.20, 1.00, j3_nets[i])
+            PadSpec(str(i + 1), round(i * 2.50, 4), 0.0, "roundrect" if i == 0 else "oval", 1.70, 1.95, 0.95, j3_nets[i], rratio=0.147059 if i == 0 else 0.0)
             for i in range(3)
         ],
         sch_x=114.30,
         sch_y=266.70,
-        descr="3-pin encoder input from handlebar knob (2.54mm header or pigtail, user-populated)",
-        extra_fp_graphics=[
-            '(fp_rect (start -1.20 -1.35) (end 6.28 1.35) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
-        ],
-        ref_offset=(-2.3, 0.0),
+        descr="JST XA B03B-XASK-1(LF)(SN) 3-pin 2.50mm vertical header (user-populated)",
+        extra_fp_graphics=list(xa_graphics),
+        ref_offset=(-4.20, 0.0),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
+
+    # Exact KiCad 10 official graphics for Molex SL 171971-0009 (1x09, 2.54 mm pitch, vertical)
+    sl_graphics = [
+        '(fp_line (start -2.91 -2.96) (end -0.5 -2.96) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.91 -0.55) (end -2.91 -2.96) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 -2.66) (end -2.61 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 -0.13) (end -2.48 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 1.68) (end -2.61 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 2.66) (end 6.24 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.48 -0.13) (end -2.48 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.48 1.68) (end -2.61 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 6.24 2.66) (end 6.24 4.16) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 6.24 4.16) (end 14.08 4.16) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 14.08 2.66) (end 22.93 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 14.08 4.16) (end 14.08 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.8 -0.13) (end 22.93 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.8 1.68) (end 22.8 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 -2.66) (end -2.61 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 -0.13) (end 22.93 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 1.68) (end 22.8 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 2.66) (end 22.93 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_rect (start -3 -3.05) (end 23.32 4.55) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+        '(fp_line (start -2.5 -2.55) (end -2.5 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.5 -0.24) (end -2.37 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.5 1.79) (end -2.5 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.5 2.55) (end 22.82 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.37 -0.24) (end -2.37 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.37 1.79) (end -2.5 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 0 -1.842893) (end -0.5 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 0.5 -2.55) (end 0 -1.842893) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 6.35 2.55) (end 6.35 4.05) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 6.35 4.05) (end 13.97 4.05) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 13.97 4.05) (end 13.97 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.69 -0.24) (end 22.82 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.69 1.79) (end 22.69 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 -2.55) (end -2.5 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 -0.24) (end 22.82 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 1.79) (end 22.69 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 2.55) (end 22.82 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+    ]
 
     j1_nets = [
         "/NET_J1_1_MOT_P",
@@ -2371,66 +2577,63 @@ def build_v1_passive_tap_jlcpcb_project():
     ]
     j2 = ComponentSpec(
         ref="J2",
-        value="JST_SM_9P_CONSOLE",
+        value="MOLEX_SL_9P_CONSOLE",
         lib_id="Connector_Generic:Conn_01x09",
-        fp_name="echenon:Header_Pigtail_1x09_P2.54mm",
-        x=35.00,
-        y=3.80,
+        fp_name="Connector_Molex:Molex_SL_171971-0009_1x09_P2.54mm_Vertical",
+        x=27.00,
+        y=6.50,
         pads=[
-            PadSpec(str(i + 1), round(i * 2.54, 4), 0.0, "rect" if i == 0 else "oval", 1.75, 2.20, 1.00, j1_nets[i])
+            PadSpec(str(i + 1), round(i * 2.54, 4), 0.0, "roundrect" if i == 0 else "circle", 1.74, 1.74, 1.09, j1_nets[i], rratio=0.143678 if i == 0 else 0.0)
             for i in range(9)
         ],
         sch_x=152.40,
         sch_y=187.96,
-        descr="9-pin main loom pass-through to stock console (2.54mm header or pigtail, user-populated)",
-        extra_fp_graphics=[
-            '(fp_rect (start -1.20 -1.35) (end 21.52 1.35) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
-        ],
-        ref_offset=(-2.4, 0.0),
+        descr="Molex SL 171971-0009 9-pin 2.54mm vertical header (user-populated)",
+        extra_fp_graphics=list(sl_graphics),
+        ref_offset=(-4.20, 0.0),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
     j1 = ComponentSpec(
         ref="J1",
-        value="JST_SM_9P_BIKE",
+        value="MOLEX_SL_9P_BIKE",
         lib_id="Connector_Generic:Conn_01x09",
-        fp_name="echenon:Header_Pigtail_1x09_P2.54mm",
-        x=35.00,
-        y=7.00,
+        fp_name="Connector_Molex:Molex_SL_171971-0009_1x09_P2.54mm_Vertical",
+        x=27.00,
+        y=17.50,
         pads=[
-            PadSpec(str(i + 1), round(i * 2.54, 4), 0.0, "rect" if i == 0 else "oval", 1.75, 2.20, 1.00, j1_nets[i])
+            PadSpec(str(i + 1), round(i * 2.54, 4), 0.0, "roundrect" if i == 0 else "circle", 1.74, 1.74, 1.09, j1_nets[i], rratio=0.143678 if i == 0 else 0.0)
             for i in range(9)
         ],
         sch_x=114.30,
         sch_y=187.96,
-        descr="9-pin main loom input from lower bike frame (2.54mm header or pigtail, user-populated)",
-        extra_fp_graphics=[
-            '(fp_rect (start -1.20 -1.35) (end 21.52 1.35) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
-        ],
-        ref_offset=(-2.4, 0.0),
+        descr="Molex SL 171971-0009 9-pin 2.54mm vertical header (user-populated)",
+        extra_fp_graphics=list(sl_graphics),
+        ref_offset=(-4.20, 0.0),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
 
     sw0 = ComponentSpec(
         ref="SW0",
-        value="VIN_USBC_INTERLOCK",
+        value="VIN_JUMPER",
         lib_id="Switch:SW_SPST",
-        fp_name="echenon:Interlock_USB_Blocker_2P_THT",
-        x=5.20,
-        y=30.12,
+        fp_name="Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        x=4.60,
+        y=32.35,
         pads=[
-            PadSpec("1", 0.0, 0.0, "rect", 2.10, 2.10, 1.00, "/NET_J1_8_V9_RAW"),
-            PadSpec("2", 0.0, 8.00, "circle", 2.10, 2.10, 1.00, "/NET_SW0_D1"),
+            PadSpec("1", 0.0, 0.0, "roundrect", 1.75, 1.75, 1.05, "/NET_J1_8_V9_RAW", rratio=0.14),
+            PadSpec("2", 0.0, 2.54, "circle", 1.75, 1.75, 1.05, "/NET_SW0_D1"),
         ],
         sch_x=223.52,
         sch_y=165.10,
-        descr="Mechanical +9V VIN interlock header/jumper straddling USB-C port (user-populated)",
+        descr="Harwin M20-9990246 1x2 2.54mm header + M7567-05 shunt; remove before USB-C (user-populated)",
         extra_fp_graphics=[
-            '(fp_rect (start -1.35 -1.45) (end 1.35 9.45) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))',
-            '(fp_rect (start -1.45 -1.55) (end 1.45 9.55) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+            '(fp_rect (start -1.27 -1.27) (end 1.27 3.81) (stroke (width 0.10) (type solid)) (fill no) (layer "F.Fab"))',
+            '(fp_rect (start -1.33 -1.33) (end 1.33 3.87) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))',
+            '(fp_rect (start -1.80 -1.80) (end 1.80 4.34) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
         ],
-        ref_offset=(0.0, -2.5),
+        ref_offset=(0.0, -2.50),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
@@ -2465,8 +2668,8 @@ def build_v1_passive_tap_jlcpcb_project():
                 '(fp_rect (start -1.68 -0.95) (end 1.68 0.95) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
                 '(fp_rect (start -1.00 -0.625) (end 1.00 0.625) (stroke (width 0.10) (type solid)) (fill no) (layer "F.Fab"))',
             ],
-            ref_offset=(0.0, -1.60),
-            val_offset=(0.0, 1.60),
+            ref_offset=(0.0, -1.45),
+            val_offset=(0.0, 1.45),
             hide_val=True,
             attr="smd",
             lcsc=lcsc,
@@ -2495,8 +2698,8 @@ def build_v1_passive_tap_jlcpcb_project():
                 '(fp_rect (start -1.70 -0.98) (end 1.70 0.98) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
                 '(fp_rect (start -1.00 -0.625) (end 1.00 0.625) (stroke (width 0.10) (type solid)) (fill no) (layer "F.Fab"))',
             ],
-            ref_offset=(0.0, -1.62),
-            val_offset=(0.0, 1.62),
+            ref_offset=(0.0, -1.45),
+            val_offset=(0.0, 1.45),
             hide_val=True,
             attr="smd",
             lcsc="C49678",
@@ -2511,7 +2714,7 @@ def build_v1_passive_tap_jlcpcb_project():
         value="SS14",
         lib_id="Device:D_Schottky",
         fp_name="Diode_SMD:D_SMA",
-        x=54.50,
+        x=43.50,
         y=37.20,
         pads=[
             PadSpec("1", -2.00, 0.0, "roundrect", 2.50, 1.80, 0.0, "/NET_VIN_9V", pad_type="smd", rratio=0.138889),
@@ -2527,8 +2730,8 @@ def build_v1_passive_tap_jlcpcb_project():
             '(fp_rect (start -3.50 -1.75) (end 3.50 1.75) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
             '(fp_rect (start -2.30 -1.50) (end 2.30 1.50) (stroke (width 0.10) (type solid)) (fill no) (layer "F.Fab"))',
         ],
-        ref_offset=(0.0, -2.40),
-        val_offset=(0.0, 2.40),
+        ref_offset=(0.0, -2.15),
+        val_offset=(0.0, 2.15),
         hide_val=True,
         attr="smd",
         lcsc="C2480",
@@ -2536,33 +2739,37 @@ def build_v1_passive_tap_jlcpcb_project():
         model_3d="${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step",
     )
 
-    # Top-side 6x2 0805 array above U1 (Cols at x = 11.50, 17.10, 22.70, 28.30, 33.90, 39.50)
-    rs8  = make_smd_r0805("RS8",  "4.7k",  11.50, 13.00, "/NET_J3_2_ENC_VCC", "/GPIO10_ENC_VCC")
-    c1_5 = make_smd_c0805("C1_5", "100nF", 11.50, 17.50, "GND", "/GPIO10_ENC_VCC")
+    # All 18 SMDs arrayed inside the hollow cavity between U1's 8.5 mm-tall socket strips
+    # Row 1 (y = 29.80) & Row 2 (y = 33.40): cols at x = 16.00, 21.50, 27.00, 32.50, 38.00, 43.50
+    rs8  = make_smd_r0805("RS8",  "4.7k",  16.00, 29.80, "/NET_J3_2_ENC_VCC", "/GPIO10_ENC_VCC")
+    c1_5 = make_smd_c0805("C1_5", "100nF", 16.00, 33.40, "GND", "/GPIO10_ENC_VCC")
 
-    rs7  = make_smd_r0805("RS7",  "4.7k",  17.10, 13.00, "/NET_J3_3_ENC_B", "/GPIO9_ENC_B")
-    c1_4 = make_smd_c0805("C1_4", "100nF", 17.10, 17.50, "GND", "/GPIO9_ENC_B")
+    rs7  = make_smd_r0805("RS7",  "4.7k",  21.50, 29.80, "/NET_J3_3_ENC_B", "/GPIO9_ENC_B")
+    c1_4 = make_smd_c0805("C1_4", "100nF", 21.50, 33.40, "GND", "/GPIO9_ENC_B")
 
-    rs6  = make_smd_r0805("RS6",  "4.7k",  22.70, 13.00, "/NET_J3_1_ENC_A", "/GPIO8_ENC_A")
-    c1_3 = make_smd_c0805("C1_3", "100nF", 22.70, 17.50, "GND", "/GPIO8_ENC_A")
+    rs6  = make_smd_r0805("RS6",  "4.7k",  27.00, 29.80, "/NET_J3_1_ENC_A", "/GPIO8_ENC_A")
+    c1_3 = make_smd_c0805("C1_3", "100nF", 27.00, 33.40, "GND", "/GPIO8_ENC_A")
 
-    r2a  = make_smd_r0805("R2a",  "30k",   28.30, 13.00, "/NET_J1_2_MOT_N", "/GPIO7_MOT_N")
-    r2b  = make_smd_r0805("R2b",  "10k",   28.30, 17.50, "GND", "/GPIO7_MOT_N")
+    r2a  = make_smd_r0805("R2a",  "30k",   32.50, 29.80, "/NET_J1_2_MOT_N", "/GPIO7_MOT_N")
+    r2b  = make_smd_r0805("R2b",  "10k",   32.50, 33.40, "GND", "/GPIO7_MOT_N")
 
-    r1a  = make_smd_r0805("R1a",  "30k",   33.90, 13.00, "/NET_J1_1_MOT_P", "/GPIO6_MOT_P")
-    r1b  = make_smd_r0805("R1b",  "10k",   33.90, 17.50, "GND", "/GPIO6_MOT_P")
+    r1a  = make_smd_r0805("R1a",  "30k",   38.00, 29.80, "/NET_J1_1_MOT_P", "/GPIO6_MOT_P")
+    r1b  = make_smd_r0805("R1b",  "10k",   38.00, 33.40, "GND", "/GPIO6_MOT_P")
 
-    rs5  = make_smd_r0805("RS5",  "4.7k",  39.50, 13.00, "/NET_J1_6_CADENCE", "/GPIO5_CADENCE")
-    c1_2 = make_smd_c0805("C1_2", "100nF", 39.50, 17.50, "GND", "/GPIO5_CADENCE")
+    rs5  = make_smd_r0805("RS5",  "4.7k",  43.50, 29.80, "/NET_J1_6_CADENCE", "/GPIO5_CADENCE")
+    c1_2 = make_smd_c0805("C1_2", "100nF", 43.50, 33.40, "GND", "/GPIO5_CADENCE")
 
-    # Right-side 0805 column (x = 54.00) feeding U1 bottom analog row (A0..A3)
-    rs1  = make_smd_r0805("RS1",  "22k",   54.00, 14.50, "/NET_J1_4_POT_WIPER", "/GPIO1_POT_WIPER")
-    rs2  = make_smd_r0805("RS2",  "22k",   54.00, 19.00, "/NET_J1_3_POT_HI", "/GPIO2_POT_HI")
-    rs3  = make_smd_r0805("RS3",  "22k",   54.00, 23.50, "/NET_J1_5_POT_LO", "/GPIO3_POT_LO")
-    rs4  = make_smd_r0805("RS4",  "4.7k",  54.00, 28.00, "/NET_J1_7_CAD_RTN", "/GPIO4_CAD_RTN")
-    c1_1 = make_smd_c0805("C1_1", "100nF", 54.00, 32.20, "GND", "/GPIO4_CAD_RTN")
+    # Row 3 (y = 37.30): pot taps + cadence return + D1 (at 43.50, 37.20)
+    rs1  = make_smd_r0805("RS1",  "22k",   15.50, 37.30, "/NET_J1_4_POT_WIPER", "/GPIO1_POT_WIPER")
+    rs2  = make_smd_r0805("RS2",  "22k",   20.50, 37.30, "/NET_J1_3_POT_HI", "/GPIO2_POT_HI")
+    rs3  = make_smd_r0805("RS3",  "22k",   25.50, 37.30, "/NET_J1_5_POT_LO", "/GPIO3_POT_LO")
+    rs4  = make_smd_r0805("RS4",  "4.7k",  30.50, 37.30, "/NET_J1_7_CAD_RTN", "/GPIO4_CAD_RTN")
+    c1_1 = make_smd_c0805("C1_1", "100nF", 35.50, 37.30, "GND", "/GPIO4_CAD_RTN")
+    # Place Row 3 refdes below each body so they stay clear of the y=35.45 input/GND vias
+    for _r3 in (rs1, rs2, rs3, rs4, c1_1):
+        _r3.ref_offset = (0.0, 1.45)
 
-    # Optical Fiducials (3-corner asymmetric L-pattern, >= 5mm from edges) & NPTH Mounting/Strain-Relief Holes
+    # Optical Fiducials (3-corner asymmetric L-pattern, >= 5mm from edges) & NPTH Mounting Holes
     def make_fiducial(ref: str, x: float, y: float) -> ComponentSpec:
         return ComponentSpec(
             ref=ref,
@@ -2616,18 +2823,14 @@ def build_v1_passive_tap_jlcpcb_project():
             attr="exclude_from_pos_files exclude_from_bom",
         )
 
-    fid1 = make_fiducial("FID1", 5.00, 10.50)
-    fid2 = make_fiducial("FID2", 65.00, 10.50)
-    fid3 = make_fiducial("FID3", 65.00, 40.50)
+    fid1 = make_fiducial("FID1", 5.00, 12.00)
+    fid2 = make_fiducial("FID2", 55.00, 12.00)
+    fid3 = make_fiducial("FID3", 55.00, 36.00)
 
     mh1 = make_npth_hole("MH1", "M2.5_2.7mm", 3.50, 3.50, 2.70, 1.65)
-    mh2 = make_npth_hole("MH2", "M2.5_2.7mm", 66.50, 3.50, 2.70, 1.65)
-    mh3 = make_npth_hole("MH3", "M2.5_2.7mm", 3.50, 46.50, 2.70, 1.65)
-    mh4 = make_npth_hole("MH4", "M2.5_2.7mm", 66.50, 46.50, 2.70, 1.65)
-
-    sr1 = make_npth_hole("SR1", "ZIP_2.2mm", 20.50, 5.40, 2.20, 1.35)
-    sr2 = make_npth_hole("SR2", "ZIP_2.2mm", 30.50, 5.40, 2.20, 1.35)
-    sr3 = make_npth_hole("SR3", "ZIP_2.2mm", 59.80, 5.40, 2.20, 1.35)
+    mh2 = make_npth_hole("MH2", "M2.5_2.7mm", 56.50, 3.50, 2.70, 1.65)
+    mh3 = make_npth_hole("MH3", "M2.5_2.7mm", 3.50, 44.50, 2.70, 1.65)
+    mh4 = make_npth_hole("MH4", "M2.5_2.7mm", 56.50, 44.50, 2.70, 1.65)
 
     components = [
         u1, j4, j3, j2, j1, sw0, d1,
@@ -2637,7 +2840,6 @@ def build_v1_passive_tap_jlcpcb_project():
         rs1, rs2, rs3, rs4, c1_1,
         fid1, fid2, fid3,
         mh1, mh2, mh3, mh4,
-        sr1, sr2, sr3,
     ]
 
     segments: List[TrackSegment] = []
@@ -2652,84 +2854,123 @@ def build_v1_passive_tap_jlcpcb_project():
         w = 0.85 if i in (0, 1, 7, 8) else 0.50
         add_chain(segments, [j2.pad_board_xy(p), j1.pad_board_xy(p)], w, j1_nets[i], "F.Cu")
 
-    # 2. Top-bank inputs (J3 & J1 -> Cols 1..6)
-    add_chain(segments, [j3.pad_board_xy("2"), (13.54, 10.30), (10.5875, 10.30), rs8.pad_board_xy("1")], 0.35, "/NET_J3_2_ENC_VCC", "F.Cu")
-    add_chain(segments, [j3.pad_board_xy("3"), (16.08, 10.30), (16.1875, 10.30), rs7.pad_board_xy("1")], 0.35, "/NET_J3_3_ENC_B", "F.Cu")
-    add_chain(segments, [j3.pad_board_xy("1"), (11.00, 9.20), (21.7875, 9.20)], 0.35, "/NET_J3_1_ENC_A", "B.Cu")
-    vias.append(ViaSpec(21.7875, 9.20, "/NET_J3_1_ENC_A"))
-    add_chain(segments, [(21.7875, 9.20), rs6.pad_board_xy("1")], 0.35, "/NET_J3_1_ENC_A", "F.Cu")
+    # 2. Top-bank & Row-3 inputs from J3/J1 to SMD array
+    # Strict non-crossing architecture:
+    # - J3/J1 pads drop vertically on B.Cu to horizontal F.Cu distribution lanes (y=19.8..24.0)
+    # - Each net drops straight south on B.Cu through its own unique U1 pad gap (0.79 mm pitch gaps)
+    # Encoder: J3-2 -> RS8, J3-3 -> RS7, J3-1 -> RS6
+    vias.append(ViaSpec(13.77, 29.80, "/NET_J3_2_ENC_VCC"))
+    add_chain(segments, [j3.pad_board_xy("2"), (13.50, 20.50), (13.77, 20.77), (13.77, 29.80)], 0.35, "/NET_J3_2_ENC_VCC", "B.Cu")
+    add_chain(segments, [(13.77, 29.80), rs8.pad_board_xy("1")], 0.35, "/NET_J3_2_ENC_VCC", "F.Cu")
 
-    add_chain(segments, [j1.pad_board_xy("1"), (35.00, 10.30), (32.9875, 10.30), r1a.pad_board_xy("1")], 0.45, "/NET_J1_1_MOT_P", "F.Cu")
-    add_chain(segments, [j1.pad_board_xy("2"), (37.54, 9.20), (27.3875, 9.20)], 0.45, "/NET_J1_2_MOT_N", "B.Cu")
-    vias.append(ViaSpec(27.3875, 9.20, "/NET_J1_2_MOT_N"))
-    add_chain(segments, [(27.3875, 9.20), r2a.pad_board_xy("1")], 0.45, "/NET_J1_2_MOT_N", "F.Cu")
+    vias.append(ViaSpec(18.85, 29.80, "/NET_J3_3_ENC_B"))
+    add_chain(segments, [j3.pad_board_xy("3"), (16.00, 17.50), (18.85, 20.35), (18.85, 29.80)], 0.35, "/NET_J3_3_ENC_B", "B.Cu")
+    add_chain(segments, [(18.85, 29.80), rs7.pad_board_xy("1")], 0.35, "/NET_J3_3_ENC_B", "F.Cu")
 
-    add_chain(segments, [j1.pad_board_xy("6"), (47.70, 9.20), (38.5875, 9.20)], 0.35, "/NET_J1_6_CADENCE", "B.Cu")
-    vias.append(ViaSpec(38.5875, 9.20, "/NET_J1_6_CADENCE"))
-    add_chain(segments, [(38.5875, 9.20), rs5.pad_board_xy("1")], 0.35, "/NET_J1_6_CADENCE", "F.Cu")
+    vias.append(ViaSpec(11.00, 23.40, "/NET_J3_1_ENC_A"))
+    vias.append(ViaSpec(23.93, 23.40, "/NET_J3_1_ENC_A"))
+    vias.append(ViaSpec(23.93, 29.80, "/NET_J3_1_ENC_A"))
+    add_chain(segments, [j3.pad_board_xy("1"), (11.00, 23.40)], 0.35, "/NET_J3_1_ENC_A", "B.Cu")
+    add_chain(segments, [(11.00, 23.40), (23.93, 23.40)], 0.35, "/NET_J3_1_ENC_A", "F.Cu")
+    add_chain(segments, [(23.93, 23.40), (23.93, 29.80)], 0.35, "/NET_J3_1_ENC_A", "B.Cu")
+    add_chain(segments, [(23.93, 29.80), rs6.pad_board_xy("1")], 0.35, "/NET_J3_1_ENC_A", "F.Cu")
 
-    # 3. Top-bank outputs (Cols 1..6 -> U1 top row D7..D2) + short GND vias
-    add_chain(segments, [rs8.pad_board_xy("2"), c1_5.pad_board_xy("2"), (12.45, 22.80), (23.70, 22.80), u1.pad_board_xy("10")], 0.35, "/GPIO10_ENC_VCC", "F.Cu")
-    add_chain(segments, [rs7.pad_board_xy("2"), c1_4.pad_board_xy("2"), (18.05, 21.80), (26.24, 21.80), u1.pad_board_xy("9")], 0.35, "/GPIO9_ENC_B", "F.Cu")
-    add_chain(segments, [rs6.pad_board_xy("2"), c1_3.pad_board_xy("2"), (23.65, 20.80), (28.78, 20.80), u1.pad_board_xy("8")], 0.35, "/GPIO8_ENC_A", "F.Cu")
-    add_chain(segments, [r2a.pad_board_xy("2"), r2b.pad_board_xy("2"), (29.2125, 20.00), (31.32, 20.00), u1.pad_board_xy("7")], 0.35, "/GPIO7_MOT_N", "F.Cu")
-    add_chain(segments, [r1a.pad_board_xy("2"), r1b.pad_board_xy("2"), (34.8125, 20.00), (33.86, 20.00), u1.pad_board_xy("6")], 0.35, "/GPIO6_MOT_P", "F.Cu")
-    add_chain(segments, [rs5.pad_board_xy("2"), c1_2.pad_board_xy("2"), (40.45, 20.80), (36.40, 20.80), u1.pad_board_xy("5")], 0.35, "/GPIO5_CADENCE", "F.Cu")
+    # Motor sense & Cadence: J1-2 -> R2a, J1-1 -> R1a, J1-6 -> RS5
+    vias.append(ViaSpec(29.75, 29.80, "/NET_J1_2_MOT_N"))
+    add_chain(segments, [j1.pad_board_xy("2"), (29.54, 21.00), (29.01, 21.53), (29.01, 28.90), (29.75, 29.80)], 0.35, "/NET_J1_2_MOT_N", "B.Cu")
+    add_chain(segments, [(29.75, 29.80), r2a.pad_board_xy("1")], 0.35, "/NET_J1_2_MOT_N", "F.Cu")
 
-    for shunt_comp, vx in (
-        (c1_5, 9.15),
-        (c1_4, 14.75),
-        (c1_3, 20.35),
-        (r2b,  25.95),
-        (r1b,  31.55),
-        (c1_2, 37.15),
+    vias.append(ViaSpec(27.55, 24.20, "/NET_J1_1_MOT_P"))
+    vias.append(ViaSpec(34.09, 24.20, "/NET_J1_1_MOT_P"))
+    vias.append(ViaSpec(35.25, 29.80, "/NET_J1_1_MOT_P"))
+    add_chain(segments, [j1.pad_board_xy("1"), (27.55, 18.80), (27.55, 24.20)], 0.35, "/NET_J1_1_MOT_P", "B.Cu")
+    add_chain(segments, [(27.55, 24.20), (34.09, 24.20)], 0.35, "/NET_J1_1_MOT_P", "F.Cu")
+    add_chain(segments, [(34.09, 24.20), (34.09, 28.64), (35.25, 29.80)], 0.35, "/NET_J1_1_MOT_P", "B.Cu")
+    add_chain(segments, [(35.25, 29.80), r1a.pad_board_xy("1")], 0.35, "/NET_J1_1_MOT_P", "F.Cu")
+
+    vias.append(ViaSpec(40.75, 29.80, "/NET_J1_6_CADENCE"))
+    add_chain(segments, [j1.pad_board_xy("6"), (39.70, 21.00), (41.71, 23.01), (41.71, 28.84), (40.75, 29.80)], 0.35, "/NET_J1_6_CADENCE", "B.Cu")
+    add_chain(segments, [(40.75, 29.80), rs5.pad_board_xy("1")], 0.35, "/NET_J1_6_CADENCE", "F.Cu")
+
+    # 3. Top-bank outputs (Row 1 + Row 2 Pad 2 -> U1 top row D7..D2) purely on F.Cu
+    add_chain(segments, [c1_5.pad_board_xy("2"), rs8.pad_board_xy("2"), (16.9125, 27.45), (25.20, 27.45), u1.pad_board_xy("10")], 0.35, "/GPIO10_ENC_VCC", "F.Cu")
+    add_chain(segments, [c1_4.pad_board_xy("2"), rs7.pad_board_xy("2"), (22.4125, 28.05), (27.74, 28.05), u1.pad_board_xy("9")], 0.35, "/GPIO9_ENC_B", "F.Cu")
+    add_chain(segments, [c1_3.pad_board_xy("2"), rs6.pad_board_xy("2"), (27.9125, 28.65), (30.28, 28.65), u1.pad_board_xy("8")], 0.35, "/GPIO8_ENC_A", "F.Cu")
+    add_chain(segments, [r2b.pad_board_xy("2"),  r2a.pad_board_xy("2"), (33.4125, 28.65), (32.82, 28.65), u1.pad_board_xy("7")], 0.35, "/GPIO7_MOT_N", "F.Cu")
+    add_chain(segments, [r1b.pad_board_xy("2"),  r1a.pad_board_xy("2"), (38.9125, 28.05), (35.36, 28.05), u1.pad_board_xy("6")], 0.35, "/GPIO6_MOT_P", "F.Cu")
+    add_chain(segments, [c1_2.pad_board_xy("2"), rs5.pad_board_xy("2"), (44.4125, 27.45), (37.90, 27.45), u1.pad_board_xy("5")], 0.35, "/GPIO5_CADENCE", "F.Cu")
+
+    # Dedicated GND vias beside every shunt capacitor / divider leg (Pad 1)
+    for shunt_comp, vx, vy in (
+        (c1_5, 13.70, 33.40),
+        (c1_4, 19.20, 33.40),
+        (c1_3, 24.70, 33.40),
+        (r2b,  30.20, 33.40),
+        (r1b,  35.70, 33.40),
+        (c1_2, 41.20, 33.40),
+        (c1_1, 35.50, 35.40),
     ):
-        add_chain(segments, [shunt_comp.pad_board_xy("1"), (vx, 17.50)], 0.50, "GND", "F.Cu")
-        vias.append(ViaSpec(vx, 17.50, "GND"))
+        add_chain(segments, [shunt_comp.pad_board_xy("1"), (vx, shunt_comp.y) if vy == shunt_comp.y else (shunt_comp.pad_board_xy("1")[0], vy), (vx, vy)], 0.45, "GND", "F.Cu")
+        vias.append(ViaSpec(vx, vy, "GND"))
 
-    # 4. Right-column inputs & outputs (RS1..RS4 + C1_1 -> U1 bottom row A0..A3)
-    add_chain(segments, [j1.pad_board_xy("4"), (42.62, 14.50), rs1.pad_board_xy("1")], 0.35, "/NET_J1_4_POT_WIPER", "F.Cu")
-    add_chain(segments, [j1.pad_board_xy("3"), (41.60, 8.52), (41.60, 19.00), rs2.pad_board_xy("1")], 0.35, "/NET_J1_3_POT_HI", "F.Cu")
+    # 4. Row 3 inputs (J1-4, J1-3, J1-5, J1-7 -> RS1..RS4 Pad 1)
+    vias.append(ViaSpec(34.62, 22.40, "/NET_J1_4_POT_WIPER"))
+    vias.append(ViaSpec(16.31, 22.40, "/NET_J1_4_POT_WIPER"))
+    vias.append(ViaSpec(14.5875, 35.45, "/NET_J1_4_POT_WIPER"))
+    add_chain(segments, [j1.pad_board_xy("4"), (34.62, 22.40)], 0.35, "/NET_J1_4_POT_WIPER", "B.Cu")
+    add_chain(segments, [(34.62, 22.40), (16.31, 22.40)], 0.35, "/NET_J1_4_POT_WIPER", "F.Cu")
+    add_chain(segments, [(16.31, 22.40), (16.31, 31.60), (14.5875, 31.60), (14.5875, 35.45)], 0.35, "/NET_J1_4_POT_WIPER", "B.Cu")
+    add_chain(segments, [(14.5875, 35.45), rs1.pad_board_xy("1")], 0.35, "/NET_J1_4_POT_WIPER", "F.Cu")
 
-    add_chain(segments, [j2.pad_board_xy("5"), (45.16, 2.00), (57.40, 2.00), (57.40, 23.50), (51.40, 23.50)], 0.35, "/NET_J1_5_POT_LO", "B.Cu")
-    vias.append(ViaSpec(51.40, 23.50, "/NET_J1_5_POT_LO"))
-    add_chain(segments, [(51.40, 23.50), rs3.pad_board_xy("1")], 0.35, "/NET_J1_5_POT_LO", "F.Cu")
+    vias.append(ViaSpec(32.65, 21.60, "/NET_J1_3_POT_HI"))
+    vias.append(ViaSpec(21.39, 21.60, "/NET_J1_3_POT_HI"))
+    vias.append(ViaSpec(20.30, 35.45, "/NET_J1_3_POT_HI"))
+    add_chain(segments, [j1.pad_board_xy("3"), (32.65, 18.07), (32.65, 21.60)], 0.35, "/NET_J1_3_POT_HI", "B.Cu")
+    add_chain(segments, [(32.65, 21.60), (21.39, 21.60)], 0.35, "/NET_J1_3_POT_HI", "F.Cu")
+    add_chain(segments, [(21.39, 21.60), (21.39, 31.60), (20.30, 31.60), (20.30, 35.45)], 0.35, "/NET_J1_3_POT_HI", "B.Cu")
+    add_chain(segments, [(20.30, 35.45), (19.5875, 35.45), rs2.pad_board_xy("1")], 0.35, "/NET_J1_3_POT_HI", "F.Cu")
 
-    add_chain(segments, [j1.pad_board_xy("7"), (50.24, 28.00)], 0.35, "/NET_J1_7_CAD_RTN", "B.Cu")
-    vias.append(ViaSpec(50.24, 28.00, "/NET_J1_7_CAD_RTN"))
-    add_chain(segments, [(50.24, 28.00), rs4.pad_board_xy("1")], 0.35, "/NET_J1_7_CAD_RTN", "F.Cu")
+    vias.append(ViaSpec(37.16, 20.80, "/NET_J1_5_POT_LO"))
+    vias.append(ViaSpec(26.47, 20.80, "/NET_J1_5_POT_LO"))
+    vias.append(ViaSpec(25.80, 35.45, "/NET_J1_5_POT_LO"))
+    add_chain(segments, [j1.pad_board_xy("5"), (37.16, 20.80)], 0.35, "/NET_J1_5_POT_LO", "B.Cu")
+    add_chain(segments, [(37.16, 20.80), (26.47, 20.80)], 0.35, "/NET_J1_5_POT_LO", "F.Cu")
+    add_chain(segments, [(26.47, 20.80), (26.47, 31.60), (25.80, 31.60), (25.80, 35.45)], 0.35, "/NET_J1_5_POT_LO", "B.Cu")
+    add_chain(segments, [(25.80, 35.45), (24.5875, 35.45), rs3.pad_board_xy("1")], 0.35, "/NET_J1_5_POT_LO", "F.Cu")
 
-    add_chain(segments, [c1_1.pad_board_xy("1"), (50.80, 32.20)], 0.50, "GND", "F.Cu")
-    vias.append(ViaSpec(50.80, 32.20, "GND"))
+    vias.append(ViaSpec(42.24, 20.00, "/NET_J1_7_CAD_RTN"))
+    vias.append(ViaSpec(31.55, 20.00, "/NET_J1_7_CAD_RTN"))
+    vias.append(ViaSpec(31.30, 35.45, "/NET_J1_7_CAD_RTN"))
+    add_chain(segments, [j1.pad_board_xy("7"), (42.24, 20.00)], 0.35, "/NET_J1_7_CAD_RTN", "B.Cu")
+    add_chain(segments, [(42.24, 20.00), (31.55, 20.00)], 0.35, "/NET_J1_7_CAD_RTN", "F.Cu")
+    add_chain(segments, [(31.55, 20.00), (31.55, 31.60), (31.30, 31.60), (31.30, 35.45)], 0.35, "/NET_J1_7_CAD_RTN", "B.Cu")
+    add_chain(segments, [(31.30, 35.45), (29.5875, 35.45), rs4.pad_board_xy("1")], 0.35, "/NET_J1_7_CAD_RTN", "F.Cu")
 
-    add_chain(segments, [rs1.pad_board_xy("2"), (62.50, 14.50), (62.50, 47.20), (18.62, 47.20), u1.pad_board_xy("19")], 0.35, "/GPIO1_POT_WIPER", "F.Cu")
-    add_chain(segments, [rs2.pad_board_xy("2"), (61.60, 19.00), (61.60, 46.30), (21.16, 46.30), u1.pad_board_xy("20")], 0.35, "/GPIO2_POT_HI", "F.Cu")
-    add_chain(segments, [rs3.pad_board_xy("2"), (60.70, 23.50), (60.70, 45.40), (23.70, 45.40), u1.pad_board_xy("21")], 0.35, "/GPIO3_POT_LO", "F.Cu")
-    add_chain(segments, [rs4.pad_board_xy("2"), c1_1.pad_board_xy("2"), (59.80, 32.20), (59.80, 44.50), (26.24, 44.50), u1.pad_board_xy("22")], 0.35, "/GPIO4_CAD_RTN", "F.Cu")
+    # 5. Row 3 outputs (RS1..RS4 + C1_1 -> U1 bottom row A0..A3) purely on F.Cu
+    add_chain(segments, [rs1.pad_board_xy("2"), (16.4125, 39.75), (20.12, 39.75), u1.pad_board_xy("19")], 0.35, "/GPIO1_POT_WIPER", "F.Cu")
+    add_chain(segments, [rs2.pad_board_xy("2"), (21.4125, 39.15), (22.66, 39.15), u1.pad_board_xy("20")], 0.35, "/GPIO2_POT_HI", "F.Cu")
+    add_chain(segments, [rs3.pad_board_xy("2"), (26.4125, 39.15), (25.20, 39.15), u1.pad_board_xy("21")], 0.35, "/GPIO3_POT_LO", "F.Cu")
+    add_chain(segments, [rs4.pad_board_xy("2"), (31.4125, 38.55), (36.45, 38.55), c1_1.pad_board_xy("2")], 0.35, "/GPIO4_CAD_RTN", "F.Cu")
+    add_chain(segments, [(31.4125, 38.55), (27.74, 38.55), u1.pad_board_xy("22")], 0.35, "/GPIO4_CAD_RTN", "F.Cu")
 
-    # 5. +9V Power Interlock Path (J2-8 -> SW0 -> D1 SS14 -> U1-30 VIN)
-    add_chain(segments, [j2.pad_board_xy("8"), (52.78, 1.40), (7.20, 1.40), (7.20, 30.12), sw0.pad_board_xy("1")], 0.75, "/NET_J1_8_V9_RAW", "F.Cu")
-    add_chain(segments, [sw0.pad_board_xy("2"), (7.20, 38.12), (7.20, 48.40), (56.50, 48.40)], 0.75, "/NET_SW0_D1", "F.Cu")
-    vias.append(ViaSpec(56.50, 48.40, "/NET_SW0_D1", size=0.90, drill=0.45))
-    add_chain(segments, [(56.50, 48.40), (56.50, 42.80)], 0.75, "/NET_SW0_D1", "B.Cu")
-    vias.append(ViaSpec(56.50, 42.80, "/NET_SW0_D1", size=0.90, drill=0.45))
-    add_chain(segments, [(56.50, 42.80), d1.pad_board_xy("2")], 0.75, "/NET_SW0_D1", "F.Cu")
-    add_chain(segments, [d1.pad_board_xy("1"), (49.50, 37.20), (46.56, 40.14), u1.pad_board_xy("30")], 0.75, "/NET_VIN_9V", "F.Cu")
+    # 6. +9V Power Interlock Path (J2-8 -> SW0 -> D1 SS14 -> U1-30 VIN) — purely on F.Cu, zero vias
+    add_chain(segments, [j2.pad_board_xy("8"), (44.78, 1.90), (6.70, 1.90), (6.70, 30.25), (4.60, 32.35)], 0.75, "/NET_J1_8_V9_RAW", "F.Cu")
+    add_chain(segments, [sw0.pad_board_xy("2"), (4.60, 37.00), (6.80, 39.20), (6.80, 45.80), (51.60, 45.80), (51.60, 37.20), d1.pad_board_xy("2")], 0.75, "/NET_SW0_D1", "F.Cu")
+    add_chain(segments, [d1.pad_board_xy("1"), (41.50, 39.40), (48.06, 39.40), u1.pad_board_xy("30")], 0.75, "/NET_VIN_9V", "F.Cu")
 
     # Solid B.Cu Ground Plane across entire board (with 0.50mm inset from Edge.Cuts)
     zones = [
-        ZoneSpec(net="GND", layer="B.Cu", x1=0.50, y1=0.50, x2=69.50, y2=49.50, clearance=0.30, min_thickness=0.25)
+        ZoneSpec(net="GND", layer="B.Cu", x1=0.50, y1=0.50, x2=59.50, y2=47.50, clearance=0.30, min_thickness=0.25)
     ]
 
     silk_texts = [
-        SilkText("ECHENON v1 PASSIVE TAP (JLCPCB SMD)", 28.78, 30.20, "F.SilkS", 0.95, 0.14),
-        SilkText("SW0 BLOCKS USB-C WHEN +9V ON", 28.78, 33.20, "F.SilkS", 0.78, 0.12),
-        SilkText("RSVD: D8 TX1 RX0", 41.50, 29.00, "F.SilkS", 0.65, 0.11),
-        SilkText("USB", 8.60, 34.12, "F.SilkS", 0.62, 0.10, angle=90.0),
-        SilkText("K", 49.90, 37.20, "F.SilkS", 0.80, 0.13),
-        SilkText("1:BLK 2:ORG 3:RED", 13.54, 1.95, "F.SilkS", 0.62, 0.11),
-        SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 45.16, 1.95, "F.SilkS", 0.58, 0.10),
-        SilkText("ECHENON v1.0 JLCPCB 2L GND PLANE", 30.00, 34.00, "B.SilkS", 0.95, 0.14, mirror=True),
+        SilkText("1:BLK 2:ORG 3:RED", 13.50, 2.05, "F.SilkS", 0.58, 0.10),
+        SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 37.16, 2.70, "F.SilkS", 0.50, 0.09),
+        SilkText("USB", 6.50, 33.62, "F.SilkS", 0.62, 0.10, angle=90.0),
+        SilkText("K", 39.15, 37.20, "F.SilkS", 0.80, 0.13),
+        SilkText("REMOVE SW0 BEFORE USB-C", 30.00, 44.15, "F.SilkS", 0.72, 0.12),
+        SilkText("ECHENON v1 r2 JLCPCB 60x48mm", 30.00, 11.20, "B.SilkS", 0.90, 0.14, mirror=True),
+        SilkText("REMOVE SW0 BEFORE USB-C", 30.00, 13.50, "B.SilkS", 0.78, 0.12, mirror=True),
     ]
 
     # =========================================================================
@@ -2870,8 +3111,8 @@ def build_v1_passive_tap_jlcpcb_project():
     # Inline Pass-Through Connectors J1/J2 & J3/J4 (user-populated -> in_bom=False, in_pos_files=False)
     j12_sy = 170.18
     j1_sx, j2_sx = 109.22, 144.78
-    sch_syms.append(SchSymbolInstance("J1", "JST_SM_9P_BIKE", "Connector_Generic:Conn_01x09", j1_sx, j12_sy, 270, None, [str(i) for i in range(1, 10)], j1.fp_name, j1.descr, True, False, False, False, j1.sym_uuid, (j1_sx, j12_sy + 4.318, 90), (j1_sx, j12_sy + 7.112, 90)))
-    sch_syms.append(SchSymbolInstance("J2", "JST_SM_9P_CONSOLE", "Connector_Generic:Conn_01x09", j2_sx, j12_sy, 270, None, [str(i) for i in range(1, 10)], j2.fp_name, j2.descr, True, False, False, False, j2.sym_uuid, (j2_sx, j12_sy + 4.318, 90), (j2_sx, j12_sy + 7.112, 90)))
+    sch_syms.append(SchSymbolInstance("J1", "MOLEX_SL_9P_BIKE", "Connector_Generic:Conn_01x09", j1_sx, j12_sy, 270, None, [str(i) for i in range(1, 10)], j1.fp_name, j1.descr, True, False, False, False, j1.sym_uuid, (j1_sx, j12_sy + 4.318, 90), (j1_sx, j12_sy + 7.112, 90)))
+    sch_syms.append(SchSymbolInstance("J2", "MOLEX_SL_9P_CONSOLE", "Connector_Generic:Conn_01x09", j2_sx, j12_sy, 270, None, [str(i) for i in range(1, 10)], j2.fp_name, j2.descr, True, False, False, False, j2.sym_uuid, (j2_sx, j12_sy + 4.318, 90), (j2_sx, j12_sy + 7.112, 90)))
     for k in range(1, 10):
         j1_px, j1_py = sym_pin_to_sheet(j1_sx, j12_sy, -5.08, 10.16 - (k - 1) * 2.54, 270, None)
         j2_px, j2_py = sym_pin_to_sheet(j2_sx, j12_sy, -5.08, 10.16 - (k - 1) * 2.54, 270, None)
@@ -2882,8 +3123,8 @@ def build_v1_passive_tap_jlcpcb_project():
 
     j34_sy = 248.92
     j3_sx, j4_sx = 109.22, 144.78
-    sch_syms.append(SchSymbolInstance("J3", "JST_3P_KNOB", "Connector_Generic:Conn_01x03", j3_sx, j34_sy, 270, None, ["1", "2", "3"], j3.fp_name, j3.descr, True, False, False, False, j3.sym_uuid, (j3_sx, j34_sy + 4.318, 90), (j3_sx, j34_sy + 7.112, 90)))
-    sch_syms.append(SchSymbolInstance("J4", "JST_3P_CONSOLE", "Connector_Generic:Conn_01x03", j4_sx, j34_sy, 270, None, ["1", "2", "3"], j4.fp_name, j4.descr, True, False, False, False, j4.sym_uuid, (j4_sx, j34_sy + 4.318, 90), (j4_sx, j34_sy + 7.112, 90)))
+    sch_syms.append(SchSymbolInstance("J3", "JST_XA_3P_KNOB", "Connector_Generic:Conn_01x03", j3_sx, j34_sy, 270, None, ["1", "2", "3"], j3.fp_name, j3.descr, True, False, False, False, j3.sym_uuid, (j3_sx, j34_sy + 4.318, 90), (j3_sx, j34_sy + 7.112, 90)))
+    sch_syms.append(SchSymbolInstance("J4", "JST_XA_3P_CONSOLE", "Connector_Generic:Conn_01x03", j4_sx, j34_sy, 270, None, ["1", "2", "3"], j4.fp_name, j4.descr, True, False, False, False, j4.sym_uuid, (j4_sx, j34_sy + 4.318, 90), (j4_sx, j34_sy + 7.112, 90)))
     for idx, k in enumerate([1, 2, 3]):
         j3_px, j3_py = sym_pin_to_sheet(j3_sx, j34_sy, -5.08, 2.54 - idx * 2.54, 270, None)
         j4_px, j4_py = sym_pin_to_sheet(j4_sx, j34_sy, -5.08, 2.54 - idx * 2.54, 270, None)
@@ -3017,9 +3258,6 @@ def build_v1_passive_tap_jlcpcb_project():
     for idx_m, mcomp in enumerate([mh1, mh2, mh3, mh4]):
         mx, my = 353.06 + idx_m * 15.24, 142.24
         sch_syms.append(SchSymbolInstance(mcomp.ref, mcomp.value, "Mechanical:MountingHole", mx, my, 0, None, [], mcomp.fp_name, mcomp.descr, True, False, False, False, mcomp.sym_uuid, (mx, my - 3.81, 0), (mx, my + 3.81, 0), hide_val=True))
-    for idx_s, scomp in enumerate([sr1, sr2, sr3]):
-        sx_m, sy_m = 355.60 + idx_s * 17.78, 157.48
-        sch_syms.append(SchSymbolInstance(scomp.ref, scomp.value, "Mechanical:MountingHole", sx_m, sy_m, 0, None, [], scomp.fp_name, scomp.descr, True, False, False, False, scomp.sym_uuid, (sx_m, sy_m - 3.81, 0), (sx_m, sy_m + 3.81, 0), hide_val=True))
 
     rects = [
         (17.78, 20.32, 81.28, 266.70, "dash", "120 120 120 1"),
@@ -3044,7 +3282,7 @@ def build_v1_passive_tap_jlcpcb_project():
     texts = [
         ("OFF-BOARD REFERENCE: ECHELON EX-3 BIKE", 20.32, 22.86, 1.524, "90 90 90 1"),
         ("(EXCLUDED FROM PCB & BOM)", 20.32, 25.40, 1.143, "110 110 110 1"),
-        ("ECHENON v1 PASSIVE TAP — JLCPCB 2-LAYER SMD PCBA (70x50 mm)", 88.90, 22.86, 1.600, "0 90 150 1"),
+        ("ECHENON v1 PASSIVE TAP — JLCPCB 2-LAYER SMD PCBA r2 (60x48 mm)", 88.90, 22.86, 1.600, "0 90 150 1"),
         ("MOTOR SENSE DIV4 DIVIDERS (0805 1% BASIC: C17621 / C17414)", 185.42, 24.13, 1.100, "80 80 80 1"),
         ("POTENTIOMETER HIGH-Z TAPS (0805 22k BASIC: C17560)", 172.72, 68.58, 1.100, "80 80 80 1"),
         ("CADENCE RC FILTERS (0805 C17673 + C49678)", 190.50, 99.06, 1.100, "80 80 80 1"),
@@ -3068,7 +3306,7 @@ def build_v1_passive_tap_jlcpcb_project():
         rects=rects,
         polylines=polylines,
         texts=texts,
-        sch_title="Echenon v1 Passive Tap — JLCPCB 2L SMD PCBA",
+        sch_title="Echenon v1 Passive Tap r2 — JLCPCB 2L SMD PCBA",
     )
 
     return proj_name, title, w_mm, h_mm, components, segments, [], silk_texts, sch_spec, vias, zones
@@ -3197,11 +3435,11 @@ def build_and_verify_board(target_rel: str, builder_fn, mode: str = "cnc") -> Di
 
     if mode == "jlcpcb":
         pro_path.write_text(make_kicad_pro_jlcpcb(proj_name, sch_uuid), encoding="utf-8")
-        sch_path.write_text(make_kicad_sch(proj_name, title, sch_uuid, sch_spec, rev="v1.0-jlcpcb-smd"), encoding="utf-8")
+        sch_path.write_text(make_kicad_sch(proj_name, title, sch_uuid, sch_spec, rev="v1.0-jlcpcb-r2"), encoding="utf-8")
         pcb_path.write_text(
             make_kicad_pcb(
                 proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts,
-                vias=vias, zones=zones, allow_f_cu=True, rev="v1.0-jlcpcb-smd",
+                vias=vias, zones=zones, allow_f_cu=True, rev="v1.0-jlcpcb-r2",
             ),
             encoding="utf-8",
         )

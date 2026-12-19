@@ -1,4 +1,4 @@
-# BOM — Carvera Calibration Coupon v2 (`34 × 20 mm`)
+# BOM — Carvera Calibration Coupon v2 (`34 × 23 mm`)
 
 Self-contained parts list for the Carvera Air calibration coupon. For supplier alternates and stock on hand, see [../../../SOURCING.md](../../../SOURCING.md).
 
