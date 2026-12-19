@@ -62,3 +62,6 @@ tmp/
 bugreport-*.zip
 *.btsnoop
 *.cfa
+
+# ── Local hardware procurement records ───────────
+hardware/ex3-waveshare-nano/pcb/components/

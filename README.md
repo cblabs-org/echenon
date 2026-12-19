@@ -34,7 +34,7 @@ Echenon turns your **Echelon EX-3** indoor bike into an open, self-contained tra
 > - Always install the mandatory **`SW0` mechanical interlock switch** in series with `J1-8` (`+9 V`) to `U1 VIN`.
 > - **Before plugging in USB-C:** Flip `SW0` to **USB / VIN-OFF** (or unplug the bike's 9 V wall adapter).
 > - **Before powering the bike on `+9 V`:** Unplug the USB-C cable completely from `U1`, then flip `SW0` to **BIKE / VIN-ON**.
-> - See [**`docs/beta-build-guide.md` (Power Interlock Checklist & §5 Pre-Power Sanity Checks)**](docs/beta-build-guide.md) before applying power.
+> - See [**`docs/beta-build-guide.md`**](docs/beta-build-guide.md) and [**`hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md`**](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md) before applying power.
 
 ---
 
@@ -65,7 +65,7 @@ Echenon turns your **Echelon EX-3** indoor bike into an open, self-contained tra
 
 ### Bill of Materials Summary (v1 Passive Tap Board)
 
-Full circuit schematics, pin-by-pin wire colour tables, and multimeter checklists are in [**`docs/beta-build-guide.md`**](docs/beta-build-guide.md):
+Full circuit schematics, pin-by-pin wire colour tables, and multimeter checklists are in [**`hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md`**](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md); per-board build guides and BOMs live under [**`hardware/ex3-waveshare-nano/pcb/`**](hardware/ex3-waveshare-nano/pcb/README.md):
 
 | Ref | Part | Qty | Value / Spec | Role |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ Full circuit schematics, pin-by-pin wire colour tables, and multimeter checklist
 ### Quick Start in 5 Steps
 
 1. **Assemble & Bench-Check the Harness (`U1` Unseated):**
-   Follow [**`docs/beta-build-guide.md` (§2–§5)**](docs/beta-build-guide.md) to solder the pass-through looms, resistor/capacitor taps, and `SW0` interlock onto the `70 × 50 mm` perfboard. Complete every unpowered continuity check and live voltage check **before** seating the ESP32-S3-Nano (`U1`) into `J5`.
+   Pick a build in [**`hardware/ex3-waveshare-nano/pcb/v1-passive-tap/`**](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/README.md) (JLCPCB SMD, Carvera Air CNC, or stripboard), assemble it, and complete every unpowered continuity check and live voltage check in [**`CIRCUIT_DESIGN.md §4`**](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md#4-pre-power-sanity-checks-critical--perform-with-u1-unseated) **before** seating the ESP32-S3-Nano (`U1`) into `J5`.
 2. **Clone Repository & Initialize Submodule:**
    ```bash
    git clone --recurse-submodules https://github.com/cblabs-org/echenon.git
@@ -138,8 +138,8 @@ Once initially flashed over USB-C, routine firmware updates do **not** require o
 
 | Document | Description |
 |---|---|
-| [**`docs/beta-build-guide.md`**](docs/beta-build-guide.md) | **Start Here:** Standalone v1 Passive Tap Board BOM, wiring tables, schematics, multimeter checks, USB-C flashing & calibration guide |
-| [**`hardware/ex3-waveshare-nano/pcb/`**](hardware/ex3-waveshare-nano/pcb/README.md) | **KiCad 10 PCB Package & Printable Schematics:** [Printable v1 Schematic PDF](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/echenon_v1_passive_tap.pdf), [v1 PCB Layout PDF](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/echenon_v1_passive_tap_pcb.pdf), [v1 Gerbers ZIP](hardware/ex3-waveshare-nano/pcb/gerbers/v1-passive-tap/echenon_v1_passive_tap_gerbers.zip) & Carvera Air CAM runbook |
+| [**`docs/beta-build-guide.md`**](docs/beta-build-guide.md) | **Start Here:** v1 hardware build selector, `SW0` safety checklist, USB-C flashing, WiFi onboarding, calibration & OTA guide |
+| [**`hardware/ex3-waveshare-nano/pcb/`**](hardware/ex3-waveshare-nano/pcb/README.md) | **PCB Designs, Schematics & BOMs:** [v1 Circuit Design & Pin Map](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md) · [Carvera r2 Schematic PDF](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/previews/echenon_v1_passive_tap.pdf) · [Carvera r2 PCB PDF](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/previews/echenon_v1_passive_tap_pcb.pdf) · [Carvera r2 Gerbers ZIP](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/fab/echenon_v1_passive_tap_gerbers.zip) · [JLCPCB SMD Package](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) |
 | [**`SPEC.md`**](SPEC.md) | Canonical Echenon system & firmware specification (v1 Passive & provisional v2 Active architecture) |
 | [**`docs/hardware_specification.md`**](docs/hardware_specification.md) | Detailed circuit engineering reference, oscilloscope evidence, impedance analysis & v2 MITM draft notes |
 | [**`docs/ex3_specification.md`**](docs/ex3_specification.md) | Echelon EX-3 stock hardware teardown, connector pinouts, actuator cam & sensor electrical profiles |

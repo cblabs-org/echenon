@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
 """
 Deterministic KiCad 10 generator and verification script for:
-1. Deliverable A: Makera Carvera Air Calibration Coupon (25 x 20 mm, B.Cu single-sided)
-2. Deliverable B: Echenon v1 Passive Tap Board (70 x 50 mm, B.Cu single-sided, DR-1 frozen)
-3. Deliverable C: Echenon v1 Passive Tap Board — JLCPCB 2-Layer SMD PCBA Edition (70 x 50 mm)
+1. coupon:  Makera Carvera Air Calibration Coupon v2 (34 x 20 mm, B.Cu single-sided)
+            -> v1-passive-tap/carvera/calibration-test/{kicad,fab,previews}/
+2. carvera: Echenon v1 Passive Tap Board r2 (76 x 63 mm, B.Cu single-sided, DR-1 frozen)
+            -> v1-passive-tap/carvera/{kicad,fab,previews}/  (cam/ is never touched)
+3. jlcpcb:  Echenon v1 Passive Tap Board — JLCPCB 2-Layer SMD PCBA Edition (70 x 50 mm)
+            -> v1-passive-tap/jlcpcb/{kicad,fab,previews}/
 
 Generates .kicad_pro, real IEC wired .kicad_sch (including off-board EX-3 reference
 circuitry excluded from PCB/BOM), and .kicad_pcb, runs kicad-cli sch erc and
 kicad-cli pcb drc --schematic-parity --severity-all, and exports Gerbers,
 Excellon drill files, JLCPCB BOM/CPL CSVs, .zip archives, SVG previews, and PDFs.
+
+Usage:
+    python3 generate_pcbs.py                      # regenerate all targets
+    python3 generate_pcbs.py --only coupon,carvera
+    python3 generate_pcbs.py --only jlcpcb
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -3152,7 +3162,18 @@ def export_jlcpcb_bom_and_cpl(proj_name: str, sch_path: Path, pcb_path: Path, ge
     return bom_csv, cpl_csv, len(bom_desig_set), len(cpl_rows)
 
 
-def build_and_verify_board(sub_dir: str, builder_fn, mode: str = "cnc") -> Dict[str, str]:
+def _clean_generated_dir(target_dir: Path) -> None:
+    """Remove all files and subdirectories inside a generator-owned output folder."""
+    if not target_dir.exists():
+        return
+    for entry in target_dir.iterdir():
+        if entry.is_dir():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+
+
+def build_and_verify_board(target_rel: str, builder_fn, mode: str = "cnc") -> Dict[str, str]:
     built = builder_fn()
     if mode == "jlcpcb":
         proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec, vias, zones = built
@@ -3160,16 +3181,19 @@ def build_and_verify_board(sub_dir: str, builder_fn, mode: str = "cnc") -> Dict[
         proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec = built
         vias, zones = None, None
 
-    proj_dir = PCB_ROOT / sub_dir
-    gerber_dir = PCB_ROOT / "gerbers" / sub_dir
-    proj_dir.mkdir(parents=True, exist_ok=True)
-    gerber_dir.mkdir(parents=True, exist_ok=True)
+    board_dir = PCB_ROOT / target_rel
+    kicad_dir = board_dir / "kicad"
+    fab_dir = board_dir / "fab"
+    previews_dir = board_dir / "previews"
+    kicad_dir.mkdir(parents=True, exist_ok=True)
+    fab_dir.mkdir(parents=True, exist_ok=True)
+    previews_dir.mkdir(parents=True, exist_ok=True)
     TMP_DIR.mkdir(parents=True, exist_ok=True)
 
     sch_uuid = det_uuid(f"root_sch:{proj_name}")
-    pro_path = proj_dir / f"{proj_name}.kicad_pro"
-    sch_path = proj_dir / f"{proj_name}.kicad_sch"
-    pcb_path = proj_dir / f"{proj_name}.kicad_pcb"
+    pro_path = kicad_dir / f"{proj_name}.kicad_pro"
+    sch_path = kicad_dir / f"{proj_name}.kicad_sch"
+    pcb_path = kicad_dir / f"{proj_name}.kicad_pcb"
 
     if mode == "jlcpcb":
         pro_path.write_text(make_kicad_pro_jlcpcb(proj_name, sch_uuid), encoding="utf-8")
@@ -3206,24 +3230,24 @@ def build_and_verify_board(sub_dir: str, builder_fn, mode: str = "cnc") -> Dict[
     assert len(drc_data.get("unconnected_items", [])) == 0, f"Unconnected items: {drc_data.get('unconnected_items')}"
     assert len(drc_data.get("schematic_parity", [])) == 0, f"Schematic parity errors: {drc_data.get('schematic_parity')}"
 
-    for old_f in gerber_dir.glob("*"):
-        if old_f.is_file():
-            old_f.unlink()
+    # Clean strictly generator-owned folders (fab/ and previews/); never touch cam/, README.md, BOM.md, etc.
+    _clean_generated_dir(fab_dir)
+    _clean_generated_dir(previews_dir)
 
     if mode == "jlcpcb":
         gerber_layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
-        run_cmd([KICAD_CLI, "pcb", "export", "gerbers", "--layers", gerber_layers, "--subtract-soldermask", "--check-zones", "--use-drill-file-origin", "-o", str(gerber_dir), str(pcb_path)])
+        run_cmd([KICAD_CLI, "pcb", "export", "gerbers", "--layers", gerber_layers, "--subtract-soldermask", "--check-zones", "--use-drill-file-origin", "-o", str(fab_dir), str(pcb_path)])
     else:
-        run_cmd([KICAD_CLI, "pcb", "export", "gerbers", "--layers", "B.Cu,B.Mask,F.SilkS,B.SilkS,Edge.Cuts", "--use-drill-file-origin", "-o", str(gerber_dir), str(pcb_path)])
+        run_cmd([KICAD_CLI, "pcb", "export", "gerbers", "--layers", "B.Cu,B.Mask,F.SilkS,B.SilkS,Edge.Cuts", "--use-drill-file-origin", "-o", str(fab_dir), str(pcb_path)])
 
-    run_cmd([KICAD_CLI, "pcb", "export", "drill", "--format", "excellon", "--drill-origin", "plot", "--excellon-units", "mm", "--excellon-separate-th", "--generate-map", "--map-format", "svg", "-o", str(gerber_dir), str(pcb_path)])
+    run_cmd([KICAD_CLI, "pcb", "export", "drill", "--format", "excellon", "--drill-origin", "plot", "--excellon-units", "mm", "--excellon-separate-th", "--generate-map", "--map-format", "svg", "-o", str(fab_dir), str(pcb_path)])
 
-    top_svg = gerber_dir / f"{proj_name}_top_view.svg"
-    bot_svg = gerber_dir / f"{proj_name}_bottom_copper.svg"
-    sch_svg_dir = gerber_dir / "schematic_svg"
+    top_svg = previews_dir / f"{proj_name}_top_view.svg"
+    bot_svg = previews_dir / f"{proj_name}_bottom_copper.svg"
+    sch_svg_dir = previews_dir / "schematic_svg"
     sch_svg_dir.mkdir(exist_ok=True)
-    sch_pdf = proj_dir / f"{proj_name}.pdf"
-    pcb_pdf = proj_dir / f"{proj_name}_pcb.pdf"
+    sch_pdf = previews_dir / f"{proj_name}.pdf"
+    pcb_pdf = previews_dir / f"{proj_name}_pcb.pdf"
 
     top_layers = "F.Cu,F.Mask,F.SilkS,F.Fab,Edge.Cuts" if mode == "jlcpcb" else "F.SilkS,F.Fab,B.Cu,Edge.Cuts"
     pdf_layers = "B.Cu,F.Cu,F.Fab,F.SilkS,Edge.Cuts" if mode == "jlcpcb" else "F.SilkS,F.Fab,B.Cu,Edge.Cuts"
@@ -3234,15 +3258,15 @@ def build_and_verify_board(sub_dir: str, builder_fn, mode: str = "cnc") -> Dict[
     run_cmd([KICAD_CLI, "pcb", "export", "pdf", "--layers", pdf_layers, "--drill-shape-opt", "2", "--scale", "0", "--no-property-popups", "--mode-single", "-o", str(pcb_pdf), str(pcb_path)])
 
     if mode == "jlcpcb":
-        render_top = gerber_dir / f"{proj_name}_3d_top.png"
-        render_bot = gerber_dir / f"{proj_name}_3d_bottom.png"
+        render_top = previews_dir / f"{proj_name}_3d_top.png"
+        render_bot = previews_dir / f"{proj_name}_3d_bottom.png"
         run_cmd([KICAD_CLI, "pcb", "render", "--side", "top", "--quality", "high", "--background", "opaque", "-w", "1800", "-h", "1250", "-o", str(render_top), str(pcb_path)])
         run_cmd([KICAD_CLI, "pcb", "render", "--side", "bottom", "--quality", "high", "--background", "opaque", "-w", "1800", "-h", "1250", "-o", str(render_bot), str(pcb_path)])
 
-    zip_path = gerber_dir / f"{proj_name}_gerbers.zip"
+    zip_path = fab_dir / f"{proj_name}_gerbers.zip"
     gerber_exts = {".gbr", ".gtl", ".gbl", ".gts", ".gbs", ".gtp", ".gbp", ".gto", ".gbo", ".gm1", ".drl", ".gbrjob"}
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for gf in sorted(gerber_dir.iterdir()):
+        for gf in sorted(fab_dir.iterdir()):
             if gf.is_file() and gf.suffix.lower() in gerber_exts:
                 zf.write(gf, arcname=gf.name)
 
@@ -3258,7 +3282,7 @@ def build_and_verify_board(sub_dir: str, builder_fn, mode: str = "cnc") -> Dict[
     }
 
     if mode == "jlcpcb":
-        bom_csv, cpl_csv, bom_cnt, cpl_cnt = export_jlcpcb_bom_and_cpl(proj_name, sch_path, pcb_path, gerber_dir)
+        bom_csv, cpl_csv, bom_cnt, cpl_cnt = export_jlcpcb_bom_and_cpl(proj_name, sch_path, pcb_path, fab_dir)
         assert bom_cnt == 18, f"Expected 18 SMD parts in BOM, got {bom_cnt}"
         result["bom_csv"] = str(bom_csv)
         result["cpl_csv"] = str(cpl_csv)
@@ -3270,11 +3294,36 @@ def build_and_verify_board(sub_dir: str, builder_fn, mode: str = "cnc") -> Dict[
     return result
 
 
+TARGETS = {
+    "coupon": ("v1-passive-tap/carvera/calibration-test", build_coupon_project, "cnc"),
+    "carvera": ("v1-passive-tap/carvera", build_v1_passive_tap_project, "cnc"),
+    "jlcpcb": ("v1-passive-tap/jlcpcb", build_v1_passive_tap_jlcpcb_project, "jlcpcb"),
+}
+
+
 def main() -> None:
-    coupon_info = build_and_verify_board("coupon", build_coupon_project, mode="cnc")
-    v1_info = build_and_verify_board("v1-passive-tap", build_v1_passive_tap_project, mode="cnc")
-    v1_jlcpcb_info = build_and_verify_board("v1-passive-tap-jlcpcb", build_v1_passive_tap_jlcpcb_project, mode="jlcpcb")
-    print(json.dumps({"coupon": coupon_info, "v1_passive_tap": v1_info, "v1_passive_tap_jlcpcb": v1_jlcpcb_info}, indent=2))
+    parser = argparse.ArgumentParser(description="Generate and verify Echenon KiCad 10 PCB packages.")
+    parser.add_argument(
+        "--only",
+        type=str,
+        default="",
+        help=f"Comma-separated subset of targets to regenerate ({','.join(TARGETS)}). Default: all.",
+    )
+    args = parser.parse_args()
+
+    if args.only.strip():
+        selected = [t.strip() for t in args.only.split(",") if t.strip()]
+        unknown = [t for t in selected if t not in TARGETS]
+        if unknown:
+            parser.error(f"Unknown target(s): {', '.join(unknown)}. Valid targets: {', '.join(TARGETS)}.")
+    else:
+        selected = list(TARGETS.keys())
+
+    results = {}
+    for name in selected:
+        target_rel, builder_fn, mode = TARGETS[name]
+        results[name] = build_and_verify_board(target_rel, builder_fn, mode=mode)
+    print(json.dumps(results, indent=2))
 
 
 if __name__ == "__main__":

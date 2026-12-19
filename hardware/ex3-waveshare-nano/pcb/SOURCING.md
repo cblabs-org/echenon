@@ -1,0 +1,54 @@
+# Echenon Hardware Sourcing & Stock On Hand
+
+Supplier notes, verified alternates, and personal procurement inventory for the Echenon `ex3-waveshare-nano` builds. Per-build part lists live in each board's own `BOM.md` (and console jumper cables in [v1-passive-tap/README.md](v1-passive-tap/README.md)).
+
+---
+
+## 1. Supplier Notes & Drop-In Alternates
+
+| Part | Selected MPN / Mouser No. | Note / Alternate |
+|---|---|---|
+| **Schottky Diode (`D1`, axial)** | Taiwan Semi `1N5819 A0G` (`821-1N5819A0G`) | Mouser's automated **Design Risk** column flags this specific ammo-pack SKU as *"Verify Status with Factory / not recommended for new design"* and `Pb Free: No` (EU RoHS Exemption 7(a) internal die solder). It is electrically fine and active for prototypes. For future reorders, any DO-41 `1N5819` (e.g. Vishay `1N5819-E3/54`, Mouser `78-1N5819-E3/54`) is a direct drop-in — the Carvera r2 board drills `D1` at `1.00 mm`. |
+| **9-Pin Connector (`J1`, `J2`)** | Molex SL `171971-0009` (`538-171971-0009`) | Matte-tin LCP vertical shrouded header (`2.54 mm` pitch). Matches the tin-plated `50-57-9409` jumper contacts (`219680-1122` / `16-02-0102`) to avoid gold-to-tin fretting corrosion. Footprint-identical to gold `70543-0008`. |
+| **3-Pin Connector (`J3`, `J4`)** | JST XA `B03B-XASK-1(LF)(SN)` (`306-B03BXASK1LFSNP`) | **Standard non-bossed** version (`2.50 mm` exact pitch — do **not** use `2.54 mm`). Avoid the `-A` bossed suffix unless adding an NPTH alignment hole. UK backup if Mouser restricts JST: RS `602-7613` (header), RS `602-8486` (housing). |
+| **Nano Sockets (`U1` / `J5`)** | Samtec `SSW-115-01-F-S` (`200-SSW11501FS`) | Solid-body `1×15` vertical female socket strip (`8.5 mm` tall, `0.64 mm` square tails). Do **not** order Harwin `M20-7821546` (it is only 14 pins on a carrier comb). |
+| **VIN Jumper (`SW0`)** | Harwin `M20-9990246` (`855-M20-9990246`) + `M7567-05` (`855-M7567-05`) | Plain `2.54 mm` 2-pin header + red handled shunt. Fits over `2.54 mm` pins only and does **not** physically block the raised USB-C port on the socketed Nano — follow the silkscreen warning and checklist in [CIRCUIT_DESIGN.md](v1-passive-tap/CIRCUIT_DESIGN.md). |
+| **Local Receipts & Spreadsheets** | `components/` *(gitignored)* | Raw Mouser BOM export (`32 - MouserBom.xlsx`), sourcing notes PDF, and order receipt PDF stay locally on disk out of git. |
+
+---
+
+## 2. Stock On Hand — Mouser UK Order `41468570`
+
+Placed **17 Dec 2026** — merchandise total **£66.46 ex-VAT** (**£0.00 FedEx shipping**, £79.75 inc-VAT). "Builds covered" assumes no spares are lost.
+
+### Board Components
+
+| Part | Manufacturer / MPN | Mouser No. | Ordered | Per Board | Boards Covered | Line Total (ex-VAT) |
+|---|---|---|---|---|---|---|
+| `J1`/`J2` header | Molex `171971-0009` | `538-171971-0009` | 10 | 2 | **5** | £12.10 |
+| `J3`/`J4` header | JST `B03B-XASK-1(LF)(SN)` | `306-B03BXASK1LFSNP` | 10 | 2 | **5** | £1.30 |
+| `U1` socket strip | Samtec `SSW-115-01-F-S` | `200-SSW11501FS` | 12 | 2 | 6 | £16.32 |
+| `SW0` header | Harwin `M20-9990246` | `855-M20-9990246` | 10 | 1 | 10 | £0.60 |
+| `SW0` red shunt | Harwin `M7567-05` | `855-M7567-05` | 10 | 1 | 10 | £2.77 |
+| `22 kΩ` 1% 1/4 W | Yageo `MFR-25FBF52-22K` | `603-MFR-25FBF52-22K` | 25 | 3 *(Carvera only)* | 8 | £0.60 |
+| `4.7 kΩ` 1% 1/4 W | Yageo `MFR-25FRF52-4K7` | `603-MFR-25FRF52-4K7` | 50 | 5 *(Carvera only)* | 10 | £1.20 |
+| `30 kΩ` 1% 1/4 W | Yageo `MFR-25FTF52-30K` | `603-MFR-25FTF52-30K` | 25 | 2 + 1/coupon | 8 boards + coupons | £0.60 |
+| `10 kΩ` 1% 1/4 W | Yageo `MFR-25FTF52-10K` | `603-MFR-25FTF52-10K` | 25 | 2 + 1/coupon | 8 boards + coupons | £0.60 |
+| `1N5819` Schottky | Taiwan Semi `1N5819 A0G` | `821-1N5819A0G` | 10 | 1 *(Carvera only)* | 10 | £2.00 |
+| `100 nF` ceramic | *(own stock)* | — | check drawer | 5 + 1/coupon | ~30 needed for 5 boards + coupons | — |
+
+### Console Jumper Cable Parts
+
+| Part | Manufacturer / MPN | Mouser No. | Ordered | Per Set | Sets Covered | Line Total (ex-VAT) |
+|---|---|---|---|---|---|---|
+| 9-pin SL housing | Molex `50-57-9409` | `538-50-57-9409` | 10 | 2 | 5 | £4.87 |
+| 9-pin pre-crimped lead (150 mm) | Molex `219680-1122` | `538-219680-1122` | 20 | 9 | 2 zero-crimp cables | £18.00 |
+| 9-pin loose crimp pin | Molex `16-02-0102` | `538-16-02-0102` | 50 | 18 | +2 crimped cables | £3.85 |
+| 3-pin XA housing | JST `XAP-03V-1` | `306-XAP-03V-1LPP` | 10 | 2 | 5 | £0.60 |
+| 3-pin loose crimp pin | JST `SXA-001T-P0.6L` | `306-SXA-001T-P0.6L` | 50 | 6 | 8 | £1.05 |
+
+### Summary Build Capacity
+
+- **Max boards:** **5 boards** (any mix of Carvera r2 and JLCPCB), limited by `171971-0009` and `B03B-XASK-1(LF)(SN)`.
+- **Max jumper sets:** **4 complete 9-pin jumpers** (2 zero-crimp + 2 crimped) and **5 complete 3-pin jumpers**.
+- **Supplied separately:** `100 nF` radial ceramic capacitors (for Carvera/coupon), Waveshare ESP32-S3-Nano modules (`U1`), single-sided `100 × 150 mm` copper blanks, and `22–24 AWG` stranded hookup wire.
