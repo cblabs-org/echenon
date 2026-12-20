@@ -34,9 +34,9 @@ work_orders:
   slug: wo1-portal-assets-and-tokens
   title: Clean-Clone Portal Asset Includes, Orphan Removal & D6 CSS Token Hygiene
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: f61eea9c420c4aa867db7c018d6dec9ed528b685
 - id: WO-25.2
   slug: wo2-mdns-sdkconfig-livefeed
   title: mDNS Deduplication, sdkconfig.defaults Unshadowing & LiveFeed Force-Include

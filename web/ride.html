@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#121212"><link rel="manifest" href="/manifest.json"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/icon-192.png"><title>Echenon Ride</title><style>
-:root{--bg-page:#121212;--card-bg:#1e1e1e;--border:#333333;--border-subtle:#444444;--text:#ffffff;--text-muted:rgba(255,255,255,.7);--text-subtle:rgba(255,255,255,.5);--text-soft:rgba(255,255,255,.8);--primary:#2196F3;--success:#4CAF50;--success-bg:#2e7d32;--warning:#FF9800;--danger:#f44336;--danger-bg:#c62828;--badge-idle-bg:#555555;--text-inverse:#ffffff;--text-on-warning:#000000;--scrim:rgba(0,0,0,.8);--shadow-modal:rgba(0,0,0,.9)}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#121212"><link rel="manifest" href="/manifest.json"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/icon-192.png"><title>Echenon Ride</title><!-- Standalone dark-mode page (does not load app.css); semantic tints tuned for contrast on #121212 --><style>
+:root{--bg-page:#121212;--card-bg:#1e1e1e;--border:#333333;--border-subtle:#444444;--text:#ffffff;--text-muted:rgba(255,255,255,.7);--text-subtle:rgba(255,255,255,.5);--text-soft:rgba(255,255,255,.8);--primary:#2196F3;--success:#4CAF50;--success-bg:#2e7d32;--warning:#FF9800;--error:#f44336;--danger-bg:#c62828;--badge-idle-bg:#555555;--white:#ffffff;--text-on-warning:#000000;--scrim:rgba(0,0,0,.8);--shadow-modal:rgba(0,0,0,.9)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg-page);color:var(--text);max-width:480px;margin:0 auto;padding:8px;font-size:14px}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 8px}
@@ -8,8 +8,8 @@ header .brand img{display:block;flex:0 0 auto;border-radius:6px}
 header h1{font-size:18px;font-weight:600}
 header a{color:var(--text-muted);text-decoration:none;font-size:22px;display:flex;align-items:center;flex:0 0 auto}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;text-transform:uppercase}
-.b-idle{background:var(--badge-idle-bg);color:var(--text-inverse)}
-.b-active{background:var(--success-bg);color:var(--text-inverse);animation:pulse 1.5s infinite}
+.b-idle{background:var(--badge-idle-bg);color:var(--white)}
+.b-active{background:var(--success-bg);color:var(--white);animation:pulse 1.5s infinite}
 .b-paused{background:var(--warning);color:var(--text-on-warning)}
 @keyframes pulse{50%{opacity:.7}}
 .card{background:var(--card-bg);border-radius:12px;border:1px solid var(--border);padding:10px;margin:6px 0}
@@ -18,7 +18,7 @@ header a{color:var(--text-muted);text-decoration:none;font-size:22px;display:fle
 .metric .v{font-size:28px;font-weight:700;line-height:1.1}
 .metric .l{font-size:10px;color:var(--text-muted);text-transform:uppercase}
 .btns{display:flex;gap:6px;margin:6px 0}
-.btns button{flex:1;min-height:48px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--text-inverse)}
+.btns button{flex:1;min-height:48px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--white)}
 .btn-start{background:var(--success-bg)}
 .btn-pause{background:var(--warning);color:var(--text-on-warning)}
 .btn-stop{background:var(--danger-bg)}
@@ -27,7 +27,7 @@ button:disabled{opacity:.35;cursor:default}
 .switch{position:relative;display:inline-block;width:38px;height:22px}
 .switch input{opacity:0;width:0;height:0}
 .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:var(--border);border-radius:22px;transition:.2s}
-.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:var(--text-inverse);border-radius:50%;transition:.2s}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:var(--white);border-radius:50%;transition:.2s}
 input:checked+.slider{background:var(--success)}
 input:checked+.slider:before{transform:translateX(16px)}
 .stats{display:flex;justify-content:space-around;font-size:13px;color:var(--text-muted)}
@@ -40,18 +40,18 @@ input:checked+.slider:before{transform:translateX(16px)}
 #empty{color:var(--text-subtle);text-align:center;padding:12px;font-size:13px}
 .conn{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
 .conn.on{background:var(--success)}
-.conn.off{background:var(--danger)}
+.conn.off{background:var(--error)}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--scrim);display:none;align-items:center;justify-content:center;z-index:999;padding:12px}
 .modal-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:16px;max-width:340px;width:100%;box-shadow:0 8px 32px var(--shadow-modal);text-align:center}
 .modal-btns{display:flex;flex-direction:column;gap:8px}
-.m-btn{width:100%;min-height:50px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;color:var(--text-inverse);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;gap:2px}
+.m-btn{width:100%;min-height:50px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;color:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;gap:2px}
 .m-btn small{font-size:11px;font-weight:400;opacity:.75}
 .m-btn.btn-save{background:var(--success-bg)}
 .m-btn.btn-discard{background:var(--danger-bg)}
 .m-btn.btn-cancel{background:var(--border);border:1px solid var(--border-subtle)}
 </style></head><body>
 <header><div class="brand"><img src="/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><h1>Echenon</h1></div><div><span class="conn off" id="ws-dot" aria-hidden="true"></span><span class="badge b-idle" id="badge">IDLE</span></div><a href="/" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a></header>
-<div id="runaway-banner" role="alert" style="display:none;background:var(--danger-bg);color:var(--text-inverse);font-weight:700;padding:8px 12px;border-radius:8px;margin:6px 0;text-align:center;animation:pulse 1s infinite">⚠️ RUNAWAY DETECTED — STOP PEDALLING</div>
+<div id="runaway-banner" role="alert" style="display:none;background:var(--danger-bg);color:var(--white);font-weight:700;padding:8px 12px;border-radius:8px;margin:6px 0;text-align:center;animation:pulse 1s infinite">⚠️ RUNAWAY DETECTED — STOP PEDALLING</div>
 <div class="card"><div class="grid" id="m">
 <div class="metric"><div class="v" id="cad">--</div><div class="l">RPM</div></div>
 <div class="metric"><div class="v" id="pwr">--</div><div class="l">Watts</div></div>

@@ -5,7 +5,7 @@ pr_id: PR-25
 title: Clean-Clone Portal Asset Includes, Orphan Removal & D6 CSS Token Hygiene
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/echenon/SessionOverlay.cpp
 - web/
@@ -37,7 +37,30 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: dae1944fbfcf3f0bb4c2e2b5378736c23b69e9089ac3c307fb83f879967691f5
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_3911f236173c
+  commit_sha: f61eea9c420c4aa867db7c018d6dec9ed528b685
+  files_modified:
+  - src/echenon/SessionOverlay.cpp
+  - web/calibration-wizard.js
+  - web/diagnostics-events.html
+  - web/diagnostics.js
+  - web/intervals_settings.js
+  - web/recalibration.js
+  - web/ride.html
+  - web/ride.js
+  - web/session.js
+  - web/stored_rides.js
+  - web/upload_settings.js
+  - web/wahoo_settings.js
+  verification_summary: 'pio test -e native --verbose: ================ 280 test cases:
+    280 succeeded in 00:00:01.665 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-25.1 — Clean-Clone Portal Asset Includes, Orphan Removal & D6 CSS Token Hygiene

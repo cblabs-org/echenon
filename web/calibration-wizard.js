@@ -112,7 +112,7 @@
       resetArmed = true;
       btn.textContent = '\u26A0 Confirm Reset? (3s)';
       btn.style.background = 'var(--error, #c62828)';
-      btn.style.color = 'var(--text-inverse, #ffffff)';
+      btn.style.color = 'var(--white, #ffffff)';
       btn.style.borderColor = 'var(--error, #c62828)';
       resetTimer = setTimeout(disarmReset, 3000);
     } else {
@@ -124,10 +124,10 @@
   function renderScaffold(container) {
     container.innerHTML =
       // Help text card
-      '<div style="background:var(--card-bg); border:1px solid var(--border, #e0e0e0); border-radius:16px; padding:1.25rem; margin-bottom:1rem;">' +
+      '<div style="background:var(--card-bg); border:1px solid var(--border, #dee2e6); border-radius:16px; padding:1.25rem; margin-bottom:1rem;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">' +
-          '<h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text, #212121);">Level Mapping</h3>' +
-          '<span id="cal-wiz-status-badge" style="display:inline-block; padding:2px 10px; font-size:0.75rem; font-weight:700; border-radius:20px; background:var(--border, #e0e0e0); color:var(--text, #212121);">IDLE</span>' +
+          '<h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text, #212529);">Level Mapping</h3>' +
+          '<span id="cal-wiz-status-badge" style="display:inline-block; padding:2px 10px; font-size:0.75rem; font-weight:700; border-radius:20px; background:var(--border, #dee2e6); color:var(--text, #212529);">IDLE</span>' +
         '</div>' +
         '<p style="margin:0 0 0.75rem 0; font-size:0.85rem; color:var(--text-muted); line-height:1.5;">' +
           'Level mapping calibrates the potentiometer to each of the 32 console resistance levels. ' +
@@ -137,24 +137,24 @@
         '<div id="cal-wiz-progress-container" style="display:none; margin-bottom:1rem;">' +
           '<div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.25rem;">' +
             '<span style="color:var(--text-muted);">Progress</span>' +
-            '<span id="cal-wiz-progress-text" style="font-weight:700; color:var(--text, #212121);">Step 0 / 32</span>' +
+            '<span id="cal-wiz-progress-text" style="font-weight:700; color:var(--text, #212529);">Step 0 / 32</span>' +
           '</div>' +
-          '<div style="height:8px; background:var(--border, #e0e0e0); border-radius:6px; overflow:hidden;">' +
+          '<div style="height:8px; background:var(--border, #dee2e6); border-radius:6px; overflow:hidden;">' +
             '<div id="cal-wiz-progress-bar" style="height:100%; width:0%; background:var(--primary, #2196F3); transition:width 0.3s ease;"></div>' +
           '</div>' +
         '</div>' +
         '<div id="cal-wiz-action-area" style="padding:0.5rem 0 0;"></div>' +
       '</div>' +
       // Table card
-      '<div style="background:var(--card-bg); border:1px solid var(--border, #e0e0e0); border-radius:16px; padding:1.25rem;">' +
+      '<div style="background:var(--card-bg); border:1px solid var(--border, #dee2e6); border-radius:16px; padding:1.25rem;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">' +
-          '<h4 style="margin:0; font-size:1rem; font-weight:700; color:var(--text, #212121);">Recorded Wiper Table</h4>' +
+          '<h4 style="margin:0; font-size:1rem; font-weight:700; color:var(--text, #212529);">Recorded Wiper Table</h4>' +
           '<button id="cal-wiz-reset-btn" type="button" style="padding:4px 12px; font-size:0.8rem; font-weight:600; border:1px solid var(--error, #c62828); border-radius:10px; background:transparent; color:var(--error, #c62828); cursor:pointer;">Reset to Defaults</button>' +
         '</div>' +
-        '<div id="cal-wiz-table-wrapper" style="max-height:360px; overflow-y:auto; border:1px solid var(--border, #e0e0e0); border-radius:10px;">' +
+        '<div id="cal-wiz-table-wrapper" style="max-height:360px; overflow-y:auto; border:1px solid var(--border, #dee2e6); border-radius:10px;">' +
           '<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">' +
             '<thead>' +
-              '<tr style="background:var(--card-bg); border-bottom:1px solid var(--border, #e0e0e0); text-align:left;">' +
+              '<tr style="background:var(--card-bg); border-bottom:1px solid var(--border, #dee2e6); text-align:left;">' +
                 '<th style="padding:0.5rem 0.75rem; color:var(--text-muted); font-weight:600;">Level</th>' +
                 '<th style="padding:0.5rem 0.75rem; text-align:right; color:var(--text-muted); font-weight:600;">Wiper Count</th>' +
                 '<th style="padding:0.5rem 0.75rem; text-align:center; color:var(--text-muted); font-weight:600;">Status</th>' +
@@ -177,7 +177,7 @@
     actionArea.innerHTML =
       '<div style="text-align:center; padding:1.5rem 1rem; color:var(--text-muted);">' +
         '<p style="margin:0 0 0.75rem 0; font-size:0.9rem;">No calibration data yet. Run the calibration wizard to map all 32 resistance levels.</p>' +
-        '<button id="cal-wiz-start-btn" type="button" style="padding:8px 20px; font-size:0.9rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--text-inverse, #ffffff); cursor:pointer;">Start Level Mapping</button>' +
+        '<button id="cal-wiz-start-btn" type="button" style="padding:8px 20px; font-size:0.9rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--white, #ffffff); cursor:pointer;">Start Level Mapping</button>' +
       '</div>';
 
     var startBtn = document.getElementById('cal-wiz-start-btn');
@@ -203,6 +203,7 @@
     if (wizardState.active) {
       badge.textContent = 'RECORDING (STEP ' + wizardState.step + '/32)';
       badge.style.background = 'var(--warning, #f9a825)';
+      // --text-on-warning: intentional dark-on-amber contrast extension (app.css --text flips light in dark mode)
       badge.style.color = 'var(--text-on-warning, #111827)';
       if (progressContainer) progressContainer.style.display = 'block';
       if (progressText) progressText.textContent = 'Step ' + (wizardState.step - 1) + ' / 32';
@@ -210,14 +211,14 @@
     } else if (wizardState.complete || wizardState.pos_done) {
       badge.textContent = 'COMPLETED';
       badge.style.background = 'var(--success, #2e7d32)';
-      badge.style.color = 'var(--text-inverse, #ffffff)';
+      badge.style.color = 'var(--white, #ffffff)';
       if (progressContainer) progressContainer.style.display = 'block';
       if (progressText) progressText.textContent = '32 / 32 Complete';
       if (progressBar) progressBar.style.width = '100%';
     } else {
       badge.textContent = 'IDLE';
-      badge.style.background = 'var(--border, #e0e0e0)';
-      badge.style.color = 'var(--text, #212121)';
+      badge.style.background = 'var(--border, #dee2e6)';
+      badge.style.color = 'var(--text, #212529)';
       if (progressContainer) progressContainer.style.display = 'none';
     }
 
@@ -233,12 +234,12 @@
     } else if (wizardState.active) {
       // Active calibration UI
       actionArea.innerHTML =
-        '<div style="background:var(--primary-alpha, rgba(33, 150, 243, 0.08)); border-left:4px solid var(--primary, #2196F3); padding:0.75rem 1rem; margin-bottom:1rem; border-radius:2px;">' +
-          '<div style="font-size:0.95rem; font-weight:700; margin-bottom:0.25rem; color:var(--text, #212121);">Step ' + wizardState.step + ': Set Console to Level ' + wizardState.step + '</div>' +
+        '<div style="background:var(--primary-alpha, rgba(33, 150, 243, 0.1)); border-left:4px solid var(--primary, #2196F3); padding:0.75rem 1rem; margin-bottom:1rem; border-radius:2px;">' +
+          '<div style="font-size:0.95rem; font-weight:700; margin-bottom:0.25rem; color:var(--text, #212529);">Step ' + wizardState.step + ': Set Console to Level ' + wizardState.step + '</div>' +
           '<div style="font-size:0.85rem; color:var(--text-muted);">Turn the bike\u2019s resistance knob until the console or app shows Level ' + wizardState.step + '. Allow the motor to settle, then click Record.</div>' +
         '</div>' +
         '<div style="display:flex; gap:0.5rem; align-items:center;">' +
-          '<button id="cal-wiz-record-btn" type="button" style="padding:8px 20px; font-size:0.9rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--text-inverse, #ffffff); cursor:pointer;">Record Level ' + wizardState.step + '</button>' +
+          '<button id="cal-wiz-record-btn" type="button" style="padding:8px 20px; font-size:0.9rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--white, #ffffff); cursor:pointer;">Record Level ' + wizardState.step + '</button>' +
           '<button id="cal-wiz-stop-btn" type="button" style="padding:8px 16px; font-size:0.9rem; font-weight:600; border:1px solid var(--error, #c62828); border-radius:10px; background:transparent; color:var(--error, #c62828); cursor:pointer;">Cancel</button>' +
         '</div>';
 
@@ -258,11 +259,11 @@
       }
     } else if (wizardState.complete || wizardState.pos_done) {
       actionArea.innerHTML =
-        '<div style="background:var(--success-bg, rgba(46, 125, 50, 0.06)); border-left:4px solid var(--success, #2e7d32); padding:0.75rem 1rem; margin-bottom:1rem; border-radius:2px;">' +
+        '<div style="background:color-mix(in srgb, var(--success, #2e7d32) 6%, transparent); border-left:4px solid var(--success, #2e7d32); padding:0.75rem 1rem; margin-bottom:1rem; border-radius:2px;">' +
           '<div style="font-size:0.95rem; font-weight:700; color:var(--success, #2e7d32); margin-bottom:0.25rem;">Calibration Complete</div>' +
           '<div style="font-size:0.85rem; color:var(--text-muted);">All 32 levels have been recorded and saved. The unit is now calibrated for accurate resistance tracking.</div>' +
         '</div>' +
-        '<button id="cal-wiz-start-btn" type="button" style="padding:8px 16px; font-size:0.9rem; font-weight:600; border:1px solid var(--border, #e0e0e0); border-radius:10px; background:transparent; color:var(--text, #212121); cursor:pointer;">Recalibrate (Start Over)</button>';
+        '<button id="cal-wiz-start-btn" type="button" style="padding:8px 16px; font-size:0.9rem; font-weight:600; border:1px solid var(--border, #dee2e6); border-radius:10px; background:transparent; color:var(--text, #212529); cursor:pointer;">Recalibrate (Start Over)</button>';
 
       var restartBtn = document.getElementById('cal-wiz-start-btn');
       if (restartBtn) {
@@ -274,7 +275,7 @@
     } else {
       // Has some data but not complete
       actionArea.innerHTML =
-        '<button id="cal-wiz-start-btn" type="button" style="padding:8px 20px; font-size:0.9rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--text-inverse, #ffffff); cursor:pointer;">Start Level Mapping</button>';
+        '<button id="cal-wiz-start-btn" type="button" style="padding:8px 20px; font-size:0.9rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--white, #ffffff); cursor:pointer;">Start Level Mapping</button>';
 
       var startBtn = document.getElementById('cal-wiz-start-btn');
       if (startBtn) {
@@ -292,17 +293,17 @@
       var isRecorded = wiperVal > 0;
       var isCurrent = wizardState.active && (wizardState.step === l);
 
-      var rowStyle = 'border-bottom:1px solid var(--border, #e0e0e0);';
+      var rowStyle = 'border-bottom:1px solid var(--border, #dee2e6);';
       if (isCurrent) {
-        rowStyle += ' background:var(--primary-alpha, rgba(33, 150, 243, 0.08)); font-weight:700;';
+        rowStyle += ' background:var(--primary-alpha, rgba(33, 150, 243, 0.1)); font-weight:700;';
       }
 
       rowsHtml +=
         '<tr style="' + rowStyle + '">' +
-          '<td style="padding:0.4rem 0.75rem; color:var(--text, #212121);">Level ' + l +
+          '<td style="padding:0.4rem 0.75rem; color:var(--text, #212529);">Level ' + l +
             (isCurrent ? ' <span style="display:inline-block; padding:1px 6px; font-size:0.65rem; font-weight:700; border-radius:20px; background:var(--warning, #f9a825); color:var(--text-on-warning, #111827);">CURRENT</span>' : '') +
           '</td>' +
-          '<td style="padding:0.4rem 0.75rem; text-align:right; font-family:\'Courier New\', monospace; color:var(--text, #212121);">' + (isRecorded ? wiperVal : '-') + '</td>' +
+          '<td style="padding:0.4rem 0.75rem; text-align:right; font-family:\'Courier New\', monospace; color:var(--text, #212529);">' + (isRecorded ? wiperVal : '-') + '</td>' +
           '<td style="padding:0.4rem 0.75rem; text-align:center;">' +
             (isRecorded ? '<span style="color:var(--success, #2e7d32);">\u2713</span>' : '<span style="color:var(--text-muted);">-</span>') +
           '</td>' +
