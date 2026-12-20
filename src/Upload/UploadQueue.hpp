@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/UploadQueue.h
+ * Module: src/Upload/UploadQueue.hpp
  * Description: Split-stage multi-sink background upload queue implementing IDataSource, IConfigurable ("echenon_upload"), and IPreconditionContributor (SPEC.md §10.1–§10.2, §10.6).
  */
 

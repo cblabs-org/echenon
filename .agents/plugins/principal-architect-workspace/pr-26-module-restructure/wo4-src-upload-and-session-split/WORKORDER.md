@@ -6,7 +6,7 @@ title: Split SessionOverlay, deduplicate uploader adapters, and organize Session
 complexity: architect
 depends_on:
 - WO-26.3
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Session/**
 - src/Upload/**
@@ -57,7 +57,70 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 72eb62e0d7e12840030e1bcb6adadd185e27d6b63f9b01e967e5d5ddbc1de324
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_88048399f8e3
+  commit_sha: 62b29cc2788d3d815c6e1c666b5b4dfdc3b28d2a
+  files_modified:
+  - src/Diagnostics/DiagnosticsRoutes.cpp
+  - src/Session/RidePersistence.cpp
+  - src/Session/RidePersistence.hpp
+  - src/Session/SessionManager.cpp
+  - src/Session/SessionManager.hpp
+  - src/Session/SessionRoutes.cpp
+  - src/Session/SessionRoutes.hpp
+  - src/Telemetry/LiveFeed.cpp
+  - src/Telemetry/LiveFeed.hpp
+  - src/Upload/EspUploaderHttpClient.cpp
+  - src/Upload/EspUploaderHttpClient.hpp
+  - src/Upload/IntervalsIcuUploader.cpp
+  - src/Upload/IntervalsIcuUploader.hpp
+  - src/Upload/KeyManagerSecretStore.cpp
+  - src/Upload/KeyManagerSecretStore.hpp
+  - src/Upload/StravaUploader.cpp
+  - src/Upload/StravaUploader.hpp
+  - src/Upload/UploadQueue.cpp
+  - src/Upload/UploadQueue.hpp
+  - src/Upload/UploadRoutes.cpp
+  - src/Upload/UploadRoutes.hpp
+  - src/Upload/WahooUploader.cpp
+  - src/Upload/WahooUploader.hpp
+  - src/echenon/EchenonModule.cpp
+  - src/echenon/EchenonModule.h
+  - src/echenon/IntervalsIcuUploader.cpp
+  - src/echenon/IntervalsIcuUploader.h
+  - src/echenon/LiveFeed.cpp
+  - src/echenon/LiveFeed.h
+  - src/echenon/RidePersistence.cpp
+  - src/echenon/RidePersistence.h
+  - src/echenon/SessionManager.cpp
+  - src/echenon/SessionManager.h
+  - src/echenon/SessionOverlay.cpp
+  - src/echenon/SessionOverlay.h
+  - src/echenon/StravaUploader.cpp
+  - src/echenon/StravaUploader.h
+  - src/echenon/UploadQueue.cpp
+  - src/echenon/UploadQueue.h
+  - src/echenon/WahooUploader.cpp
+  - src/echenon/WahooUploader.h
+  - src/main.cpp
+  - test/test_native/test_diagnostics_routes.cpp
+  - test/test_native/test_intervals_uploader.cpp
+  - test/test_native/test_ota_deferral_and_mcp.cpp
+  - test/test_native/test_release_readiness.cpp
+  - test/test_native/test_ride_persistence.cpp
+  - test/test_native/test_session_manager.cpp
+  - test/test_native/test_strava_uploader.cpp
+  - test/test_native/test_tcx_generator.cpp
+  - test/test_native/test_upload_queue.cpp
+  - test/test_native/test_wahoo_uploader.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.768 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-26.4 — Split SessionOverlay into SessionRoutes/UploadRoutes/LiveFeed, deduplicate uploader adapters, and organize src/Session, src/Upload, src/Telemetry

@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RidePersistence.cpp
+ * Module: src/Session/RidePersistence.cpp
  * Description: Implementation of persistent LittleFS ride storage with gzip compression and oldest-first eviction.
  */
 
-#include "echenon/RidePersistence.h"
+#include "Session/RidePersistence.hpp"
 #include "RideExport/TCXGenerator.hpp"
 
 #include <algorithm>

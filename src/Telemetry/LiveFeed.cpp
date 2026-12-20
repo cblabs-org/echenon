@@ -1,19 +1,112 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/LiveFeed.cpp
- * Description: Implementation of WebSocket telemetry JSON formatting and broadcast rate limiting.
+ * Module: src/Telemetry/LiveFeed.cpp
+ * Description: Implementation of WebSocket telemetry JSON formatting, broadcast rate limiting, and IWebContributor routes.
  */
 
-#ifndef UNIT_TEST
+#include "Telemetry/LiveFeed.hpp"
+#include "interfaces/ITabRegistry.hpp"
 
-#include "echenon/LiveFeed.h"
-#include "WebServer.hpp"
-#include <PsychicClient.h>
-#include <PsychicWebSocket.h>
 #include <cstdio>
 
+#ifndef UNIT_TEST
+#include "WebServer.hpp"
+#include <PsychicClient.h>
+#include <PsychicHttp.h>
+#include <PsychicWebSocket.h>
+#include "utils/serveGzipAsset.hpp"
+#include "include/portal_assets/echenon-dashboard_js.hpp"
+#endif
+
 namespace echenon {
+
+// =============================================================================
+// Unconditional Helpers (Native-Testable)
+// =============================================================================
+
+std::string LiveFeed::formatLiveFeedJson(float cadenceRpm,
+                                         uint8_t levelEchelon,
+                                         uint8_t levelInternal,
+                                         float powerWatts,
+                                         uint16_t potAdc,
+                                         int8_t motorDir,
+                                         int32_t encoderDelta,
+                                         bool runaway,
+                                         uint8_t pelotonResistance,
+                                         float speedKph,
+                                         const char* sessionState,
+                                         uint32_t sessionElapsedS,
+                                         uint32_t currentMillis,
+                                         uint8_t hrBpm) {
+    const char* safeState = (sessionState && sessionState[0] != '\0') ? sessionState : "IDLE";
+    char buf[384];
+    int len = std::snprintf(
+        buf,
+        sizeof(buf),
+        "{\"cadence_rpm\":%.1f,\"level_echelon\":%u,\"level_i\":%u,\"power_watts\":%.1f,"
+        "\"pot_adc\":%u,\"motor_dir\":%d,\"encoder_delta\":%ld,\"runaway\":%s,"
+        "\"peloton_resistance\":%u,\"speed_kph\":%.1f,\"session_state\":\"%s\","
+        "\"session_elapsed_s\":%lu,\"hr\":%u,\"timestamp_ms\":%lu}",
+        static_cast<double>(cadenceRpm),
+        static_cast<unsigned int>(levelEchelon),
+        static_cast<unsigned int>(levelInternal),
+        static_cast<double>(powerWatts),
+        static_cast<unsigned int>(potAdc),
+        static_cast<int>(motorDir),
+        static_cast<long>(encoderDelta),
+        runaway ? "true" : "false",
+        static_cast<unsigned int>(pelotonResistance),
+        static_cast<double>(speedKph),
+        safeState,
+        static_cast<unsigned long>(sessionElapsedS),
+        static_cast<unsigned int>(hrBpm),
+        static_cast<unsigned long>(currentMillis));
+
+    if (len <= 0) {
+        return "{}";
+    }
+    size_t outLen = (static_cast<size_t>(len) < sizeof(buf))
+                        ? static_cast<size_t>(len)
+                        : (sizeof(buf) - 1);
+    return std::string(buf, outLen);
+}
+
+void LiveFeed::setIntervalMs(uint32_t ms) {
+    _intervalMs = ms;
+}
+
+uint32_t LiveFeed::getIntervalMs() const {
+    return _intervalMs;
+}
+
+void LiveFeed::registerTabs(ITabRegistry& registry) {
+    (void)registry;
+}
+
+#ifdef UNIT_TEST
+
+void LiveFeed::registerRoutes(PsychicHttpServer& server) {
+    (void)server;
+}
+
+#else // !UNIT_TEST
+
+void LiveFeed::registerRoutes(PsychicHttpServer& server) {
+    // Create WS handler on the endpoint
+    static PsychicWebSocketHandler wsHandler;
+    server.on("/ws/echenon/live", &wsHandler);
+    setHandler(&wsHandler);
+
+    // Serve dashboard JavaScript
+    server.on("/echenon-dashboard.js", HTTP_GET, [](PsychicRequest* request, PsychicResponse* response) {
+        return serveGzipAsset(request, response,
+                              echenon_dashboard_js_gz,
+                              echenon_dashboard_js_gz_len,
+                              echenon_dashboard_js_gz_etag,
+                              "application/javascript");
+    });
+}
 
 void LiveFeed::setHandler(PsychicWebSocketHandler* handler) {
     _handler = handler;
@@ -38,14 +131,6 @@ void LiveFeed::touchClientsLru(uint32_t currentMillis) {
             _webServer->touchClientLru(client->socket());
         }
     }
-}
-
-void LiveFeed::setIntervalMs(uint32_t ms) {
-    _intervalMs = ms;
-}
-
-uint32_t LiveFeed::getIntervalMs() const {
-    return _intervalMs;
 }
 
 void LiveFeed::tick(uint32_t currentMillis,
@@ -190,7 +275,7 @@ void LiveFeed::tick(uint32_t currentMillis,
                     uint16_t motorSenseP,
                     uint16_t motorSenseN,
                     bool bleConnected,
-                     bool calibrated) {
+                    bool calibrated) {
     if (_handler == nullptr) {
         return;
     }
@@ -240,6 +325,6 @@ void LiveFeed::tick(uint32_t currentMillis,
     }
 }
 
-} // namespace echenon
-
 #endif // UNIT_TEST
+
+} // namespace echenon

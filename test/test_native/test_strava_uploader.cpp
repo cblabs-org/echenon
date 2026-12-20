@@ -12,8 +12,8 @@
 
 #include "lib/Redactor/Redactor.cpp"
 #include "UploadCore/IUploader.hpp"
-#include "echenon/StravaUploader.h"
-#include "echenon/StravaUploader.cpp"
+#include "Upload/StravaUploader.hpp"
+#include "Upload/StravaUploader.cpp"
 
 #include <string>
 #include <utility>

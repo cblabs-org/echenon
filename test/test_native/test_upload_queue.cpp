@@ -13,8 +13,8 @@
 #include "UploadCore/IUploader.hpp"
 #include "RideExport/RideStore.hpp"
 #include "RideExport/TCXGenerator.hpp"
-#include "echenon/UploadQueue.h"
-#include "echenon/UploadQueue.cpp"
+#include "Upload/UploadQueue.hpp"
+#include "Upload/UploadQueue.cpp"
 #include "modules/EventBus/EventBus.hpp"
 
 #include <cstdio>

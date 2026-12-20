@@ -14,7 +14,6 @@
 #include BOARD_HEADER
 #endif
 #include "utils/serveGzipAsset.hpp"
-#include "include/portal_assets/echenon-dashboard_js.hpp"
 #include "include/portal_assets/calibration-wizard_js.hpp"
 #include "include/portal_assets/recalibration_js.hpp"
 #include "include/portal_assets/diagnostics_js.hpp"
@@ -355,24 +354,13 @@ void EchenonModule::resetConfig() {
 
 void EchenonModule::registerRoutes(PsychicHttpServer& server) {
 #ifndef UNIT_TEST
-    // Create WS handler on the endpoint
-    static PsychicWebSocketHandler wsHandler;
-    server.on("/ws/echenon/live", &wsHandler);
-    _liveFeed.setHandler(&wsHandler);
+    // Register /ws/echenon/live and /echenon-dashboard.js via LiveFeed
+    _liveFeed.registerRoutes(server);
 #endif
 
 #ifdef WITH_SIGNAL_LOGGER
     _signalLogger.registerRoutes(server, _authManager);
 #endif
-
-    // Serve dashboard JavaScript
-    server.on("/echenon-dashboard.js", HTTP_GET, [](PsychicRequest* request, PsychicResponse* response) {
-        return serveGzipAsset(request, response,
-                              echenon_dashboard_js_gz,
-                              echenon_dashboard_js_gz_len,
-                              echenon_dashboard_js_gz_etag,
-                              "application/javascript");
-    });
 
     // Serve calibration wizard JavaScript
     server.on("/calibration-wizard.js", HTTP_GET, [](PsychicRequest* request, PsychicResponse* response) {

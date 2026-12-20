@@ -12,7 +12,7 @@
 
 #include "PowerModel/PowerEngine.hpp"
 #include "RideExport/RideStore.hpp"
-#include "echenon/SessionManager.h"
+#include "Session/SessionManager.hpp"
 #include "RideExport/TCXGenerator.hpp"
 
 #include <cmath>

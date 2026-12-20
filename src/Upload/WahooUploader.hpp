@@ -3,8 +3,8 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/StravaUploader.h
- * Description: Strava v3 API uploader implementing IUploader and IConfigurable ("echenon_strava") with BYOA OAuth 2.0, CSRF nonce, KeyManager secrets, and Redactor integration (SPEC.md §10.3–§10.5).
+ * Module: src/Upload/WahooUploader.hpp
+ * Description: Wahoo Cloud API uploader implementing IUploader and IConfigurable ("echenon_wahoo") with BYOA OAuth 2.0, CSRF nonce, KeyManager secrets, and Redactor integration (SPEC.md §10.2–§10.5).
  */
 
 #include "UploadCore/IUploader.hpp"
@@ -12,6 +12,10 @@
 #include "RideExport/RideStore.hpp"
 #include "interfaces/IConfigurable.hpp"
 #include "lib/Redactor/Redactor.h"
+#if defined(ESP_PLATFORM)
+#include "Upload/EspUploaderHttpClient.hpp"
+#include "Upload/KeyManagerSecretStore.hpp"
+#endif
 
 #include <cstddef>
 #include <cstdint>
@@ -24,23 +28,23 @@ class KeyManager;
 namespace echenon {
 
 // =============================================================================
-// StravaUploader (SPEC.md §10.3–§10.5)
+// WahooUploader (SPEC.md §10.2–§10.5)
 // =============================================================================
 
 /**
- * @brief Strava v3 API uploader supporting BYOA OAuth 2.0 token rotation,
- *        CSRF state nonces, and async multipart `.tcx.gz` activity uploads.
+ * @brief Wahoo Cloud API uploader supporting BYOA OAuth 2.0 token rotation,
+ *        CSRF state nonces, and synchronous multipart `.tcx.gz` workout uploads.
  */
-class StravaUploader : public IUploader, public IConfigurable {
+class WahooUploader : public IUploader, public IConfigurable {
 public:
     // --- Constants ---
-    static constexpr const char* AUTHORIZE_URL = "https://www.strava.com/oauth/authorize"; ///< Strava OAuth authorize URL
-    static constexpr const char* TOKEN_URL     = "https://www.strava.com/oauth/token";     ///< Strava OAuth token exchange/refresh URL
-    static constexpr const char* UPLOADS_URL   = "https://www.strava.com/api/v3/uploads";  ///< Strava v3 multipart upload endpoint
+    static constexpr const char* AUTHORIZE_URL = "https://api.wahooligan.com/oauth/authorize"; ///< Wahoo OAuth authorize URL
+    static constexpr const char* TOKEN_URL     = "https://api.wahooligan.com/oauth/token";     ///< Wahoo OAuth token exchange/refresh URL
+    static constexpr const char* WORKOUTS_URL  = "https://api.wahooligan.com/v1/workouts";     ///< Wahoo Cloud workout upload endpoint
 
-    static constexpr const char* KEY_CLIENT_SECRET = "client_secret"; ///< ISecretStore key for OAuth client_secret
-    static constexpr const char* KEY_REFRESH_TOKEN = "refresh_token"; ///< ISecretStore key for OAuth refresh_token
-    static constexpr const char* KEY_ACCESS_TOKEN  = "access_token";  ///< ISecretStore key for OAuth access_token
+    static constexpr const char* KEY_CLIENT_SECRET = "wahoo.client_secret"; ///< ISecretStore key for OAuth client_secret
+    static constexpr const char* KEY_REFRESH_TOKEN = "wahoo.refresh_token"; ///< ISecretStore key for OAuth refresh_token
+    static constexpr const char* KEY_ACCESS_TOKEN  = "wahoo.access_token";  ///< ISecretStore key for OAuth access_token
 
     static constexpr uint32_t STATE_TTL_MS          = 600000u; ///< 10-minute single-use nonce TTL
     static constexpr size_t   STATE_HEX_LEN         = 32u;     ///< 128-bit hex nonce length
@@ -59,16 +63,16 @@ public:
     using RandomU32Fn = std::function<uint32_t()>;
 
     /// Default constructor using in-memory secret store and default Redactor registrar.
-    StravaUploader();
-    /// Construct StravaUploader with injectable secret store, HTTP client, and Redactor registrar.
-    explicit StravaUploader(ISecretStore* secretStore,
-                            IHttpClient* httpClient = nullptr,
-                            SecretRegistrarFn secretRegistrar = nullptr);
+    WahooUploader();
+    /// Construct WahooUploader with injectable secret store, HTTP client, and Redactor registrar.
+    explicit WahooUploader(ISecretStore* secretStore,
+                           IHttpClient* httpClient = nullptr,
+                           SecretRegistrarFn secretRegistrar = nullptr);
     /// Default destructor.
-    ~StravaUploader() override = default;
+    ~WahooUploader() override = default;
 
     // --- Dependency Injection & Initialization ---
-    /// Load persisted Strava secrets from ISecretStore and register them with Redactor.
+    /// Load persisted Wahoo secrets from ISecretStore and register them with Redactor.
     bool begin();
     /// Reload client_secret, refresh_token, and access_token from ISecretStore.
     bool loadCredentials();
@@ -103,7 +107,7 @@ public:
     /// Default Redactor registration helper wrapping Redactor::instance().registerSecret().
     static bool defaultRegisterSecret(const std::string& secret);
 
-    // --- BYOA Credentials & OAuth 2.0 Flow (SPEC.md §10.4) ---
+    // --- BYOA Credentials & OAuth 2.0 Flow ---
 
     /// Save BYOA Client ID & Client Secret (persists secret via ISecretStore and registers with Redactor).
     bool setClientCredentials(const std::string& client_id, const std::string& client_secret);
@@ -112,7 +116,7 @@ public:
         return setClientCredentials(client_id, client_secret);
     }
 
-    /// Generate single-use 32-hex state nonce (10 min TTL) and return Strava OAuth authorize URL.
+    /// Generate single-use 32-hex state nonce (10 min TTL) and return Wahoo OAuth authorize URL.
     std::string buildAuthorizeUrl(const std::string& redirect_uri, uint32_t now_ms = 0);
 
     /// Validate and immediately consume the active OAuth state nonce (single-use, 10 min TTL).
@@ -124,31 +128,50 @@ public:
         uint32_t timeout_ms,
         std::string& err_msg);
 
-    /// Disconnect Strava account (deletes access_token & refresh_token from ISecretStore).
+    /// Exchange an OAuth authorization code with explicit redirect_uri for access_token & refresh_token.
+    UploadStageResult exchangeAuthCode(
+        const std::string& code,
+        const std::string& redirect_uri,
+        uint32_t timeout_ms,
+        std::string& err_msg);
+
+    /// Execute the OAuth token refresh stage within timeout_ms.
+    UploadStageResult refreshToken(uint32_t timeout_ms, std::string& err_msg) override;
+
+    /// Disconnect Wahoo account (deletes access_token & refresh_token from ISecretStore).
     bool disconnect();
 
-    /// Clear all Strava credentials including client_id & client_secret.
+    /// Clear all Wahoo credentials including client_id & client_secret.
     bool clearCredentials();
 
     // --- Accessors ---
-    /// Return configured BYOA Strava client_id.
+    /// Return configured BYOA Wahoo client_id.
     const std::string& getClientId() const { return _clientId; }
-    /// Set BYOA Strava client_id.
+    /// Set BYOA Wahoo client_id.
     void setClientId(const std::string& client_id) { _clientId = client_id; }
 
-    /// Return authenticated Strava athlete display name.
+    /// Return authenticated Wahoo athlete/user display name.
     const std::string& getAthleteName() const { return _athleteName; }
-    /// Set Strava athlete display name.
+    /// Set Wahoo athlete/user display name.
     void setAthleteName(const std::string& name) { _athleteName = name; }
+
+    /// Alias for getAthleteName().
+    const std::string& getUserName() const { return _athleteName; }
+    /// Alias for setAthleteName().
+    void setUserName(const std::string& name) { _athleteName = name; }
 
     /// Return OAuth access_token expiration Unix epoch (seconds).
     uint32_t getTokenExpiresAt() const { return _tokenExpiresAt; }
     /// Set OAuth access_token expiration Unix epoch (seconds).
     void setTokenExpiresAt(uint32_t expires_at) { _tokenExpiresAt = expires_at; }
+    /// Alias for getTokenExpiresAt().
+    uint32_t getExpiresAt() const { return _tokenExpiresAt; }
+    /// Alias for setTokenExpiresAt().
+    void setExpiresAt(uint32_t expires_at) { _tokenExpiresAt = expires_at; }
 
-    /// Return true if Strava auto-upload sink is enabled.
+    /// Return true if Wahoo auto-upload sink is enabled.
     bool isEnabled() const override { return _enabled; }
-    /// Enable or disable the Strava upload sink.
+    /// Enable or disable the Wahoo upload sink.
     void setEnabled(bool enabled) { _enabled = enabled; }
 
     /// Return currently active OAuth CSRF state nonce (for unit tests).
@@ -163,6 +186,11 @@ public:
     /// Return cached BYOA client_secret.
     const std::string& getClientSecret() const { return _clientSecret; }
 
+    /// Return configured OAuth redirect_uri.
+    const std::string& getRedirectUri() const { return _redirectUri; }
+    /// Set OAuth redirect_uri.
+    void setRedirectUri(const std::string& uri) { _redirectUri = uri; }
+
     /// Return true if authenticated and access_token is not within TOKEN_EXPIRY_MARGIN_S of expiry.
     bool isTokenValid(uint32_t now_epoch_s) const {
         return isAuthenticated() && !needsTokenRefresh(now_epoch_s);
@@ -176,7 +204,7 @@ public:
     const std::string& getLastRedactorWarning() const { return _lastRedactorWarning; }
 
     // --- Multipart Request Builder Helpers ---
-    /// Build multipart/form-data request headers, preamble, and payload for Strava `/api/v3/uploads`.
+    /// Build multipart/form-data request headers, preamble, and payload for Wahoo `/v1/workouts`.
     static void buildMultipartRequest(
         uint32_t session_id,
         const std::string& tcx_gz_path,
@@ -191,10 +219,12 @@ public:
     static std::string urlEncode(const std::string& value);
 
     // --- IUploader Interface ---
-    /// Return canonical sink identifier ("strava").
-    const char* serviceId() const override { return "strava"; }
-    /// Return human-readable service name ("Strava").
-    const char* name() const override { return "Strava"; }
+    /// Return canonical sink identifier ("wahoo").
+    const char* serviceId() const override { return "wahoo"; }
+    /// Return human-readable service name ("Wahoo Cloud").
+    const char* name() const override { return "Wahoo Cloud"; }
+    /// Static helper returning human-readable service name ("Wahoo Cloud").
+    static const char* serviceName() { return "Wahoo Cloud"; }
     /// Return true when enabled and client_id + client_secret are configured.
     bool isConfigured() const override;
     /// Return true when OAuth refresh_token is present.
@@ -202,10 +232,7 @@ public:
     /// Return true if access_token is empty or expires within TOKEN_EXPIRY_MARGIN_S of now_epoch_s.
     bool needsTokenRefresh(uint32_t now_epoch_s) const override;
 
-    /// Refresh OAuth access_token and persist rotated refresh_token first.
-    UploadStageResult refreshToken(uint32_t timeout_ms, std::string& err_msg) override;
-
-    /// POST compressed `.tcx.gz` multipart upload to Strava `/api/v3/uploads`.
+    /// POST compressed `.tcx.gz` workout upload to Wahoo `/v1/workouts`.
     UploadStageResult postUpload(
         uint32_t session_id,
         const std::string& tcx_gz_path,
@@ -213,7 +240,7 @@ public:
         std::string& out_upload_id,
         std::string& err_msg) override;
 
-    /// Poll Strava `/api/v3/uploads/{id}` until activity_id is assigned or error occurs.
+    /// Confirm upload status synchronously (returns SUCCESS immediately).
     UploadStageResult pollUploadStatus(
         const std::string& upload_id,
         uint32_t timeout_ms,
@@ -223,15 +250,19 @@ public:
     /// Forward framework transport client (WiFiClientSecure*) to IHttpClient.
     void setTransportContext(void* client_ctx) override;
 
-    // --- IConfigurable ("echenon_strava", schema v1) ---
-    /// Return configuration namespace ("echenon_strava").
-    const char* getConfigNamespace() const override { return "echenon_strava"; }
+    // --- IConfigurable ("echenon_wahoo", schema v1) ---
+    /// Return configuration namespace ("echenon_wahoo").
+    const char* getConfigNamespace() const override { return "echenon_wahoo"; }
     /// Return configuration schema version (1).
     int getSchemaVersion() const override { return 1; }
-    /// Apply persisted non-secret metadata (enabled, client_id, expires_at, athlete_name).
+    /// Alias for getSchemaVersion().
+    int getConfigSchemaVersion() const { return getSchemaVersion(); }
+    /// Apply persisted non-secret metadata (enabled, client_id, expires_at, athlete_name, redirect_uri).
     void applyConfig(const JsonObject& section) override;
     /// Serialize non-secret metadata into JSON object.
     void serializeConfig(JsonObject& section) const override;
+    /// Alias for serializeConfig().
+    void buildConfig(JsonObject& section) const { serializeConfig(section); }
     /// Reset non-secret configuration fields to defaults.
     void resetConfig() override;
 
@@ -243,6 +274,10 @@ private:
     bool readTcxGzFile(const std::string& path, std::vector<uint8_t>& out_bytes) const;
 
     InMemorySecretStore _defaultSecretStore;
+#if defined(ESP_PLATFORM)
+    KeyManagerSecretStore _keyManagerSecretStore{"wahoo."};
+    EspUploaderHttpClient _espHttpClient;
+#endif
     ISecretStore*       _secretStore    = nullptr;
     KeyManager*         _keyManager     = nullptr;
     IHttpClient*        _httpClient     = nullptr;
@@ -261,6 +296,7 @@ private:
     std::string _refreshToken;
     uint32_t    _tokenExpiresAt = 0;
     std::string _athleteName;
+    std::string _redirectUri;
 
     std::string _pendingState;
     uint32_t    _stateIssuedMs  = 0;

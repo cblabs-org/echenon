@@ -1,23 +1,20 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/WahooUploader.cpp
+ * Module: src/Upload/WahooUploader.cpp
  * Description: Implementation of the Wahoo Cloud OAuth 2.0 BYOA uploader with token rotation and CSRF protection.
  */
 
-#include "echenon/WahooUploader.h"
+#include "Upload/WahooUploader.hpp"
 
 #include <ArduinoJson.h>
 
 #if defined(ESP_PLATFORM)
-#include <HTTPClient.h>
 #include <LittleFS.h>
-#include <WiFiClientSecure.h>
-#include <esp_crt_bundle.h>
 #include <esp_log.h>
 #include <esp_random.h>
-#include "modules/KeyManager/KeyManager.hpp"
-#include "types/FrameworkSecureClient.hpp"
+#include "Upload/EspUploaderHttpClient.hpp"
+#include "Upload/KeyManagerSecretStore.hpp"
 #else
 #include <random>
 #endif
@@ -32,187 +29,6 @@ namespace {
 
 #if defined(ESP_PLATFORM)
 static constexpr const char* TAG = "WahooUploader";
-
-class KeyManagerSecretStore : public ISecretStore {
-public:
-    explicit KeyManagerSecretStore(KeyManager* keyManager = nullptr)
-        : _keyManager(keyManager) {}
-
-    void setKeyManager(KeyManager* keyManager) { _keyManager = keyManager; }
-    KeyManager* getKeyManager() const { return _keyManager; }
-
-    bool putSecret(const std::string& key, const std::string& value) override {
-        if (!_keyManager || key.empty() || value.empty()) return false;
-        const std::string qualified = qualifyKey(key);
-        return _keyManager->addKey(qualified.c_str(), value.c_str(), "Echenon", true, false);
-    }
-
-    std::string getSecret(const std::string& key) const override {
-        if (!_keyManager || key.empty()) return {};
-        const std::string qualified = qualifyKey(key);
-        return _keyManager->getKeyById(qualified.c_str());
-    }
-
-    bool deleteSecret(const std::string& key) override {
-        if (!_keyManager || key.empty()) return false;
-        const std::string qualified = qualifyKey(key);
-        return _keyManager->deleteKey(qualified.c_str());
-    }
-
-private:
-    static std::string qualifyKey(const std::string& key) {
-        if (key.rfind("wahoo.", 0) == 0) {
-            return key;
-        }
-        return "wahoo." + key;
-    }
-
-    KeyManager* _keyManager = nullptr;
-};
-
-class EspWahooHttpClient : public IHttpClient {
-public:
-    void setTransportContext(void* client_ctx) override {
-        _sharedClient = static_cast<WiFiClient*>(client_ctx);
-    }
-
-    HttpResponse postForm(
-        const std::string& url,
-        const std::string& form_body,
-        uint32_t timeout_ms) override {
-        HttpResponse out{};
-        FrameworkSecureClient localClient;
-        WiFiClient* activeClient = _sharedClient;
-        if (!activeClient) {
-            localClient.useDefaultCertBundle();
-            localClient.setTimeout(timeout_ms / 1000u + 1u);
-            activeClient = &localClient;
-        }
-
-        HTTPClient http;
-        http.setTimeout(static_cast<uint16_t>(timeout_ms > 0 ? timeout_ms : 8000u));
-        if (!http.begin(*activeClient, url.c_str())) {
-            out.status_code = 0;
-            out.error       = "HTTPClient begin failed";
-            return out;
-        }
-
-        http.addHeader("Content-Type", "application/x-www-form-urlencoded");
-        out.status_code = http.POST(
-            reinterpret_cast<uint8_t*>(const_cast<char*>(form_body.data())),
-            form_body.size());
-        if (out.status_code > 0) {
-            out.body = http.getString().c_str();
-        } else {
-            out.error = http.errorToString(out.status_code).c_str();
-        }
-        http.end();
-        return out;
-    }
-
-    HttpResponse postMultipart(
-        const MultipartUploadRequest& req,
-        uint32_t timeout_ms) override {
-        HttpResponse out{};
-        std::string payload = WahooUploader::assembleMultipartBody(req);
-        if (req.file_data.empty() && !req.file_path.empty()) {
-            if (!LittleFS.exists(req.file_path.c_str())) {
-                out.status_code = 0;
-                out.error       = "TCX.gz file not found on LittleFS";
-                return out;
-            }
-            File f = LittleFS.open(req.file_path.c_str(), "r");
-            if (!f) {
-                out.status_code = 0;
-                out.error       = "Failed to open TCX.gz file on LittleFS";
-                return out;
-            }
-            payload.clear();
-            payload.reserve(req.multipart_header.size() + f.size() + req.multipart_footer.size());
-            payload.append(req.multipart_header);
-            uint8_t buf[1024];
-            while (f.available()) {
-                const size_t n = f.read(buf, sizeof(buf));
-                if (n == 0) break;
-                payload.append(reinterpret_cast<const char*>(buf), n);
-            }
-            f.close();
-            payload.append(req.multipart_footer);
-        }
-
-        FrameworkSecureClient localClient;
-        WiFiClient* activeClient = _sharedClient;
-        if (!activeClient) {
-            localClient.useDefaultCertBundle();
-            localClient.setTimeout(timeout_ms / 1000u + 1u);
-            activeClient = &localClient;
-        }
-
-        HTTPClient http;
-        http.setTimeout(static_cast<uint16_t>(timeout_ms > 0 ? timeout_ms : 10000u));
-        if (!http.begin(*activeClient, req.url.c_str())) {
-            out.status_code = 0;
-            out.error       = "HTTPClient begin failed";
-            return out;
-        }
-
-        const std::string authHeader = "Bearer " + req.bearer_token;
-        http.addHeader("Authorization", authHeader.c_str());
-        http.addHeader("Content-Type", req.content_type.c_str());
-
-        out.status_code = http.POST(
-            reinterpret_cast<uint8_t*>(const_cast<char*>(payload.data())),
-            payload.size());
-        if (out.status_code > 0) {
-            out.body = http.getString().c_str();
-        } else {
-            out.error = http.errorToString(out.status_code).c_str();
-        }
-        http.end();
-        return out;
-    }
-
-    HttpResponse getJson(
-        const std::string& url,
-        const std::string& bearer_token,
-        uint32_t timeout_ms) override {
-        HttpResponse out{};
-        FrameworkSecureClient localClient;
-        WiFiClient* activeClient = _sharedClient;
-        if (!activeClient) {
-            localClient.useDefaultCertBundle();
-            localClient.setTimeout(timeout_ms / 1000u + 1u);
-            activeClient = &localClient;
-        }
-
-        HTTPClient http;
-        http.setTimeout(static_cast<uint16_t>(timeout_ms > 0 ? timeout_ms : 8000u));
-        if (!http.begin(*activeClient, url.c_str())) {
-            out.status_code = 0;
-            out.error       = "HTTPClient begin failed";
-            return out;
-        }
-
-        const std::string authHeader = "Bearer " + bearer_token;
-        http.addHeader("Authorization", authHeader.c_str());
-        http.addHeader("Accept", "application/json");
-
-        out.status_code = http.GET();
-        if (out.status_code > 0) {
-            out.body = http.getString().c_str();
-        } else {
-            out.error = http.errorToString(out.status_code).c_str();
-        }
-        http.end();
-        return out;
-    }
-
-private:
-    WiFiClient* _sharedClient = nullptr;
-};
-
-KeyManagerSecretStore s_espKeyManagerStore;
-EspWahooHttpClient   s_espHttpClient;
 #endif
 
 } // namespace
@@ -225,7 +41,7 @@ WahooUploader::WahooUploader()
     : _secretStore(&_defaultSecretStore)
     , _secretRegistrar(&WahooUploader::defaultRegisterSecret) {
 #if defined(ESP_PLATFORM)
-    _httpClient = &s_espHttpClient;
+    _httpClient = &_espHttpClient;
 #endif
 }
 
@@ -238,7 +54,7 @@ WahooUploader::WahooUploader(
     , _secretRegistrar(secretRegistrar ? std::move(secretRegistrar) : &WahooUploader::defaultRegisterSecret) {
 #if defined(ESP_PLATFORM)
     if (!_httpClient) {
-        _httpClient = &s_espHttpClient;
+        _httpClient = &_espHttpClient;
     }
 #endif
 }
@@ -251,9 +67,9 @@ void WahooUploader::setKeyManager(KeyManager* keyManager) {
     _keyManager = keyManager;
 #if defined(ESP_PLATFORM)
     if (_keyManager) {
-        s_espKeyManagerStore.setKeyManager(_keyManager);
+        _keyManagerSecretStore.setKeyManager(_keyManager);
         if (_secretStore == &_defaultSecretStore) {
-            _secretStore = &s_espKeyManagerStore;
+            _secretStore = &_keyManagerSecretStore;
         }
     }
 #endif

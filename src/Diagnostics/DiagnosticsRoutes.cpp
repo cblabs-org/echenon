@@ -10,7 +10,7 @@
  */
 
 #include "Diagnostics/DiagnosticsRoutes.hpp"
-#include "echenon/RidePersistence.h"
+#include "Session/RidePersistence.hpp"
 #include "RideExport/RideStore.hpp"
 
 #include <cstdio>

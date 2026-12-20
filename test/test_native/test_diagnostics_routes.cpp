@@ -13,7 +13,7 @@
 #include "Diagnostics/DiagnosticsModule.hpp"
 // NOTE: DiagnosticsModule.cpp is unity-included by test_diagnostics_module.cpp
 #include "RideExport/RideStore.hpp"
-#include "echenon/RidePersistence.h"
+#include "Session/RidePersistence.hpp"
 // NOTE: RidePersistence.cpp is unity-included by test_ride_persistence.cpp
 #include "Diagnostics/DiagnosticsRoutes.hpp"
 #include "Diagnostics/DiagnosticsRoutes.cpp"

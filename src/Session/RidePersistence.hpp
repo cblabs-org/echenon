@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RidePersistence.h
+ * Module: src/Session/RidePersistence.hpp
  * Description: Persistent LittleFS ride storage (.ride.gz) with configurable cap and oldest-first eviction.
  */
 

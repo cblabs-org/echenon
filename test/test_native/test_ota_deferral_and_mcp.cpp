@@ -14,7 +14,7 @@
 #include <limits>
 
 #include "echenon/EchenonModule.h"
-#include "echenon/SessionManager.h"
+#include "Session/SessionManager.hpp"
 #include "modules/MCPServer/MCPToolRegistry.hpp"
 #include "modules/MCPServer/MCPToolRegistry.cpp"
 

@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/IntervalsIcuUploader.h
+ * Module: src/Upload/IntervalsIcuUploader.hpp
  * Description: Intervals.icu API-key uploader implementing IUploader and IConfigurable ("echenon_intervals") with HTTP Basic Auth and Redactor protection (SPEC.md §10.2, §10.4).
  */
 
@@ -12,6 +12,10 @@
 #include "RideExport/RideStore.hpp"
 #include "interfaces/IConfigurable.hpp"
 #include "lib/Redactor/Redactor.h"
+#if defined(ESP_PLATFORM)
+#include "Upload/EspUploaderHttpClient.hpp"
+#include "Upload/KeyManagerSecretStore.hpp"
+#endif
 
 #include <cstddef>
 #include <cstdint>
@@ -178,6 +182,10 @@ private:
     bool readTcxGzFile(const std::string& path, std::vector<uint8_t>& out_bytes) const;
 
     InMemorySecretStore _defaultSecretStore;
+#if defined(ESP_PLATFORM)
+    KeyManagerSecretStore _keyManagerSecretStore{"intervals."};
+    EspUploaderHttpClient _espHttpClient;
+#endif
     ISecretStore*       _secretStore = nullptr;
     IHttpClient*        _httpClient  = nullptr;
     IRideFileSystem*    _fs          = nullptr;

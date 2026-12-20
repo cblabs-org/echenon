@@ -24,14 +24,15 @@ static EncoderModule encoderModule;
 
 #ifdef WITH_SESSION
 #include "RideExport/RideStore.hpp"
-#include "echenon/SessionManager.h"
-#include "echenon/UploadQueue.h"
-#include "echenon/SessionOverlay.h"
-#include "echenon/RidePersistence.h"
+#include "Session/SessionManager.hpp"
+#include "Session/SessionRoutes.hpp"
+#include "Session/RidePersistence.hpp"
+#include "Upload/UploadQueue.hpp"
+#include "Upload/UploadRoutes.hpp"
 #endif
 
 #ifdef WITH_STRAVA
-#include "echenon/StravaUploader.h"
+#include "Upload/StravaUploader.hpp"
 #endif
 
 #ifdef WITH_TIME
@@ -56,7 +57,8 @@ static MCPServer mcpServer;
 static echenon::RideStore rideStore;
 static echenon::SessionManager sessionManager(rideStore);
 static echenon::UploadQueue uploadQueue(rideStore);
-static echenon::SessionOverlay sessionOverlay;
+static echenon::SessionRoutes sessionRoutes;
+static echenon::UploadRoutes uploadRoutes;
 static echenon::RidePersistence ridePersistence(rideStore.fileSystem());
 #endif
 
@@ -194,14 +196,14 @@ void setup() {
         return app.getConfigManager().saveModuleConfig(&stravaUploader);
     });
     uploadQueue.setUploader(&stravaUploader);
-    sessionOverlay.setStravaUploader(&stravaUploader);
+    uploadRoutes.setStravaUploader(&stravaUploader);
     app.registerModule(&stravaUploader);
 #endif
     echenonModule.intervalsUploader().setKeyManager(&app.getKeyManager());
     echenonModule.intervalsUploader().setSecretRegistrar(echenon::IntervalsIcuUploader::defaultRegisterSecret);
     uploadQueue.registerSink(&echenonModule.intervalsUploader());
     app.registerModule(&echenonModule.intervalsUploader());
-    sessionOverlay.setIntervalsUploader(&echenonModule.intervalsUploader());
+    uploadRoutes.setIntervalsUploader(&echenonModule.intervalsUploader());
     echenonModule.wahooUploader().setKeyManager(&app.getKeyManager());
     echenonModule.wahooUploader().setSecretRegistrar(echenon::WahooUploader::defaultRegisterSecret);
     echenonModule.wahooUploader().setMetadataSaveCallback([](uint32_t, const std::string&) {
@@ -209,16 +211,21 @@ void setup() {
     });
     uploadQueue.registerSink(&echenonModule.wahooUploader());
     app.registerModule(&echenonModule.wahooUploader());
-    sessionOverlay.setWahooUploader(&echenonModule.wahooUploader());
-    sessionOverlay.setSessionManager(&sessionManager);
-    sessionOverlay.setRideStore(&rideStore);
-    sessionOverlay.setUploadQueue(&uploadQueue);
-    sessionOverlay.setAuthManager(&app.getAuthManager());
-    sessionOverlay.setConfigManager(&app.getConfigManager());
+    uploadRoutes.setWahooUploader(&echenonModule.wahooUploader());
+    uploadRoutes.setUploadQueue(&uploadQueue);
+    uploadRoutes.setAuthManager(&app.getAuthManager());
+    uploadRoutes.setConfigManager(&app.getConfigManager());
+
+    sessionRoutes.setSessionManager(&sessionManager);
+    sessionRoutes.setRideStore(&rideStore);
+    sessionRoutes.setUploadQueue(&uploadQueue);
+    sessionRoutes.setAuthManager(&app.getAuthManager());
+    sessionRoutes.setConfigManager(&app.getConfigManager());
 
     app.registerModule(&sessionManager);
     app.registerModule(&uploadQueue);
-    app.registerModule(&sessionOverlay);
+    app.registerModule(&sessionRoutes);
+    app.registerModule(&uploadRoutes);
 #endif
 
 #ifdef WITH_TIME

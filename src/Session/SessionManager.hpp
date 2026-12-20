@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/SessionManager.h
+ * Module: src/Session/SessionManager.hpp
  * Description: Ride session lifecycle state machine (IDLE -> ACTIVE <-> PAUSED -> ENDED -> IDLE), 2 Hz -> 1 Hz sampling, and IConfigurable settings.
  */
 

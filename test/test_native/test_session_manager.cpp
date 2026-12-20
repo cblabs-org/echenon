@@ -13,13 +13,21 @@
 #include "modules/EventBus/EventBus.hpp"
 #include "BleCodecs/HREvents.hpp"
 #include "RideExport/RideStore.hpp"
-#include "echenon/SessionManager.h"
-#include "echenon/SessionManager.cpp"
+#include "Session/SessionManager.hpp"
+#include "Session/SessionManager.cpp"
 #include "RideExport/TCXGenerator.hpp"
-#include "echenon/UploadQueue.h"
-#include "echenon/StravaUploader.h"
-#include "echenon/SessionOverlay.h"
-#include "echenon/SessionOverlay.cpp"
+#include "Upload/UploadQueue.hpp"
+#include "Upload/StravaUploader.hpp"
+#include "Upload/IntervalsIcuUploader.hpp"
+#include "Upload/IntervalsIcuUploader.cpp"
+#include "Upload/WahooUploader.hpp"
+#include "Upload/WahooUploader.cpp"
+#include "Session/SessionRoutes.hpp"
+#include "Session/SessionRoutes.cpp"
+#include "Upload/UploadRoutes.hpp"
+#include "Upload/UploadRoutes.cpp"
+#include "Telemetry/LiveFeed.hpp"
+#include "Telemetry/LiveFeed.cpp"
 
 #include <vector>
 
@@ -654,7 +662,7 @@ TEST(RideStoreTest, FiveRideFifoEvictionOnSixthCompletedRide) {
 }
 
 // =============================================================================
-// 7. SessionOverlay REST Handlers, Tab Registration & LiveFeed 13-Field JSON
+// 7. SessionRoutes / UploadRoutes REST Handlers, Tab Registration & LiveFeed JSON
 // =============================================================================
 
 namespace {
@@ -697,7 +705,7 @@ public:
 
 } // namespace
 
-TEST(SessionOverlayTest, LifecycleStatusConfigHistoryDownloadAndUploadEndpoints) {
+TEST(SessionRoutesTest, LifecycleStatusConfigHistoryDownloadAndUploadEndpoints) {
     InMemoryRideFileSystem fs;
     RideStore store(&fs);
     ASSERT_TRUE(store.begin());
@@ -713,7 +721,7 @@ TEST(SessionOverlayTest, LifecycleStatusConfigHistoryDownloadAndUploadEndpoints)
     StravaUploader strava(&secretStore, &httpClient);
     ASSERT_TRUE(strava.begin());
 
-    SessionOverlay overlay(&mgr, &store, &queue, &strava);
+    SessionRoutes overlay(&mgr, &store, &queue);
 
     // 1. Initial status is IDLE
     auto statusResp = overlay.handleGetStatus();
@@ -809,7 +817,7 @@ TEST(SessionOverlayTest, LifecycleStatusConfigHistoryDownloadAndUploadEndpoints)
     EXPECT_EQ(overlay.handleDiscard(1u, 7000u).status_code, 404);
 }
 
-TEST(SessionOverlayTest, StravaCredentialsOAuthFlowTabsAndLiveFeedJson) {
+TEST(UploadRoutesTest, StravaCredentialsOAuthFlowTabsAndLiveFeedJson) {
     InMemoryRideFileSystem fs;
     RideStore store(&fs);
     ASSERT_TRUE(store.begin());
@@ -820,7 +828,7 @@ TEST(SessionOverlayTest, StravaCredentialsOAuthFlowTabsAndLiveFeedJson) {
     StravaUploader strava(&secretStore, &httpClient);
     ASSERT_TRUE(strava.begin());
 
-    SessionOverlay overlay(&mgr, &store, &queue, &strava);
+    UploadRoutes overlay(&queue, &strava);
 
     // 1. Save credentials (write-only secret never echoed)
     EXPECT_EQ(overlay.handleSaveStravaCredentials("{}").status_code, 400);
@@ -865,7 +873,7 @@ TEST(SessionOverlayTest, StravaCredentialsOAuthFlowTabsAndLiveFeedJson) {
     ASSERT_EQ(tabReg.tabs.size(), 0u);
 
     // 4. Verify 14-field LiveFeed JSON includes session_state, session_elapsed_s, and hr
-    std::string liveJson = SessionOverlay::formatLiveFeedJson(
+    std::string liveJson = LiveFeed::formatLiveFeedJson(
         85.5f, 16, 100, 215.0f, 1450, 0, 0, false, 45, 31.2f, "ACTIVE", 125u, 98765u);
     JsonDocument liveDoc;
     ASSERT_FALSE(deserializeJson(liveDoc, liveJson));
@@ -874,7 +882,7 @@ TEST(SessionOverlayTest, StravaCredentialsOAuthFlowTabsAndLiveFeedJson) {
     EXPECT_EQ(liveDoc["hr"].as<uint32_t>(), 0u);
     EXPECT_EQ(liveDoc["timestamp_ms"].as<uint32_t>(), 98765u);
 
-    std::string liveJsonWithHr = SessionOverlay::formatLiveFeedJson(
+    std::string liveJsonWithHr = LiveFeed::formatLiveFeedJson(
         85.5f, 16, 100, 215.0f, 1450, 0, 0, false, 45, 31.2f, "ACTIVE", 125u, 98765u, 142u);
     JsonDocument hrDoc;
     ASSERT_FALSE(deserializeJson(hrDoc, liveJsonWithHr));

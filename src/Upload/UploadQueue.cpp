@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/UploadQueue.cpp
+ * Module: src/Upload/UploadQueue.cpp
  * Description: Implementation of the split-stage multi-sink upload state machine, BLE ScanInhibit guard, and LittleFS queue persistence.
  */
 
-#include "echenon/UploadQueue.h"
+#include "Upload/UploadQueue.hpp"
 
 #include <ArduinoJson.h>
 

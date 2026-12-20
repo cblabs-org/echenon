@@ -3,15 +3,18 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/LiveFeed.h
- * Description: Rate-limited WebSocket telemetry broadcaster pushing live ride and diagnostic JSON frames.
+ * Module: src/Telemetry/LiveFeed.hpp
+ * Description: Rate-limited WebSocket telemetry broadcaster and IWebContributor for /ws/echenon/live and dashboard asset.
  */
 
-#ifndef UNIT_TEST
+#include "interfaces/IWebContributor.hpp"
 
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
+#include <string>
 
+class PsychicHttpServer;
+class ITabRegistry;
 class PsychicWebSocketHandler;
 class WebServerManager;
 
@@ -20,17 +23,53 @@ namespace echenon {
 /**
  * @brief Rate-limited WebSocket broadcaster pushing live bike telemetry
  *        and optional diagnostic sensor fields to connected portal clients.
+ *
+ * Implements IWebContributor for `/ws/echenon/live` and `/echenon-dashboard.js`.
  */
-class LiveFeed {
+class LiveFeed : public IWebContributor {
 public:
     LiveFeed() = default;
-    ~LiveFeed() = default;
+    ~LiveFeed() override = default;
 
+    // --- IWebContributor ---
+    /// Register `/ws/echenon/live` WebSocket endpoint and `/echenon-dashboard.js` portal asset.
+    void registerRoutes(PsychicHttpServer& server) override;
+    /// No-op tab registration (dashboard tab is registered separately).
+    void registerTabs(ITabRegistry& registry) override;
+
+    /**
+     * @brief Format the 14-field /ws/echenon/live JSON telemetry frame including
+     *        session_state, session_elapsed_s, and instantaneous heart rate (hr).
+     */
+    static std::string formatLiveFeedJson(float cadenceRpm,
+                                          uint8_t levelEchelon,
+                                          uint8_t levelInternal,
+                                          float powerWatts,
+                                          uint16_t potAdc,
+                                          int8_t motorDir,
+                                          int32_t encoderDelta,
+                                          bool runaway,
+                                          uint8_t pelotonResistance,
+                                          float speedKph,
+                                          const char* sessionState,
+                                          uint32_t sessionElapsedS,
+                                          uint32_t currentMillis,
+                                          uint8_t hrBpm = 0);
+
+    /// Set the minimum broadcast interval in milliseconds (default 500 ms, ~2 Hz).
+    void setIntervalMs(uint32_t ms);
+    /// Return the configured broadcast interval in milliseconds.
+    uint32_t getIntervalMs() const;
+
+#ifndef UNIT_TEST
     /// Set the PsychicWebSocketHandler (called during route registration).
     void setHandler(PsychicWebSocketHandler* handler);
 
     /// Set the WebServerManager used to refresh client LRU recency on active WS push.
     void setWebServerManager(WebServerManager* webServer);
+
+    /// Seed the last-broadcast timestamp for phase-offset interleaving.
+    void seedBroadcastTime(uint32_t ms) { _lastBroadcast = ms; }
 
     /// Broadcast core telemetry JSON to connected WS clients at the configured interval.
     void tick(uint32_t currentMillis,
@@ -102,27 +141,20 @@ public:
               uint16_t motorSenseP,
               uint16_t motorSenseN,
               bool bleConnected,
-               bool calibrated);
-
-    /// Set the minimum broadcast interval in milliseconds (default 500 ms, ~2 Hz).
-    void setIntervalMs(uint32_t ms);
-    /// Return the configured broadcast interval in milliseconds.
-    uint32_t getIntervalMs() const;
-
-    /// Seed the last-broadcast timestamp for phase-offset interleaving.
-    void seedBroadcastTime(uint32_t ms) { _lastBroadcast = ms; }
+              bool calibrated);
+#endif // UNIT_TEST
 
 private:
+#ifndef UNIT_TEST
     /// Refresh httpd LRU recency for connected WebSocket clients (rate-limited >= 1000 ms).
     void touchClientsLru(uint32_t currentMillis);
 
     PsychicWebSocketHandler* _handler = nullptr;
     WebServerManager* _webServer = nullptr;
-    uint32_t _intervalMs = 500;      // ~2 Hz (matches FTMS notification cadence)
     uint32_t _lastBroadcast = 0;
     uint32_t _lastLruTouchMs = 0;
+#endif
+    uint32_t _intervalMs = 500;      // ~2 Hz (matches FTMS notification cadence)
 };
 
 } // namespace echenon
-
-#endif // UNIT_TEST

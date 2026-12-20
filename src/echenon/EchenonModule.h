@@ -18,13 +18,13 @@
 #include "echenon/RecalibrationUI.h"
 #include "SignalMath/RunawayDetector.hpp"
 #include "Diagnostics/DiagnosticsModule.hpp"
-#include "echenon/RidePersistence.h"
+#include "Session/RidePersistence.hpp"
 #ifdef WITH_SIGNAL_LOGGER
 #include "Diagnostics/SignalLogger.hpp"
 #endif
 
 #ifndef UNIT_TEST
-#include "echenon/LiveFeed.h"
+#include "Telemetry/LiveFeed.hpp"
 #include "Diagnostics/DiagnosticsRoutes.hpp"
 #endif
 
@@ -46,9 +46,9 @@
 #endif
 
 #ifdef WITH_SESSION
-#include "echenon/SessionManager.h"
-#include "echenon/IntervalsIcuUploader.h"
-#include "echenon/WahooUploader.h"
+#include "Session/SessionManager.hpp"
+#include "Upload/IntervalsIcuUploader.hpp"
+#include "Upload/WahooUploader.hpp"
 #endif
 
 class PsychicHttpServer;

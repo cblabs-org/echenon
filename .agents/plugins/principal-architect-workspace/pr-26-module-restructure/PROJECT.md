@@ -52,9 +52,9 @@ work_orders:
   slug: wo4-src-upload-and-session-split
   title: Split SessionOverlay, deduplicate uploader adapters, and organize Session/Upload/Telemetry
   complexity: architect
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 62b29cc2788d3d815c6e1c666b5b4dfdc3b28d2a
 - id: WO-26.5
   slug: wo5-sensors-calibration-and-main
   title: Decompose EchenonModule into Sensors/Calibration, move lazy inits to begin(),

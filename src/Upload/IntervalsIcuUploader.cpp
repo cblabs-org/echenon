@@ -1,22 +1,19 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/IntervalsIcuUploader.cpp
+ * Module: src/Upload/IntervalsIcuUploader.cpp
  * Description: Implementation of the Intervals.icu API-key uploader with HTTP Basic Auth and synchronous uploads.
  */
 
-#include "echenon/IntervalsIcuUploader.h"
+#include "Upload/IntervalsIcuUploader.hpp"
 
 #include <ArduinoJson.h>
 
 #if defined(ESP_PLATFORM)
-#include <HTTPClient.h>
 #include <LittleFS.h>
-#include <WiFiClientSecure.h>
-#include <esp_crt_bundle.h>
 #include <esp_log.h>
-#include "modules/KeyManager/KeyManager.hpp"
-#include "types/FrameworkSecureClient.hpp"
+#include "Upload/EspUploaderHttpClient.hpp"
+#include "Upload/KeyManagerSecretStore.hpp"
 #else
 // Native test builds — no ESP-specific includes needed
 #endif
@@ -30,130 +27,6 @@ namespace {
 
 #if defined(ESP_PLATFORM)
 static constexpr const char* TAG = "IntervalsIcuUploader";
-
-class KeyManagerSecretStore : public ISecretStore {
-public:
-    explicit KeyManagerSecretStore(KeyManager* keyManager = nullptr)
-        : _keyManager(keyManager) {}
-
-    void setKeyManager(KeyManager* keyManager) { _keyManager = keyManager; }
-    KeyManager* getKeyManager() const { return _keyManager; }
-
-    bool putSecret(const std::string& key, const std::string& value) override {
-        if (!_keyManager || key.empty() || value.empty()) return false;
-        const std::string qualified = qualifyKey(key);
-        return _keyManager->addKey(qualified.c_str(), value.c_str(), "Echenon", true, false);
-    }
-
-    std::string getSecret(const std::string& key) const override {
-        if (!_keyManager || key.empty()) return {};
-        const std::string qualified = qualifyKey(key);
-        return _keyManager->getKeyById(qualified.c_str());
-    }
-
-    bool deleteSecret(const std::string& key) override {
-        if (!_keyManager || key.empty()) return false;
-        const std::string qualified = qualifyKey(key);
-        return _keyManager->deleteKey(qualified.c_str());
-    }
-
-private:
-    static std::string qualifyKey(const std::string& key) {
-        if (key.rfind("intervals.", 0) == 0) {
-            return key;
-        }
-        return "intervals." + key;
-    }
-
-    KeyManager* _keyManager = nullptr;
-};
-
-/// ESP32-specific HTTP client for Intervals.icu API calls.
-/// Uses HTTP Basic Auth with Content-Type: application/octet-stream.
-class EspIntervalsHttpClient : public IHttpClient {
-public:
-    void setTransportContext(void* client_ctx) override {
-        _sharedClient = static_cast<WiFiClient*>(client_ctx);
-    }
-
-    HttpResponse postForm(
-        const std::string& url,
-        const std::string& form_body,
-        uint32_t timeout_ms) override {
-        // This method is repurposed for Intervals.icu binary uploads.
-        // The form_body contains raw binary data + auth header is set externally.
-        // For actual Intervals.icu usage, postBinaryWithBasicAuth() is used instead.
-        HttpResponse out{};
-        out.status_code = 0;
-        out.error = "postForm not used for Intervals.icu";
-        return out;
-    }
-
-    HttpResponse postMultipart(
-        const MultipartUploadRequest& req,
-        uint32_t timeout_ms) override {
-        HttpResponse out{};
-        out.status_code = 0;
-        out.error = "postMultipart not used for Intervals.icu";
-        return out;
-    }
-
-    HttpResponse getJson(
-        const std::string& url,
-        const std::string& bearer_token,
-        uint32_t timeout_ms) override {
-        HttpResponse out{};
-        out.status_code = 0;
-        out.error = "getJson not used for Intervals.icu";
-        return out;
-    }
-
-    /// POST raw binary data with Basic Auth to Intervals.icu.
-    HttpResponse postBinaryWithBasicAuth(
-        const std::string& url,
-        const std::string& auth_header,
-        const uint8_t* data,
-        size_t data_len,
-        uint32_t timeout_ms) {
-        HttpResponse out{};
-
-        FrameworkSecureClient localClient;
-        WiFiClient* activeClient = _sharedClient;
-        if (!activeClient) {
-            localClient.useDefaultCertBundle();
-            localClient.setTimeout(timeout_ms / 1000u + 1u);
-            activeClient = &localClient;
-        }
-
-        HTTPClient http;
-        http.setTimeout(static_cast<uint16_t>(timeout_ms > 0 ? timeout_ms : 10000u));
-        if (!http.begin(*activeClient, url.c_str())) {
-            out.status_code = 0;
-            out.error       = "HTTPClient begin failed";
-            return out;
-        }
-
-        http.addHeader("Authorization", auth_header.c_str());
-        http.addHeader("Content-Type", "application/octet-stream");
-
-        out.status_code = http.POST(
-            const_cast<uint8_t*>(data),
-            data_len);
-        if (out.status_code > 0) {
-            out.body = http.getString().c_str();
-        } else {
-            out.error = http.errorToString(out.status_code).c_str();
-        }
-        http.end();
-        return out;
-    }
-
-private:
-    WiFiClient* _sharedClient = nullptr;
-};
-
-KeyManagerSecretStore s_espIntervalsKeyManagerStore;
-EspIntervalsHttpClient s_espIntervalsHttpClient;
 #endif
 
 } // namespace
@@ -194,7 +67,7 @@ IntervalsIcuUploader::IntervalsIcuUploader()
     : _secretStore(&_defaultSecretStore)
     , _secretRegistrar(&IntervalsIcuUploader::defaultRegisterSecret) {
 #if defined(ESP_PLATFORM)
-    _httpClient = &s_espIntervalsHttpClient;
+    _httpClient = &_espHttpClient;
 #endif
 }
 
@@ -208,7 +81,7 @@ IntervalsIcuUploader::IntervalsIcuUploader(
                                        : &IntervalsIcuUploader::defaultRegisterSecret) {
 #if defined(ESP_PLATFORM)
     if (!_httpClient) {
-        _httpClient = &s_espIntervalsHttpClient;
+        _httpClient = &_espHttpClient;
     }
 #endif
 }
@@ -221,9 +94,9 @@ void IntervalsIcuUploader::setKeyManager(KeyManager* keyManager) {
     _keyManager = keyManager;
 #if defined(ESP_PLATFORM)
     if (_keyManager) {
-        s_espIntervalsKeyManagerStore.setKeyManager(_keyManager);
+        _keyManagerSecretStore.setKeyManager(_keyManager);
         if (_secretStore == &_defaultSecretStore) {
-            _secretStore = &s_espIntervalsKeyManagerStore;
+            _secretStore = &_keyManagerSecretStore;
         }
     }
 #endif
@@ -453,8 +326,8 @@ UploadStageResult IntervalsIcuUploader::postUpload(
     const std::string body_str(reinterpret_cast<const char*>(file_bytes.data()), file_bytes.size());
 
 #if defined(ESP_PLATFORM)
-    // Use the dedicated ESP client for proper binary POST with Basic Auth
-    auto* espClient = static_cast<EspIntervalsHttpClient*>(_httpClient);
+    // Use the shared ESP client for proper binary POST with Basic Auth
+    auto* espClient = static_cast<EspUploaderHttpClient*>(_httpClient);
     const HttpResponse resp = espClient->postBinaryWithBasicAuth(
         url, auth_header, file_bytes.data(), file_bytes.size(), timeout_ms);
 #else
