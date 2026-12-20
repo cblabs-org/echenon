@@ -47,8 +47,11 @@ python3 hardware/ex3-waveshare-nano/pcb/generate_pcbs.py
 # Regenerate only specific target(s) without churning the others
 python3 hardware/ex3-waveshare-nano/pcb/generate_pcbs.py --only coupon,carvera
 python3 hardware/ex3-waveshare-nano/pcb/generate_pcbs.py --only jlcpcb
+
+# Re-run ERC/DRC and export fab/ + previews/ from existing kicad/ files (without overwriting KiCad edits)
+python3 hardware/ex3-waveshare-nano/pcb/generate_pcbs.py --only carvera --export-only
 ```
 
 Valid `--only` target names: `coupon`, `carvera`, `jlcpcb`.
 
-Each run writes KiCad 10 project files to `<target>/kicad/`, fabrication exports to `<target>/fab/`, and PDFs/SVGs/3D PNGs to `<target>/previews/`. It cleans **only** `fab/` and `previews/` — `cam/`, `README.md`, `BOM.md`, and sibling folders are never touched.
+Each run writes KiCad 10 project files to `<target>/kicad/` (unless `--export-only` is passed), fabrication exports to `<target>/fab/`, and PDFs/SVGs/3D PNGs to `<target>/previews/`. It cleans **only** `fab/` and `previews/` — `cam/`, `README.md`, `BOM.md`, and sibling folders are never touched.

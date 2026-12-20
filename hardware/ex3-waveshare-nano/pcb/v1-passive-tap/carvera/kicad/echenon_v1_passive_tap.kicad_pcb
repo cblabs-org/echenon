@@ -925,7 +925,7 @@
 		(at 123.6000 99.5500)
 		(descr "100nF X7R ceramic capacitor (0.9mm drill)")
 		(property "Reference" "C1_5"
-			(at 0.0000 -2.0000 90)
+			(at 0.0000 -3.0500 90)
 			(layer "F.SilkS")
 			(uuid "bdc63e7e-231e-4d06-a76c-8fb60f69cc05")
 			(effects (font (size 0.80 0.80) (thickness 0.12)))
@@ -1033,7 +1033,7 @@
 		(at 129.0000 99.5500)
 		(descr "100nF X7R ceramic capacitor (0.9mm drill)")
 		(property "Reference" "C1_4"
-			(at 0.0000 -2.0000 90)
+			(at 0.0000 -3.0500 90)
 			(layer "F.SilkS")
 			(uuid "496e216c-5ab2-4040-a127-6d22b97c6ec8")
 			(effects (font (size 0.80 0.80) (thickness 0.12)))
@@ -1141,7 +1141,7 @@
 		(at 134.7000 99.5500)
 		(descr "100nF X7R ceramic capacitor (0.9mm drill)")
 		(property "Reference" "C1_3"
-			(at 0.0000 -2.0000 90)
+			(at 0.0000 -3.0500 90)
 			(layer "F.SilkS")
 			(uuid "45978333-c38b-4d8e-a23b-15f3b8daa569")
 			(effects (font (size 0.80 0.80) (thickness 0.12)))

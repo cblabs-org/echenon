@@ -14,9 +14,10 @@ kicad-cli pcb drc --schematic-parity --severity-all, and exports Gerbers,
 Excellon drill files, JLCPCB BOM/CPL CSVs, .zip archives, SVG previews, and PDFs.
 
 Usage:
-    python3 generate_pcbs.py                      # regenerate all targets
+    python3 generate_pcbs.py                           # regenerate all targets
     python3 generate_pcbs.py --only coupon,carvera
     python3 generate_pcbs.py --only jlcpcb
+    python3 generate_pcbs.py --only carvera --export-only
 """
 
 from __future__ import annotations
@@ -1731,11 +1732,11 @@ def build_v1_passive_tap_project():
         )
 
     rs8 = make_v_res("RS8", "4.7k", 10.40, b(0, 10.20)[1], b(0, 20.36)[1], "/NET_J3_2_ENC_VCC", "/GPIO10_ENC_VCC")
-    c1_5 = make_v_cap("C1_5", "100nF", 13.10, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO10_ENC_VCC", ref_off=(0.0, -2.0))
+    c1_5 = make_v_cap("C1_5", "100nF", 13.10, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO10_ENC_VCC", ref_off=(0.0, -3.05))
     rs7 = make_v_res("RS7", "4.7k", 15.80, b(0, 10.20)[1], b(0, 20.36)[1], "/NET_J3_3_ENC_B", "/GPIO9_ENC_B")
-    c1_4 = make_v_cap("C1_4", "100nF", 18.50, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO9_ENC_B", ref_off=(0.0, -2.0))
+    c1_4 = make_v_cap("C1_4", "100nF", 18.50, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO9_ENC_B", ref_off=(0.0, -3.05))
     rs6 = make_v_res("RS6", "4.7k", 21.50, b(0, 10.20)[1], b(0, 20.36)[1], "/NET_J3_1_ENC_A", "/GPIO8_ENC_A")
-    c1_3 = make_v_cap("C1_3", "100nF", 24.20, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO8_ENC_A", ref_off=(0.0, -2.0))
+    c1_3 = make_v_cap("C1_3", "100nF", 24.20, b(0, 16.55)[1], b(0, 20.36)[1], "GND", "/GPIO8_ENC_A", ref_off=(0.0, -3.05))
 
     r2a = make_v_res("R2a", "30k", 28.60, b(0, 9.70)[1], b(0, 19.86)[1], "/NET_J1_2_MOT_N", "/GPIO7_MOT_N")
     r2b = make_v_res("R2b", "10k", 31.32, b(0, 13.65)[1], b(0, 23.81)[1], "GND", "/GPIO7_MOT_N")
@@ -3411,45 +3412,62 @@ def _clean_generated_dir(target_dir: Path) -> None:
             entry.unlink()
 
 
-def build_and_verify_board(target_rel: str, builder_fn, mode: str = "cnc") -> Dict[str, str]:
-    built = builder_fn()
-    if mode == "jlcpcb":
-        proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec, vias, zones = built
-    else:
-        proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec = built
-        vias, zones = None, None
-
+def build_and_verify_board(
+    target_rel: str,
+    proj_name: str,
+    builder_fn,
+    mode: str = "cnc",
+    export_only: bool = False,
+) -> Dict[str, str]:
     board_dir = PCB_ROOT / target_rel
     kicad_dir = board_dir / "kicad"
     fab_dir = board_dir / "fab"
     previews_dir = board_dir / "previews"
-    kicad_dir.mkdir(parents=True, exist_ok=True)
-    fab_dir.mkdir(parents=True, exist_ok=True)
-    previews_dir.mkdir(parents=True, exist_ok=True)
-    TMP_DIR.mkdir(parents=True, exist_ok=True)
-
-    sch_uuid = det_uuid(f"root_sch:{proj_name}")
     pro_path = kicad_dir / f"{proj_name}.kicad_pro"
     sch_path = kicad_dir / f"{proj_name}.kicad_sch"
     pcb_path = kicad_dir / f"{proj_name}.kicad_pcb"
 
-    if mode == "jlcpcb":
-        pro_path.write_text(make_kicad_pro_jlcpcb(proj_name, sch_uuid), encoding="utf-8")
-        sch_path.write_text(make_kicad_sch(proj_name, title, sch_uuid, sch_spec, rev="v1.0-jlcpcb-r2"), encoding="utf-8")
-        pcb_path.write_text(
-            make_kicad_pcb(
-                proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts,
-                vias=vias, zones=zones, allow_f_cu=True, rev="v1.0-jlcpcb-r2",
-            ),
-            encoding="utf-8",
-        )
+    if export_only:
+        missing = [p for p in (pro_path, sch_path, pcb_path) if not p.is_file()]
+        if missing:
+            missing_str = ", ".join(str(p) for p in missing)
+            raise FileNotFoundError(f"--export-only requires existing KiCad files, missing: {missing_str}")
+        fab_dir.mkdir(parents=True, exist_ok=True)
+        previews_dir.mkdir(parents=True, exist_ok=True)
+        TMP_DIR.mkdir(parents=True, exist_ok=True)
     else:
-        pro_path.write_text(make_kicad_pro(proj_name, sch_uuid), encoding="utf-8")
-        sch_path.write_text(make_kicad_sch(proj_name, title, sch_uuid, sch_spec), encoding="utf-8")
-        pcb_path.write_text(
-            make_kicad_pcb(proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts),
-            encoding="utf-8",
-        )
+        built = builder_fn()
+        assert built[0] == proj_name, f"Builder returned proj_name={built[0]!r}, expected {proj_name!r}"
+        if mode == "jlcpcb":
+            _, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec, vias, zones = built
+        else:
+            _, title, w_mm, h_mm, components, segments, edge_circles, silk_texts, sch_spec = built
+            vias, zones = None, None
+
+        kicad_dir.mkdir(parents=True, exist_ok=True)
+        fab_dir.mkdir(parents=True, exist_ok=True)
+        previews_dir.mkdir(parents=True, exist_ok=True)
+        TMP_DIR.mkdir(parents=True, exist_ok=True)
+
+        sch_uuid = det_uuid(f"root_sch:{proj_name}")
+
+        if mode == "jlcpcb":
+            pro_path.write_text(make_kicad_pro_jlcpcb(proj_name, sch_uuid), encoding="utf-8")
+            sch_path.write_text(make_kicad_sch(proj_name, title, sch_uuid, sch_spec, rev="v1.0-jlcpcb-r2"), encoding="utf-8")
+            pcb_path.write_text(
+                make_kicad_pcb(
+                    proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts,
+                    vias=vias, zones=zones, allow_f_cu=True, rev="v1.0-jlcpcb-r2",
+                ),
+                encoding="utf-8",
+            )
+        else:
+            pro_path.write_text(make_kicad_pro(proj_name, sch_uuid), encoding="utf-8")
+            sch_path.write_text(make_kicad_sch(proj_name, title, sch_uuid, sch_spec), encoding="utf-8")
+            pcb_path.write_text(
+                make_kicad_pcb(proj_name, title, w_mm, h_mm, components, segments, edge_circles, silk_texts),
+                encoding="utf-8",
+            )
 
     erc_json = TMP_DIR / f"{proj_name}_erc.json"
     run_cmd([KICAD_CLI, "sch", "erc", "--severity-all", "--exit-code-violations", "--format", "json", "-o", str(erc_json), str(sch_path)])
@@ -3460,7 +3478,9 @@ def build_and_verify_board(target_rel: str, builder_fn, mode: str = "cnc") -> Di
     drc_json = TMP_DIR / f"{proj_name}_drc.json"
     drc_cmd = [KICAD_CLI, "pcb", "drc", "--schematic-parity", "--severity-all", "--exit-code-violations", "--format", "json"]
     if mode == "jlcpcb":
-        drc_cmd.extend(["--refill-zones", "--save-board"])
+        drc_cmd.append("--refill-zones")
+        if not export_only:
+            drc_cmd.append("--save-board")
     drc_cmd.extend(["-o", str(drc_json), str(pcb_path)])
     run_cmd(drc_cmd)
     drc_data = json.loads(drc_json.read_text(encoding="utf-8"))
@@ -3533,9 +3553,9 @@ def build_and_verify_board(target_rel: str, builder_fn, mode: str = "cnc") -> Di
 
 
 TARGETS = {
-    "coupon": ("v1-passive-tap/carvera/calibration-test", build_coupon_project, "cnc"),
-    "carvera": ("v1-passive-tap/carvera", build_v1_passive_tap_project, "cnc"),
-    "jlcpcb": ("v1-passive-tap/jlcpcb", build_v1_passive_tap_jlcpcb_project, "jlcpcb"),
+    "coupon": ("v1-passive-tap/carvera/calibration-test", "carvera_calibration_coupon", build_coupon_project, "cnc"),
+    "carvera": ("v1-passive-tap/carvera", "echenon_v1_passive_tap", build_v1_passive_tap_project, "cnc"),
+    "jlcpcb": ("v1-passive-tap/jlcpcb", "echenon_v1_passive_tap_jlcpcb", build_v1_passive_tap_jlcpcb_project, "jlcpcb"),
 }
 
 
@@ -3546,6 +3566,11 @@ def main() -> None:
         type=str,
         default="",
         help=f"Comma-separated subset of targets to regenerate ({','.join(TARGETS)}). Default: all.",
+    )
+    parser.add_argument(
+        "--export-only",
+        action="store_true",
+        help="Skip regenerating kicad/ project files; run ERC/DRC and export fab/ + previews/ from existing KiCad files.",
     )
     args = parser.parse_args()
 
@@ -3559,8 +3584,10 @@ def main() -> None:
 
     results = {}
     for name in selected:
-        target_rel, builder_fn, mode = TARGETS[name]
-        results[name] = build_and_verify_board(target_rel, builder_fn, mode=mode)
+        target_rel, proj_name, builder_fn, mode = TARGETS[name]
+        results[name] = build_and_verify_board(
+            target_rel, proj_name, builder_fn, mode=mode, export_only=args.export_only
+        )
     print(json.dumps(results, indent=2))
 
 
