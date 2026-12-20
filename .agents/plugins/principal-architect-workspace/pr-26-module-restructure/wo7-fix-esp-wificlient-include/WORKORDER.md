@@ -84,4 +84,20 @@ Replace the invalid forward declaration with a guarded `#include <WiFiClient.h>`
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Verify Commit:** `d0c9a2a95e6b9f17f17ba6f05225c95827510db2`
+- **Receipt ID:** `rcpt_268556533e78`
+- **Tree Hash:** `268556533e782567baab7fde92088443235e699bef0494a822b9bf3862016cfb`
+- **Base Commit (`WO-26.6`):** `151fd2095b72ec1f60ebb76c13368be2954e8af1`
+- **Verification Floor:** `pio test -e native --verbose` -> `281 test cases: 281 succeeded in 00:00:02.142` (0 failed, 0 errors).
+
+### Summary of Changes
+
+1. **`src/Upload/EspUploaderHttpClient.hpp`:**
+   - Removed the invalid `class WiFiClient;` forward declaration (`WiFiClient` is `typedef NetworkClient WiFiClient;` on Arduino-ESP32 3.x).
+   - Added `#if defined(ESP_PLATFORM)` / `#include <WiFiClient.h>` / `#endif`.
+   - Guarded `_sharedClient` as `WiFiClient* _sharedClient = nullptr;` under `#if defined(ESP_PLATFORM)` and `void* _sharedClient = nullptr;` on host builds.
+
+### Handoff Note
+
+All forbidden files were left untouched; only `src/Upload/EspUploaderHttpClient.hpp` was modified. Ready for PA's clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, `ex3-waveshare-nano-rig`) and `pio_size_report` via `pio-antigravity_pio` MCP.
