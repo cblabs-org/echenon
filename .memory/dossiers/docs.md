@@ -5,9 +5,6 @@
 ### [docseed-125127e0] **Mode 1, relay/active (Intercept)**: the console is connected. The ESP32 takes the knob and the console's motor drive in as signals, emulates the encoder toward the console and drives the motor through an H-bridge ("console as signal source", `docs/mitm-encoder-design-notes.md` §11). The Echelon app runs unchanged.
 `invariant · kind: semantic · anchors: docs/mitm-encoder-design-notes.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
-### [docseed-1c2127a7] [`SPEC.md`](../SPEC.md), [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CHANGELOG.md`](../CHANGELOG.md) (`## [Unreleased]` — no `## [1.0.0]` release header cut prematurely), [`docs/upstream-ble-without-wifi-assessment.md`](upstream-ble-without-wifi-assessment.md) (`#345` marked **RESOLVED**), [`docs/beta-build-guide.md`](beta-build-guide.md), [`docs/hardware_specifica...
-`invariant · kind: semantic · anchors: SPEC.md, README.md, CONTRIBUTING.md, CHANGELOG.md, docs/upstream-ble-without-wifi-assessment.md, docs/beta-build-guide.md · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
-
 ### [docseed-1d9ac9df] **5.2** Publish the GitHub Pre-Release for tag `v0.3.0-beta.1` using the [`CHANGELOG.md`](../CHANGELOG.md) `v0.3.0-beta.1` notes, attaching the pre-built `ex3-waveshare-nano` firmware binary (`firmware.bin`), `partitions.bin`, `bootloader.bin`, and pointing builders to [`docs/beta-build-guide.md`](beta-build-guide.md).
 `invariant · kind: semantic · anchors: CHANGELOG.md, docs/beta-build-guide.md · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
 

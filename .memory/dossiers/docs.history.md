@@ -2,6 +2,9 @@
 
 ## Invariants & contracts
 
+### [docseed-1c2127a7] [`SPEC.md`](../SPEC.md), [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CHANGELOG.md`](../CHANGELOG.md) (`## [Unreleased]` — no `## [1.0.0]` release header cut prematurely), [`docs/upstream-ble-without-wifi-assessment.md`](upstream-ble-without-wifi-assessment.md) (`#345` marked **RESOLVED**), [`docs/beta-build-guide.md`](beta-build-guide.md), [`docs/hardware_specifica...
+`invariant · kind: semantic · anchors: SPEC.md, README.md, CONTRIBUTING.md, CHANGELOG.md, docs/upstream-ble-without-wifi-assessment.md, docs/beta-build-guide.md · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
+
 ### [docseed-1e97833c] Standalone v1 Passive Tap Board beta builder guide (`v0.3.0-beta.1`): [`docs/beta-build-guide.md`](docs/beta-build-guide.md)
 `invariant · kind: semantic · anchors: docs/beta-build-guide.md · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
