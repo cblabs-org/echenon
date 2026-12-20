@@ -9,8 +9,6 @@
 #include "Sensors/CadenceSensor.hpp"
 #include "Sensors/ResistanceSensor.hpp"
 #include "PowerModel/LevelMapping.hpp"
-#include "Sensors/CadenceSensor.cpp"
-#include "Sensors/ResistanceSensor.cpp"
 
 using namespace echenon;
 

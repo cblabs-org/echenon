@@ -12,7 +12,6 @@
 #include <gtest/gtest.h>
 #include "RideExport/RideStore.hpp"
 #include "Session/RidePersistence.hpp"
-#include "Session/RidePersistence.cpp"
 
 using namespace echenon;
 

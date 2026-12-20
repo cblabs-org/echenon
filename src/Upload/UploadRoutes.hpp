@@ -7,6 +7,7 @@
  * Description: Portal Web UI and REST API contributor (IWebContributor) for Strava, Intervals.icu, Wahoo OAuth/credentials, and upload queue status.
  */
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 

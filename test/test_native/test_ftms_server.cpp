@@ -17,7 +17,6 @@
 #include "modules/EventBus/EventBus.cpp"
 #include "BleCodecs/HREvents.hpp"
 #include "Ble/FTMSServer.hpp"
-#include "Ble/FTMSServer.cpp"
 
 using namespace echenon;
 

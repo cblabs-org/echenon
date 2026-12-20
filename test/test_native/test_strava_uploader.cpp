@@ -13,7 +13,6 @@
 #include "lib/Redactor/Redactor.cpp"
 #include "UploadCore/IUploader.hpp"
 #include "Upload/StravaUploader.hpp"
-#include "Upload/StravaUploader.cpp"
 
 #include <string>
 #include <utility>

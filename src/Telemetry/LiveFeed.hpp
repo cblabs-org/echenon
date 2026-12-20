@@ -7,11 +7,11 @@
  * Description: Rate-limited WebSocket telemetry broadcaster and IWebContributor for /ws/echenon/live and dashboard asset.
  */
 
-#include "interfaces/IWebContributor.hpp"
-
 #include <cstddef>
 #include <cstdint>
 #include <string>
+
+#include "interfaces/IWebContributor.hpp"
 
 class PsychicHttpServer;
 class ITabRegistry;

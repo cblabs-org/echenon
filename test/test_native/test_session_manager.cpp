@@ -14,20 +14,14 @@
 #include "BleCodecs/HREvents.hpp"
 #include "RideExport/RideStore.hpp"
 #include "Session/SessionManager.hpp"
-#include "Session/SessionManager.cpp"
 #include "RideExport/TCXGenerator.hpp"
 #include "Upload/UploadQueue.hpp"
 #include "Upload/StravaUploader.hpp"
 #include "Upload/IntervalsIcuUploader.hpp"
-#include "Upload/IntervalsIcuUploader.cpp"
 #include "Upload/WahooUploader.hpp"
-#include "Upload/WahooUploader.cpp"
 #include "Session/SessionRoutes.hpp"
-#include "Session/SessionRoutes.cpp"
 #include "Upload/UploadRoutes.hpp"
-#include "Upload/UploadRoutes.cpp"
 #include "Telemetry/LiveFeed.hpp"
-#include "Telemetry/LiveFeed.cpp"
 
 #include <vector>
 

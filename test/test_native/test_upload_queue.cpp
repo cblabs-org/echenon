@@ -14,7 +14,6 @@
 #include "RideExport/RideStore.hpp"
 #include "RideExport/TCXGenerator.hpp"
 #include "Upload/UploadQueue.hpp"
-#include "Upload/UploadQueue.cpp"
 #include "modules/EventBus/EventBus.hpp"
 
 #include <cstdio>

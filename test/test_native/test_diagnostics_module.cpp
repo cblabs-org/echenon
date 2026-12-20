@@ -11,7 +11,6 @@
 
 #include <gtest/gtest.h>
 #include "Diagnostics/DiagnosticsModule.hpp"
-#include "Diagnostics/DiagnosticsModule.cpp"
 
 using namespace echenon;
 

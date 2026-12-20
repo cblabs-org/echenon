@@ -7,9 +7,7 @@
 
 #include <gtest/gtest.h>
 #include "Calibration/CalibrationWizard.hpp"
-#include "Calibration/CalibrationWizard.cpp"
 #include "Calibration/RecalibrationUI.hpp"
-#include "Calibration/RecalibrationUI.cpp"
 #include "Sensors/ResistanceSensor.hpp"
 #include "Sensors/CadenceSensor.hpp"
 #include "PowerModel/LevelMapping.hpp"

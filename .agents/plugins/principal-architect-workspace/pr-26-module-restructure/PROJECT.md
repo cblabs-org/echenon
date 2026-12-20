@@ -68,9 +68,9 @@ work_orders:
   title: Enable test_build_src in env:native, remove all remaining Echenon .cpp unity-build
     includes, and audit PR-26 invariants
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: f119a013317c51dfdc77b2fbc33733482b606d60
 ---
 
 # PR-26 — Filesystem Reorganization, Pure Libraries & God-Module Decomposition

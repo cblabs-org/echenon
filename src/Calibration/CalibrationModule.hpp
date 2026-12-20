@@ -7,15 +7,15 @@
  * Description: Calibration, NVS "echenon" config, portal routes, tabs, and MCP tool contributor module.
  */
 
+#include <cstddef>
+#include <cstdint>
+
 #include "interfaces/IConfigurable.hpp"
 #include "interfaces/IWebContributor.hpp"
 #include "interfaces/IMCPContributor.hpp"
 #include "Calibration/CalibrationWizard.hpp"
 #include "Calibration/RecalibrationUI.hpp"
 #include "Session/RidePersistence.hpp"
-
-#include <cstddef>
-#include <cstdint>
 
 class PsychicHttpServer;
 class ConfigManager;

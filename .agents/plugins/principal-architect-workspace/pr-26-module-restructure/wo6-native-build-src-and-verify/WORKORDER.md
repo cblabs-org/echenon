@@ -7,7 +7,7 @@ title: Enable test_build_src in env:native, remove all remaining Echenon .cpp un
 complexity: standard
 depends_on:
 - WO-26.5
-status: PENDING
+status: COMPLETED
 allowed_files:
 - platformio.ini
 - src/Sensors/**
@@ -34,7 +34,32 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 84bd89de70ceb88616f5f647aae6546cc230385b5b5d5bd24cb4f6b27a2d1201
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_6fa2923a95e2
+  commit_sha: f119a013317c51dfdc77b2fbc33733482b606d60
+  files_modified:
+  - platformio.ini
+  - src/Calibration/CalibrationModule.hpp
+  - src/Telemetry/LiveFeed.hpp
+  - src/Upload/UploadRoutes.hpp
+  - test/test_native/test_cadence_sensor.cpp
+  - test/test_native/test_diagnostics_module.cpp
+  - test/test_native/test_diagnostics_routes.cpp
+  - test/test_native/test_ftms_server.cpp
+  - test/test_native/test_quadrature_generator.cpp
+  - test/test_native/test_recalibration.cpp
+  - test/test_native/test_ride_persistence.cpp
+  - test/test_native/test_session_manager.cpp
+  - test/test_native/test_strava_uploader.cpp
+  - test/test_native/test_upload_queue.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.584 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-26.6 — Enable test_build_src in env:native, remove all remaining Echenon .cpp unity-build includes, and audit PR-26 invariants
