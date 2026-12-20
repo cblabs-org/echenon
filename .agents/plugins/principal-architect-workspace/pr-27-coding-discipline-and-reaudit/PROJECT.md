@@ -26,10 +26,50 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 0d666fa610c54755579fb99171e98578d225bcc14e1e30474e9f8ff719e600f5
-status: PLANNED
-approved_at: null
+status: APPROVED
+approved_at: '2026-12-20T14:39:37.159836Z'
 github_pr: null
-work_orders: []
+work_orders:
+- id: WO-27.1
+  slug: wo1-remove-std-function
+  title: Replace all 11 stored std::function members with C function pointers + void*
+    ctx and apply PR-26 minor cleanups
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-27.2
+  slug: wo2-remove-arduino-string-and-hygiene
+  title: Eliminate all Arduino String usages, route facade includes via AppFoundation.h,
+    fix bare new, and remove containsKey
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-27.3
+  slug: wo3-house-style-batch-a
+  title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —
+    Batch A (lib/, Ble/, Sensors/, Telemetry/, main)
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-27.4
+  slug: wo4-house-style-batch-b
+  title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —
+    Batch B (Calibration/, Diagnostics/, Session/, Upload/)
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-27.5
+  slug: wo5-release-reaudit-and-docs
+  title: Run 10-dimension release audit and update release-audit-v1.0.0.md, SPEC.md,
+    README.md, and CHANGELOG.md
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-27 — Coding Discipline Sweep, House Style & v1.0.0 Release Re-Audit
@@ -92,5 +132,26 @@ Complete the remaining `framework-expert` coding-discipline (D2/D3) and house-st
 - Verification floor: `pio test -e native --verbose` + clean 3-env ESP32-S3 builds + hardware validation report + updated `docs/release-audit-v1.0.0.md`.
 
 ## 3. Implementation Plan & Work Order Breakdown
+
+### Execution Waves & Dependency DAG
+
+- **Wave 1:** `WO-27.1` (`standard`) — Convert all 11 stored `std::function` class members (`IntervalsIcuUploader`, `StravaUploader`, `WahooUploader`, `UploadQueue`, `SessionManager`) to C function pointers + `void* ctx` and fold in PR-26 Round 1 minor notes 2 & 4 (`IntervalsIcuUploader.cpp:330` cast guard, `RidePersistence.cpp:20` `__has_include` cleanup, `UploadTransport.hpp:25` doc phrasing).
+- **Wave 2:** `WO-27.2` (`standard`, depends on `WO-27.1`) — Eliminate all 32 Arduino `String` usages across `src/`, replace deprecated ArduinoJson v7 `containsKey` (`UploadRoutes.cpp:673,781`), fix bare `new` (`tools/ble-test/control-peripheral/src/main.cpp:107`), and route framework interface includes through `AppFoundation.h`.
+- **Wave 3 (disjoint parallel pair):**
+  - `WO-27.3` (`mechanical`, depends on `WO-27.2`) — House Style, `static constexpr const char* TAG`, interface-grouped `Exported` headers, Doxygen `/** @brief ... */`, and constant comments for **Batch A** (36 files: `lib/`, `src/Ble/`, `src/Sensors/`, `src/Telemetry/`, `src/main.cpp`).
+  - `WO-27.4` (`mechanical`, depends on `WO-27.2`) — Same sweep for **Batch B** (36 files: `src/Calibration/`, `src/Diagnostics/`, `src/Session/`, `src/Upload/`).
+- **PA Build & Hardware Gate (between Wave 3 and Wave 4):**
+  - Clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `-diag`, `-rig`) + `pio_size_report` via `pio-antigravity_pio` MCP.
+  - Rule 03 hardware verification on attached `ex3-waveshare-nano` (`/dev/cu.usbmodem1101`, `Espressif USB JTAG_serial debug unit`, `80:65:99:A0:DA:70`): `v0.3.0-beta.5 -> v0.3.0-beta.6` (open beta series, `--channel beta --tag --push`) → rebuild → flash → boot/portal/WS/BLE/DRAM/OTA checks.
+- **Wave 4:** `WO-27.5` (`standard`, depends on `WO-27.3`, `WO-27.4`) — Run fresh 10-dimension `framework-expert` release audit (disclosing upstream `release-audit-checks.sh` `framework/` exclusion defect and documented exemptions) and update `docs/release-audit-v1.0.0.md`, `SPEC.md`, `README.md`, and `CHANGELOG.md` (`## [Unreleased]`).
+
+### Key Pre-Flight Findings
+
+- **Baseline `lib/` + `src/` file count:** `72` C++ files (`19` in `lib/`, `53` in `src/`). All `72` already have SPDX headers; all `72` are missing `Exported` header blocks.
+- **Baseline `std::function`:** `11` stored class members across 5 headers + `2` transient stack-scoped parameter aliases in `lib/RideExport/TCXGenerator.hpp:24,31` (explicitly kept untouched per Charter scope and disclosed in the audit report).
+- **Baseline Arduino `String`:** `32` code hits across `CalibrationModule.cpp`, `CalibrationRig.hpp/.cpp`, `DiagnosticsRoutes.cpp`, `SignalLogger.cpp`, `LiveFeed.cpp`, `UploadRoutes.cpp`, and `SessionRoutes.cpp`.
+- **Baseline bare `new`:** `1` hit in `tools/ble-test/control-peripheral/src/main.cpp:107`.
+- **Hardware & Versioning:** `Espressif USB JTAG_serial debug unit` (`80:65:99:A0:DA:70`) detected on `/dev/cu.usbmodem1101`. `next_version.py --current` reports `v0.3.0-beta.5` -> `v0.3.0-beta.6` (open beta series; autonomous `--channel beta --tag --push` allowed per Rule 03).
+- **Standing User Approval:** Granted explicitly for `PR-27` autonomous execution (do NOT cut `v1.0.0`, do NOT pass `--new-series`, do NOT run `deploy_release.py`).
 
 ## 4. Outcome & Session Log
