@@ -7,6 +7,9 @@
  * Description: Compiled-in EX-3 default 32x31 power lookup table generated from 320-point sweep_20261024.csv.
  * Reference: Power table format concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Functions/Classes:
+ * - defaults::EX3_DEFAULT_POWER_TABLE: Compiled-in 32x31 EX-3 empirical power lookup grid (watts)
  */
 
 // AUTO-GENERATED from sweep_20261024.csv — do not edit manually.

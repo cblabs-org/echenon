@@ -5,6 +5,18 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Ble/HRSynthetic.hpp
  * Description: Synthetic 1 Hz sine-wave heart rate generator (60-120 BPM) for diagnostic builds without a BLE strap.
+ *
+ * Exported Classes:
+ * - HRSynthetic: Diagnostic synthetic 1 Hz heart rate publisher
+ *
+ *   Lifecycle:
+ *   - HRSynthetic() / ~HRSynthetic(): Default lifecycle
+ *
+ *   Own Public API:
+ *   - setEventBus():                  Attach EventBus for synthetic HrSample publishing
+ *
+ *   ITickable:
+ *   - tick():                         Publish 60-120 BPM sine-wave HrSample at 1 Hz
  */
 
 #ifdef WITH_HR_SYNTHETIC
@@ -24,15 +36,15 @@ namespace echenon {
  */
 class HRSynthetic : public ITickable {
 public:
-    /// Default constructor.
+    /** @brief Default constructor. */
     HRSynthetic() = default;
-    /// Default destructor.
+    /** @brief Default destructor. */
     ~HRSynthetic() override = default;
 
-    /// Attach the framework EventBus used to publish synthetic HrSample events.
+    /** @brief Attach the framework EventBus used to publish synthetic HrSample events. */
     void setEventBus(EventBus* bus) { _bus = bus; }
 
-    /// Publish a synthetic 60-120 BPM HrSample on HR_TOPIC at 1 Hz.
+    /** @brief Publish a synthetic 60-120 BPM HrSample on HR_TOPIC at 1 Hz. */
     void tick(uint32_t currentMillis) override;
 
 private:

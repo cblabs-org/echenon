@@ -5,6 +5,15 @@
  * Description: Implementation of resistance level, potentiometer wiper, and Peloton equivalence conversions.
  * Reference: Resistance scale mapping concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Functions/Classes:
+ * - LevelMapping::wiperToLevel():      Convert wiper ADC count to continuous Echelon level
+ * - LevelMapping::levelToInternal():   Convert continuous level to internal scale [0..255]
+ * - LevelMapping::internalToEchelon(): Convert internal scale to discrete Echelon level [1..32]
+ * - LevelMapping::echelonToInternal(): Convert discrete Echelon level to internal scale [0..255]
+ * - LevelMapping::wiperToEchelon():    Convert wiper ADC count to discrete Echelon level [1..32]
+ * - LevelMapping::wiperToInternal():   Convert wiper ADC count to internal scale [0..255]
+ * - LevelMapping::internalToPeloton(): Convert internal scale to Peloton 0-100 equivalence
  */
 
 #include "PowerModel/LevelMapping.hpp"

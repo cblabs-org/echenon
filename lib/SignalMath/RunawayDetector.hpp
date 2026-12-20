@@ -5,6 +5,16 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/SignalMath/RunawayDetector.hpp
  * Description: Edge-triggered detector for out-of-range stock resistance potentiometer runaway conditions.
+ *
+ * Exported Functions/Classes:
+ * - RunawayDetector: Edge-triggered out-of-range potentiometer runaway detector
+ *   - setTimeoutSeconds():     Configure out-of-range timeout threshold (seconds)
+ *   - getTimeoutSeconds():     Return configured timeout threshold (seconds)
+ *   - tick():                  Advance detector with current timestamp and filtered wiper
+ *   - isRunaway():             Return true while currently in runaway state
+ *   - wasTriggered():          Return latched flag set once runaway occurred
+ *   - getRunawayDurationMs():  Return elapsed out-of-range duration (ms)
+ *   - reset():                 Clear runaway state and latched trigger flag
  */
 
 #include <cstdint>
@@ -31,26 +41,32 @@ public:
     static constexpr uint16_t RANGE_MIN = 165;  ///< Lower working-range ADC bound
     static constexpr uint16_t RANGE_MAX = 1327; ///< Upper working-range ADC bound
 
+    /** @brief Default constructor. */
     RunawayDetector() = default;
 
     // --- Configuration ---
-    /// Set the out-of-range duration threshold in seconds before flagging runaway.
+    /** @brief Set the out-of-range duration threshold in seconds before flagging runaway. */
     void setTimeoutSeconds(uint16_t seconds);
-    /// Return the configured out-of-range timeout in seconds.
+    /** @brief Return the configured out-of-range timeout in seconds. */
     uint16_t getTimeoutSeconds() const;
 
     // --- Tick ---
-    /// Called every tick with the current filtered wiper count and millis.
-    /// Returns true if a runaway was just detected (transition edge).
+    /**
+     * @brief Advance runaway tracking with the current filtered wiper count and millis.
+     * @return true only on the first detection tick (transition edge).
+     */
     bool tick(uint32_t currentMillis, uint16_t filteredWiper);
 
     // --- State Queries ---
-    bool isRunaway() const;              ///< Currently in runaway state
-    bool wasTriggered() const;           ///< Latched: has been triggered since last reset()
-    uint32_t getRunawayDurationMs() const; ///< How long in out-of-range state (0 if in range)
+    /** @brief Return true if currently in runaway state. */
+    bool isRunaway() const;
+    /** @brief Return latched flag indicating runaway triggered since last reset(). */
+    bool wasTriggered() const;
+    /** @brief Return how long the wiper has been out of range in ms (0 if in range). */
+    uint32_t getRunawayDurationMs() const;
 
     // --- Reset ---
-    /// Clears all state including the latched wasTriggered flag.
+    /** @brief Clear all state including the latched wasTriggered flag. */
     void reset();
 
 private:

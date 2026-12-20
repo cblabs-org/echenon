@@ -5,6 +5,21 @@
  * Description: Implementation of the FTMS v1.0 read-only BLE GATT service provider, 2 Hz packet notifier, and EMA power smoother.
  * Reference: BLE FTMS GATT service structure references MIT-licensed prior art
  *            (jamesjmtaylor/esp32-ftms-server, dbsqp/bluetooth-reebok-57e, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Classes:
+ * - FTMSServer: Implements FTMS 0x1826 GATT service, 2 Hz notification loop, and EMA power smoothing
+ *
+ *   Lifecycle:
+ *   - FTMSServer() / ~FTMSServer() / begin() / end(): Manage EventBus HR subscription
+ *
+ *   Own Public API:
+ *   - getEffectiveHrBpm() / updateTelemetry() / setPowerSmoothingWindow() / getLastPacket()
+ *
+ *   ITickable:
+ *   - tick(): Encode and notify 11-byte 0x2AD2 Indoor Bike Data at 2 Hz
+ *
+ *   IBLEServiceProvider (WITH_BLE):
+ *   - registerServices() / contributeAdvertising()
  */
 
 #include "Ble/FTMSServer.hpp"
@@ -39,7 +54,7 @@ extern uint32_t millis();
 #endif
 
 namespace {
-constexpr const char* FTMS_TAG = "FTMSServer";
+static constexpr const char* TAG = "FTMSServer";
 } // anonymous namespace
 
 namespace echenon {
@@ -54,14 +69,14 @@ FTMSServer::~FTMSServer() {
 void FTMSServer::begin() {
     _eventBus.subscribe(echenon::HR_TOPIC, FTMSServer::onHrEvent, this);
 #if defined(ESP_PLATFORM)
-    ESP_LOGI(FTMS_TAG, "FTMSServer started — subscribed to HR topic");
+    ESP_LOGI(TAG, "FTMSServer started — subscribed to HR topic");
 #endif
 }
 
 void FTMSServer::end() {
     _eventBus.unsubscribe(echenon::HR_TOPIC, FTMSServer::onHrEvent, this);
 #if defined(ESP_PLATFORM)
-    ESP_LOGI(FTMS_TAG, "FTMSServer stopped — unsubscribed from HR topic");
+    ESP_LOGI(TAG, "FTMSServer stopped — unsubscribed from HR topic");
 #endif
 }
 
@@ -158,13 +173,13 @@ void FTMSServer::getLastPacket(uint8_t out[11]) const {
 
 bool FTMSServer::registerServices(NimBLEServer& server) {
 #if defined(ESP_PLATFORM)
-    ESP_LOGI(FTMS_TAG, "Registering FTMS Service (0x1826)...");
+    ESP_LOGI(TAG, "Registering FTMS Service (0x1826)...");
 
     _server = &server;
 
     NimBLEService* pSvc = server.createService(NimBLEUUID((uint16_t)0x1826));
     if (!pSvc) {
-        ESP_LOGE(FTMS_TAG, "Failed to create FTMS service (0x1826)");
+        ESP_LOGE(TAG, "Failed to create FTMS service (0x1826)");
         return false;
     }
 
@@ -174,7 +189,7 @@ bool FTMSServer::registerServices(NimBLEServer& server) {
         NIMBLE_PROPERTY::READ
     );
     if (!_featureChar) {
-        ESP_LOGE(FTMS_TAG, "Failed to create Feature characteristic (0x2ACC)");
+        ESP_LOGE(TAG, "Failed to create Feature characteristic (0x2ACC)");
         return false;
     }
     uint8_t featureBuf[FTMS_FEATURE_PACKET_SIZE];
@@ -187,7 +202,7 @@ bool FTMSServer::registerServices(NimBLEServer& server) {
         NIMBLE_PROPERTY::NOTIFY
     );
     if (!_bikeDataChar) {
-        ESP_LOGE(FTMS_TAG, "Failed to create Indoor Bike Data characteristic (0x2AD2)");
+        ESP_LOGE(TAG, "Failed to create Indoor Bike Data characteristic (0x2AD2)");
         return false;
     }
     uint8_t zeroed[FTMS_INDOOR_BIKE_PACKET_SIZE] = {};
@@ -220,11 +235,11 @@ bool FTMSServer::registerServices(NimBLEServer& server) {
     );
     if (cpChar) {
         cpChar->setCallbacks(&s_stubCpCallbacks);
-        ESP_LOGI(FTMS_TAG, "Stub Control Point (0x2AD9) registered");
+        ESP_LOGI(TAG, "Stub Control Point (0x2AD9) registered");
     }
 #endif
 
-    ESP_LOGI(FTMS_TAG, "FTMS Service (0x1826) registered successfully");
+    ESP_LOGI(TAG, "FTMS Service (0x1826) registered successfully");
     return true;
 #else
     (void)server;

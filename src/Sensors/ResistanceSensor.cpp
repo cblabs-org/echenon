@@ -3,6 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Sensors/ResistanceSensor.cpp
  * Description: Implementation of the potentiometer ADC resistance sensor and EMA filter.
+ *
+ * Exported Classes:
+ * - ResistanceSensor: Implements potentiometer ADC sampling and EMA smoothing
+ *   - ResistanceSensor() / begin() / tick()
+ *   - getFilteredWiper() / isInWorkingRange()
+ *   - injectSample() / reset()
  */
 
 #include "Sensors/ResistanceSensor.hpp"

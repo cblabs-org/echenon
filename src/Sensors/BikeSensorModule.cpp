@@ -3,6 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Sensors/BikeSensorModule.cpp
  * Description: Implementation of BikeSensorModule lifecycle, tick loop, runaway alerts, and telemetry fan-out.
+ *
+ * Exported Classes:
+ * - BikeSensorModule: Implements sensor initialization, level conversion, runaway checks, and peer fan-out
+ *
+ *   Lifecycle:
+ *   - begin(): Initialize cadence/resistance sensors and load default power model
+ *
+ *   Own Public API:
+ *   - getNormalizedPosition() / getContinuousLevel() / getEchelonLevel() / getInternalLevel()
+ *
+ *   ITickable:
+ *   - tick(): Advance sensors, compute power, check runaway, and push telemetry to peers
  */
 
 #include "Sensors/BikeSensorModule.hpp"
@@ -38,7 +50,7 @@
 #endif
 
 #ifndef UNIT_TEST
-static const char* TAG = "BikeSensorModule";
+static constexpr const char* TAG = "BikeSensorModule";
 #endif
 
 namespace echenon {

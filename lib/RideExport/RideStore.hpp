@@ -5,6 +5,36 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/RideExport/RideStore.hpp
  * Description: PSRAM-backed 1 Hz ride sample storage with 30 s LittleFS crash recovery checkpoints and 5-ride history ring (SPEC.md §5.3, §9.2–§9.3).
+ *
+ * Exported Functions/Classes:
+ * - RIDE_FLAG_*:               Bit flags for RideRecord (HR valid, resistance calibrated, pause boundary)
+ * - RideRecord:                Packed 8-byte 1 Hz telemetry sample record
+ * - RideSummary:               Aggregate summary statistics for a ride session
+ * - RIDE_FILE_MAGIC / VERSION: Binary ride file header magic ("ECHR") and format version
+ * - RIDE_HEADER_FLAG_*:        Header flags (NTP valid, finalized)
+ * - RideFileHeader:            Packed 16-byte binary header for checkpoint and ride files
+ * - IRideFileSystem:           Abstract filesystem interface (LittleFS vs in-memory test backend)
+ * - InMemoryRideFileSystem:    In-memory IRideFileSystem implementation for native tests
+ *
+ *   IRideFileSystem:
+ *   - exists() / remove() / mkdir():         Query, delete, or create paths
+ *   - writeFile() / appendFile() / readFile(): File content I/O
+ *   - fileSize() / listDir():                Metadata and directory listing
+ *
+ *   Own Public API:
+ *   - clear() / files():                     Reset or inspect stored in-memory files
+ * - RideStore:                 PSRAM-backed 1 Hz ride recorder with crash recovery
+ *   - begin() / end():                       Allocate/free PSRAM sample buffer and load index
+ *   - setFileSystem() / fileSystem():        Override or access backing IRideFileSystem
+ *   - beginSession() / startNewSession():    Start a new active ride recording session
+ *   - appendRecord() / flushCheckpoint():    Append 1 Hz samples and checkpoint deltas
+ *   - updateStartEpoch():                    Update or back-compute SNTP session start epoch
+ *   - trimTrailingZeroCadence() / trimTrailingZeros(): Trim trailing coasting records
+ *   - finalizeSession():                     Persist finalized ride file, enforce 5-ride FIFO, save index
+ *   - clearActiveSession() / discardSession(): Clear active session or delete stored ride
+ *   - recoverInterruptedSession():           Recover checkpointed session meeting minimum length
+ *   - loadStoredRide() / findStoredRide():   Load ride records or look up stored summary
+ *   - getRideFilePath() / formatRidePath() / getRideTcxGzPath(): Canonical ride file paths
  */
 
 #include "PowerModel/LevelMapping.hpp"
@@ -39,14 +69,14 @@ struct __attribute__((packed)) RideRecord {
     uint8_t  internal_resistance;     ///< Canonical 0..254 = round(254 * pTilde), 255 = UNCALIBRATED
     uint8_t  flags;                   ///< bit 0: hr_valid, bit 1: resistance_calibrated, bit 2: pause_boundary
 
-    /// Normalized cam position p_tilde in [0.0, 1.0] (0.0f when UNCALIBRATED = 255).
+    /** @brief Normalized cam position p_tilde in [0.0, 1.0] (0.0f when UNCALIBRATED = 255). */
     float normalizedResistance() const {
         return internal_resistance <= 254
             ? static_cast<float>(internal_resistance) / 254.0f
             : 0.0f;
     }
 
-    /// Reconstruct Echelon display level 1..32 (returns 0 if UNCALIBRATED = 255).
+    /** @brief Reconstruct Echelon display level 1..32 (returns 0 if UNCALIBRATED = 255). */
     uint8_t echelonLevel() const {
         if (internal_resistance == LevelMapping::INTERNAL_RESISTANCE_UNCALIBRATED) {
             return 0;
@@ -54,16 +84,16 @@ struct __attribute__((packed)) RideRecord {
         return LevelMapping::internalToEchelon(internal_resistance);
     }
 
-    /// Reconstruct Peloton 0..100 power-equivalence level (returns 0 if UNCALIBRATED = 255).
+    /** @brief Reconstruct Peloton 0..100 power-equivalence level (returns 0 if UNCALIBRATED = 255). */
     uint8_t pelotonLevel() const {
         return LevelMapping::internalToPeloton(internal_resistance);
     }
 
-    /// Return true if RIDE_FLAG_HR_VALID is set.
+    /** @brief Return true if RIDE_FLAG_HR_VALID is set. */
     bool isHrValid() const { return (flags & RIDE_FLAG_HR_VALID) != 0; }
-    /// Return true if RIDE_FLAG_RESISTANCE_CALIBRATED is set.
+    /** @brief Return true if RIDE_FLAG_RESISTANCE_CALIBRATED is set. */
     bool isResistanceCalibrated() const { return (flags & RIDE_FLAG_RESISTANCE_CALIBRATED) != 0; }
-    /// Return true if RIDE_FLAG_PAUSE_BOUNDARY is set.
+    /** @brief Return true if RIDE_FLAG_PAUSE_BOUNDARY is set. */
     bool isPauseBoundary() const { return (flags & RIDE_FLAG_PAUSE_BOUNDARY) != 0; }
 };
 static_assert(sizeof(RideRecord) == 8, "RideRecord must be 8 bytes");
@@ -120,27 +150,28 @@ static_assert(sizeof(RideFileHeader) == 16, "RideFileHeader must be 16 bytes");
  */
 class IRideFileSystem {
 public:
+    /** @brief Virtual destructor. */
     virtual ~IRideFileSystem() = default;
-    /// Return true if file or directory exists at path.
+    /** @brief Return true if file or directory exists at path. */
     virtual bool exists(const char* path) const = 0;
-    /// Delete file at path; return true on success.
+    /** @brief Delete file at path; return true on success. */
     virtual bool remove(const char* path) = 0;
-    /// Create directory at path (idempotent).
+    /** @brief Create directory at path (idempotent). */
     virtual bool mkdir(const char* path) = 0;
-    /// Overwrite file at path with data bytes.
+    /** @brief Overwrite file at path with data bytes. */
     virtual bool writeFile(const char* path, const uint8_t* data, size_t len) = 0;
-    /// Append data bytes to file at path.
+    /** @brief Append data bytes to file at path. */
     virtual bool appendFile(const char* path, const uint8_t* data, size_t len) = 0;
-    /// Read entire file at path into out vector.
+    /** @brief Read entire file at path into out vector. */
     virtual bool readFile(const char* path, std::vector<uint8_t>& out) const = 0;
-    /// Return file size in bytes (0 if absent).
+    /** @brief Return file size in bytes (0 if absent). */
     virtual size_t fileSize(const char* path) const = 0;
-    /// List filenames (not full paths) in a directory. Returns false if dir doesn't exist.
+    /** @brief List filenames (not full paths) in a directory. Returns false if dir doesn't exist. */
     virtual bool listDir(const char* dirPath, std::vector<std::string>& out) const = 0;
 
-    /// Convenience std::string overload for exists().
+    /** @brief Convenience std::string overload for exists(). */
     bool exists(const std::string& path) const { return exists(path.c_str()); }
-    /// Convenience std::string overload for remove().
+    /** @brief Convenience std::string overload for remove(). */
     bool remove(const std::string& path) { return remove(path.c_str()); }
 };
 
@@ -151,26 +182,26 @@ class InMemoryRideFileSystem : public IRideFileSystem {
 public:
     using IRideFileSystem::exists;
     using IRideFileSystem::remove;
-    /// Return true if path exists in the in-memory map.
+    /** @brief Return true if path exists in the in-memory map. */
     bool exists(const char* path) const override;
-    /// Remove path from the in-memory map.
+    /** @brief Remove path from the in-memory map. */
     bool remove(const char* path) override;
-    /// No-op directory creation (always returns true).
+    /** @brief No-op directory creation (always returns true). */
     bool mkdir(const char* path) override;
-    /// Store data bytes at path in memory.
+    /** @brief Store data bytes at path in memory. */
     bool writeFile(const char* path, const uint8_t* data, size_t len) override;
-    /// Append data bytes to path in memory.
+    /** @brief Append data bytes to path in memory. */
     bool appendFile(const char* path, const uint8_t* data, size_t len) override;
-    /// Read bytes at path into out.
+    /** @brief Read bytes at path into out. */
     bool readFile(const char* path, std::vector<uint8_t>& out) const override;
-    /// Return stored byte length at path.
+    /** @brief Return stored byte length at path. */
     size_t fileSize(const char* path) const override;
-    /// List direct child filenames under dirPath.
+    /** @brief List direct child filenames under dirPath. */
     bool listDir(const char* dirPath, std::vector<std::string>& out) const override;
 
-    /// Clear all stored in-memory files.
+    /** @brief Clear all stored in-memory files. */
     void clear() { _files.clear(); }
-    /// Return read-only map of all stored in-memory files.
+    /** @brief Return read-only map of all stored in-memory files. */
     const std::map<std::string, std::vector<uint8_t>>& files() const { return _files; }
 
 private:
@@ -198,101 +229,101 @@ public:
     static constexpr const char* RIDES_DIR              = "/rides";            ///< Directory for finalized ride files
     static constexpr const char* RIDES_INDEX_PATH       = "/rides/index.bin";  ///< Persisted 5-ride RideSummary index
 
-    /// Construct RideStore using customFs (or LittleFS/InMemory default when nullptr).
+    /** @brief Construct RideStore using customFs (or LittleFS/InMemory default when nullptr). */
     explicit RideStore(IRideFileSystem* customFs = nullptr);
-    /// Release PSRAM buffer on destruction.
+    /** @brief Release PSRAM buffer on destruction. */
     ~RideStore();
 
     RideStore(const RideStore&) = delete;
     RideStore& operator=(const RideStore&) = delete;
 
     // --- Lifecycle ---
-    /// Allocate PSRAM sample buffer and load stored rides index from filesystem.
+    /** @brief Allocate PSRAM sample buffer and load stored rides index from filesystem. */
     bool begin();
-    /// Free PSRAM sample buffer and reset active session state.
+    /** @brief Free PSRAM sample buffer and reset active session state. */
     void end();
-    /// Return true if the PSRAM sample buffer is allocated.
+    /** @brief Return true if the PSRAM sample buffer is allocated. */
     bool isAllocated() const { return _buffer != nullptr; }
 
-    /// Override the backing IRideFileSystem (falls back to platform default if nullptr).
+    /** @brief Override the backing IRideFileSystem (falls back to platform default if nullptr). */
     void setFileSystem(IRideFileSystem* fs);
-    /// Return mutable reference to active IRideFileSystem.
+    /** @brief Return mutable reference to active IRideFileSystem. */
     IRideFileSystem& fileSystem() { return *_fs; }
-    /// Return const reference to active IRideFileSystem.
+    /** @brief Return const reference to active IRideFileSystem. */
     const IRideFileSystem& fileSystem() const { return *_fs; }
-    /// Return reference to internal default InMemoryRideFileSystem.
+    /** @brief Return reference to internal default InMemoryRideFileSystem. */
     InMemoryRideFileSystem& memoryFileSystem() { return _defaultMemFs; }
 
     // --- Active Session Operations ---
-    /// Start a new active session with auto-assigned session_id.
+    /** @brief Start a new active session with auto-assigned session_id. */
     bool beginSession(uint32_t start_epoch_s = 0);
-    /// Start a new active session with explicit session_id, start_epoch_s, and ntp_valid flag.
+    /** @brief Start a new active session with explicit session_id, start_epoch_s, and ntp_valid flag. */
     bool startNewSession(uint32_t session_id, uint32_t start_epoch_s, bool ntp_valid);
-    /// Append one 1 Hz RideRecord and trigger checkpoint flush every 30 records.
+    /** @brief Append one 1 Hz RideRecord and trigger checkpoint flush every 30 records. */
     bool appendRecord(const RideRecord& record);
-    /// Write or append uncheckpointed records to ACTIVE_CHECKPOINT_PATH.
+    /** @brief Write or append uncheckpointed records to ACTIVE_CHECKPOINT_PATH. */
     bool flushCheckpoint();
-    /// Update start_epoch_s and rewrite checkpoint header if already written.
+    /** @brief Update start_epoch_s and rewrite checkpoint header if already written. */
     void updateStartEpoch(uint32_t start_epoch_s, bool ntp_valid = true);
-    /// Back-compute start_epoch_s from current SNTP epoch and elapsed_s once valid.
+    /** @brief Back-compute start_epoch_s from current SNTP epoch and elapsed_s once valid. */
     void updateStartEpoch(uint32_t now_epoch_s, uint32_t elapsed_s);
-    /// Trim trailing zero-cadence records (up to trim_seconds) and recompute summary.
+    /** @brief Trim trailing zero-cadence records (up to trim_seconds) and recompute summary. */
     uint16_t trimTrailingZeroCadence(uint16_t trim_seconds = 0xFFFFu);
-    /// Alias for trimTrailingZeroCadence().
+    /** @brief Alias for trimTrailingZeroCadence(). */
     uint16_t trimTrailingZeros(uint16_t trim_seconds = 0xFFFFu) {
         return trimTrailingZeroCadence(trim_seconds);
     }
-    /// Finalize active session to `/rides/ride_<id>.bin`, evict FIFO > 5, and save index.
+    /** @brief Finalize active session to `/rides/ride_<id>.bin`, evict FIFO > 5, and save index. */
     bool finalizeSession();
-    /// Finalize active session and output the computed RideSummary.
+    /** @brief Finalize active session and output the computed RideSummary. */
     bool finalizeSession(RideSummary& out_summary);
-    /// Clear active session state and remove any checkpoint file without finalizing.
+    /** @brief Clear active session state and remove any checkpoint file without finalizing. */
     void clearActiveSession();
-    /// Alias for clearActiveSession().
+    /** @brief Alias for clearActiveSession(). */
     void discardSession();
 
     // --- Crash Recovery & Stored Ride Management ---
-    /// Recover an interrupted session from ACTIVE_CHECKPOINT_PATH if >= min_records.
+    /** @brief Recover an interrupted session from ACTIVE_CHECKPOINT_PATH if >= min_records. */
     bool recoverInterruptedSession(uint16_t min_records = DEFAULT_RECOVERY_MIN_RECORDS,
                                    RideSummary* out_summary = nullptr);
-    /// Discard active or stored session matching session_id and delete its files.
+    /** @brief Discard active or stored session matching session_id and delete its files. */
     bool discardSession(uint32_t session_id);
-    /// Load a stored ride's summary and 1 Hz records from filesystem.
+    /** @brief Load a stored ride's summary and 1 Hz records from filesystem. */
     bool loadStoredRide(uint32_t session_id,
                         RideSummary& out_summary,
                         std::vector<RideRecord>& out_records) const;
-    /// Find stored RideSummary by session_id (nullptr if not found).
+    /** @brief Find stored RideSummary by session_id (nullptr if not found). */
     const RideSummary* findStoredRide(uint32_t session_id) const;
 
     // --- Accessors ---
-    /// Return true while a ride session is active.
+    /** @brief Return true while a ride session is active. */
     bool isSessionActive() const { return _active; }
-    /// Return active session_id (0 if none).
+    /** @brief Return active session_id (0 if none). */
     uint32_t getActiveSessionId() const { return _summary.session_id; }
-    /// Return active session start Unix epoch (seconds).
+    /** @brief Return active session start Unix epoch (seconds). */
     uint32_t getStartEpochS() const { return _summary.start_epoch_s; }
-    /// Return raw pointer to PSRAM 1 Hz RideRecord buffer.
+    /** @brief Return raw pointer to PSRAM 1 Hz RideRecord buffer. */
     const RideRecord* getRecords() const { return _buffer; }
-    /// Return number of 1 Hz records in the active session.
+    /** @brief Return number of 1 Hz records in the active session. */
     uint16_t getRecordCount() const { return _recordCount; }
-    /// Return number of records persisted in the active checkpoint file.
+    /** @brief Return number of records persisted in the active checkpoint file. */
     uint16_t getCheckpointedCount() const { return _lastCheckpointedCount; }
-    /// Return total number of checkpoint flushes performed in the active session.
+    /** @brief Return total number of checkpoint flushes performed in the active session. */
     uint32_t getCheckpointFlushCount() const { return _checkpointFlushCount; }
-    /// Alias for getCheckpointFlushCount().
+    /** @brief Alias for getCheckpointFlushCount(). */
     uint32_t getCheckpointCount() const { return _checkpointFlushCount; }
-    /// Return summary for the active session.
+    /** @brief Return summary for the active session. */
     const RideSummary& getActiveSummary() const { return _summary; }
-    /// Return vector of completed rides in the 5-ride history ring.
+    /** @brief Return vector of completed rides in the 5-ride history ring. */
     const std::vector<RideSummary>& getStoredRides() const { return _storedRides; }
-    /// Alias for getStoredRides().
+    /** @brief Alias for getStoredRides(). */
     const std::vector<RideSummary>& getCompletedRides() const { return _storedRides; }
 
-    /// Format canonical `.bin` path for session_id.
+    /** @brief Format canonical `.bin` path for session_id. */
     static std::string getRideFilePath(uint32_t session_id);
-    /// Alias for getRideFilePath().
+    /** @brief Alias for getRideFilePath(). */
     static std::string formatRidePath(uint32_t session_id) { return getRideFilePath(session_id); }
-    /// Format canonical `.tcx.gz` path for session_id.
+    /** @brief Format canonical `.tcx.gz` path for session_id. */
     static std::string getRideTcxGzPath(uint32_t session_id);
 
 private:

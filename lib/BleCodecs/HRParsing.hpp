@@ -5,6 +5,10 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/BleCodecs/HRParsing.hpp
  * Description: Bluetooth SIG Heart Rate Measurement (0x2A37) notification payload parser.
+ *
+ * Exported Functions/Classes:
+ * - ParsedHrMeasurement: Decoded fields struct for 0x2A37 HR Measurement payloads
+ * - parse0x2A37():       Parse raw 0x2A37 notification bytes into ParsedHrMeasurement
  */
 
 #include <cstdint>

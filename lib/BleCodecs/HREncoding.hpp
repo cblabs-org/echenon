@@ -5,6 +5,10 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/BleCodecs/HREncoding.hpp
  * Description: Bluetooth SIG Heart Rate Measurement (0x2A37) payload encoder for BLE relay notifications.
+ *
+ * Exported Functions/Classes:
+ * - encode0x2A37(bpm, bodySensorLocation, out, outLen): Encode 2-byte 0x2A37 HR Measurement payload
+ * - encode0x2A37(bpm, out, outLen):                     Convenience overload omitting bodySensorLocation
  */
 
 #include <cstddef>

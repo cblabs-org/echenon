@@ -7,6 +7,21 @@
  * Description: 32x31 power lookup table data structure with CSV parsing and NVS binary serialisation.
  * Reference: Lookup table concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Functions/Classes:
+ * - POWER_TABLE_LEVELS:    Number of Echelon resistance levels (32)
+ * - POWER_TABLE_RPM_BINS:  Number of cadence bins (31)
+ * - POWER_TABLE_RPM_STEP:  Cadence bin spacing in RPM (5.0)
+ * - POWER_TABLE_RPM_MAX:   Maximum cadence bin value in RPM (150.0)
+ * - POWER_TABLE_MAGIC:     Binary format magic "POWT"
+ * - POWER_TABLE_VERSION:   Binary format version (1)
+ * - SERIALISED_TABLE_SIZE: Exact serialised byte size (2024)
+ * - PowerTableTier:        Table provenance tier enum (DEFAULT, SELECTED, RECALIBRATED)
+ * - PowerTable:            32x31 watts lookup table struct with CSV/binary I/O
+ *   - clear():             Reset watts grid, tier, and identifier
+ *   - parseCSV():          Parse 32-row CSV table blob
+ *   - serialise():         Serialise table to flat byte buffer for NVS
+ *   - deserialise():       Deserialise table from flat byte buffer
  */
 
 #include <cstdint>
@@ -31,7 +46,7 @@ constexpr size_t SERIALISED_TABLE_SIZE = 4 + 1 + 1 + 2 + 32 + (POWER_TABLE_LEVEL
 #ifdef DEFAULT
 #undef DEFAULT
 #endif
-/// Active power table provenance tier (SPEC §6.3).
+/** @brief Active power table provenance tier (SPEC §6.3). */
 enum class PowerTableTier : uint8_t {
     DEFAULT = 1,       ///< Compiled-in default
     SELECTED = 2,      ///< Selected built-in or custom CSV upload
@@ -50,7 +65,7 @@ struct PowerTable {
     PowerTableTier tier = PowerTableTier::DEFAULT;                 ///< Provenance tier of this table
     char id[32] = "";   ///< Null-terminated table identifier string (e.g. "ex3-default")
 
-    /// Reset all watts to 0, tier to DEFAULT, and clear id.
+    /** @brief Reset all watts to 0, tier to DEFAULT, and clear id. */
     void clear() {
         for (int l = 0; l < POWER_TABLE_LEVELS; ++l) {
             for (int r = 0; r < POWER_TABLE_RPM_BINS; ++r) {
@@ -61,7 +76,7 @@ struct PowerTable {
         id[0] = '\0';
     }
 
-    /// Parse from CSV blob (level,rpm_0,rpm_5,...,rpm_150 format); return true on success.
+    /** @brief Parse from CSV blob (level,rpm_0,rpm_5,...,rpm_150 format); return true on success. */
     bool parseCSV(const char* csvData, size_t length) {
         if (!csvData || length == 0) {
             return false;
@@ -162,7 +177,7 @@ struct PowerTable {
         return false;
     }
 
-    /// Serialise table into a flat byte buffer for NVS storage; return bytes written or 0 on error.
+    /** @brief Serialise table into a flat byte buffer for NVS storage; return bytes written or 0 on error. */
     size_t serialise(uint8_t* buf, size_t bufLen) const {
         if (!buf || bufLen < SERIALISED_TABLE_SIZE) {
             return 0;
@@ -202,7 +217,7 @@ struct PowerTable {
         return offset;
     }
 
-    /// Deserialise table from a flat byte buffer; return true if magic, version, and size match.
+    /** @brief Deserialise table from a flat byte buffer; return true if magic, version, and size match. */
     bool deserialise(const uint8_t* buf, size_t bufLen) {
         if (!buf || bufLen < SERIALISED_TABLE_SIZE) {
             return false;

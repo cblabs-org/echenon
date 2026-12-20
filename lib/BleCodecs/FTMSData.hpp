@@ -7,6 +7,20 @@
  * Description: FTMS v1.0 binary packet encoder (0x2ACC Feature and 0x2AD2 Indoor Bike Data) — pure C++ header, no BLE dependency.
  * Reference: BLE FTMS GATT service structure references MIT-licensed prior art
  *            (jamesjmtaylor/esp32-ftms-server, dbsqp/bluetooth-reebok-57e, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Functions/Classes:
+ * - FTMS_SERVICE_UUID:              FTMS GATT service UUID (0x1826)
+ * - FTMS_FEATURE_CHAR_UUID:         Fitness Machine Feature characteristic UUID (0x2ACC)
+ * - FTMS_INDOOR_BIKE_DATA_UUID:     Indoor Bike Data characteristic UUID (0x2AD2)
+ * - FTMS_CONTROL_POINT_UUID:        Fitness Machine Control Point UUID (0x2AD9)
+ * - FTMS_MACHINE_FEATURES_V1:       v1 supported fitness machine features bitmask
+ * - FTMS_TARGET_FEATURES_V1:        v1 target setting features bitmask (read-only)
+ * - FTMS_INDOOR_BIKE_FLAGS_V1:      v1 Indoor Bike Data flags field (0x0264)
+ * - FTMS_FEATURE_PACKET_SIZE:       Encoded byte length of 0x2ACC payload (8)
+ * - FTMS_INDOOR_BIKE_PACKET_SIZE:   Encoded byte length of 0x2AD2 payload (11)
+ * - IndoorBikeTelemetry:            Telemetry snapshot struct for 0x2AD2 encoding
+ * - encodeFitnessMachineFeature():  Encode 8-byte 0x2ACC Fitness Machine Feature payload
+ * - encodeIndoorBikeData():         Encode 11-byte 0x2AD2 Indoor Bike Data notification
  */
 
 #include <cstdint>
@@ -20,25 +34,20 @@ namespace echenon {
 // FTMS UUID & Feature Constants (SPEC §7.2–§7.4)
 // =========================================================================
 
-/// FTMS Service UUID (Bluetooth SIG assigned)
-constexpr uint16_t FTMS_SERVICE_UUID          = 0x1826;
-/// Fitness Machine Feature characteristic UUID
-constexpr uint16_t FTMS_FEATURE_CHAR_UUID     = 0x2ACC;
-/// Indoor Bike Data characteristic UUID
-constexpr uint16_t FTMS_INDOOR_BIKE_DATA_UUID = 0x2AD2;
-/// Fitness Machine Control Point characteristic UUID
-constexpr uint16_t FTMS_CONTROL_POINT_UUID    = 0x2AD9;
+constexpr uint16_t FTMS_SERVICE_UUID          = 0x1826;      // FTMS Service UUID (Bluetooth SIG assigned)
+constexpr uint16_t FTMS_FEATURE_CHAR_UUID     = 0x2ACC;      // Fitness Machine Feature characteristic UUID
+constexpr uint16_t FTMS_INDOOR_BIKE_DATA_UUID = 0x2AD2;      // Indoor Bike Data characteristic UUID
+constexpr uint16_t FTMS_CONTROL_POINT_UUID    = 0x2AD9;      // Fitness Machine Control Point characteristic UUID
 
 /// Fitness Machine Features bitmask (v1: Cadence | Resistance | HR | Power)
 /// Bit 1: Average Speed, Bit 7: Resistance Level, Bit 10: Heart Rate, Bit 14: Power
-constexpr uint32_t FTMS_MACHINE_FEATURES_V1   = 0x00004482u;
-/// Target Setting Features (v1: read-only, no targets)
-constexpr uint32_t FTMS_TARGET_FEATURES_V1    = 0x00000000u;
+constexpr uint32_t FTMS_MACHINE_FEATURES_V1   = 0x00004482u; // v1 machine features bitmask
+constexpr uint32_t FTMS_TARGET_FEATURES_V1    = 0x00000000u; // v1 target setting features (read-only, no targets)
 
 /// Indoor Bike Data flags for v1 packet layout:
 /// Bit 0 = 0 (Instantaneous Speed present), Bit 2 = 1 (Cadence),
 /// Bit 5 = 1 (Resistance Level), Bit 6 = 1 (Power), Bit 9 = 1 (Heart Rate)
-constexpr uint16_t FTMS_INDOOR_BIKE_FLAGS_V1  = 0x0264u;
+constexpr uint16_t FTMS_INDOOR_BIKE_FLAGS_V1  = 0x0264u;     // v1 Indoor Bike Data flags bitmask
 
 constexpr size_t FTMS_FEATURE_PACKET_SIZE     = 8;  ///< Fixed byte length of 0x2ACC Fitness Machine Feature payload
 constexpr size_t FTMS_INDOOR_BIKE_PACKET_SIZE = 11; ///< Fixed byte length of 0x2AD2 Indoor Bike Data v1 payload
@@ -47,7 +56,7 @@ constexpr size_t FTMS_INDOOR_BIKE_PACKET_SIZE = 11; ///< Fixed byte length of 0x
 // Telemetry Data Structure
 // =========================================================================
 
-/// Telemetry snapshot for encoding into FTMS Indoor Bike Data (0x2AD2).
+/** @brief Telemetry snapshot for encoding into FTMS Indoor Bike Data (0x2AD2). */
 struct IndoorBikeTelemetry {
     float   speed_kph           = 0.0f;   ///< Virtual road speed (km/h)
     float   cadence_rpm         = 0.0f;   ///< Instantaneous cadence (RPM)
@@ -60,10 +69,12 @@ struct IndoorBikeTelemetry {
 // Packet Encoding Functions
 // =========================================================================
 
-/// Encode the 8-byte Fitness Machine Feature characteristic value.
-/// @param out   Output buffer (must be at least 8 bytes)
-/// @param machine_features  Machine features bitmask (default: v1)
-/// @param target_features   Target setting features bitmask (default: 0)
+/**
+ * @brief Encode the 8-byte Fitness Machine Feature characteristic value.
+ * @param out              Output buffer (must be at least 8 bytes).
+ * @param machine_features Machine features bitmask (default: v1).
+ * @param target_features  Target setting features bitmask (default: 0).
+ */
 inline void encodeFitnessMachineFeature(
     uint8_t out[8],
     uint32_t machine_features = FTMS_MACHINE_FEATURES_V1,
@@ -79,10 +90,12 @@ inline void encodeFitnessMachineFeature(
     out[7] = static_cast<uint8_t>((target_features >> 24) & 0xFF);
 }
 
-/// Encode the 11-byte Indoor Bike Data characteristic notification value.
-/// @param t     Telemetry snapshot to encode
-/// @param out   Output buffer (must be at least 11 bytes)
-/// @return      Always returns 11 (the encoded packet size)
+/**
+ * @brief Encode the 11-byte Indoor Bike Data characteristic notification value.
+ * @param t   Telemetry snapshot to encode.
+ * @param out Output buffer (must be at least 11 bytes).
+ * @return Always returns 11 (the encoded packet size).
+ */
 inline size_t encodeIndoorBikeData(const IndoorBikeTelemetry& t, uint8_t out[11]) {
     // Bytes 0..1: Flags = 0x0264
     const uint16_t flags = FTMS_INDOOR_BIKE_FLAGS_V1;

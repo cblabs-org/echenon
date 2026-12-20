@@ -3,6 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Sensors/CadenceSensor.cpp
  * Description: Implementation of the reed-switch cadence sensor ISR, glitch filtering, and RPM calculation.
+ *
+ * Exported Classes:
+ * - CadenceSensor: Implements reed-switch ISR capture, glitch filter setup, hysteresis, and RPM computation
+ *   - CadenceSensor() / ~CadenceSensor() / begin() / tick()
+ *   - handleISR() / onFallingEdgeISR() / processHardwareState()
+ *   - injectPulse() / reset()
  */
 
 #include "Sensors/CadenceSensor.hpp"

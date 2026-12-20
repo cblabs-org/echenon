@@ -3,6 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Telemetry/LiveFeed.cpp
  * Description: Implementation of WebSocket telemetry JSON formatting, broadcast rate limiting, and IWebContributor routes.
+ *
+ * Exported Classes:
+ * - LiveFeed: Implements WebSocket telemetry broadcasting and /api/echenon/live endpoint
+ *
+ *   Own Public API:
+ *   - formatLiveFeedJson():              Format 14-field /ws/echenon/live JSON frame
+ *   - setIntervalMs() / getIntervalMs(): Configure or query broadcast interval (ms)
+ *   - setHandler() / setWebServerManager(): Bind WS handler and client LRU manager
+ *   - tick():                            Broadcast core, extended, or full telemetry frames
+ *
+ *   IWebContributor:
+ *   - registerRoutes() / registerTabs(): Register WS/HTTP routes and dashboard JS asset
  */
 
 #include "Telemetry/LiveFeed.hpp"
@@ -174,7 +186,7 @@ void LiveFeed::registerRoutes(PsychicHttpServer& server) {
 
             DecimationRow row;
             if (count > 0 && buf != nullptr) {
-                constexpr size_t kRideLogMax = SignalLogger::rideLogCapacity();
+                constexpr size_t kRideLogMax = SignalLogger::rideLogCapacity(); // Decimated ride log ring capacity
                 const size_t lastIdx = (head + kRideLogMax - 1) % kRideLogMax;
                 row = buf[lastIdx];
             } else {

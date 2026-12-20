@@ -3,6 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/main.cpp
  * Description: Application composition root, peer module registration, and Arduino setup/loop entry points.
+ *
+ * Exported Functions/Classes:
+ * - setup():               Arduino entry point wiring peer modules, BLE/FTMS/Session/Upload/OTA, and framework boot
+ * - loop():                Arduino main loop advancing app.tick(), epoch propagation, and SignalLogger tick
+ * - getValidEpoch():       Return SNTP-synced Unix epoch or 0 when unsynchronized
+ * - onSessionEndPersist(): Static EventBus callback persisting finalized rides (WITH_SESSION)
+ * - isRideActiveForOta():  Static OTA deferral veto callback during active rides/uploads (WITH_OTA)
+ * - preRebootForOta():     Static OTA pre-reboot hook flushing ride checkpoint and serial (WITH_OTA)
  */
 
 #include "AppFoundation.h"
@@ -122,8 +130,7 @@ static echenon::WahooUploader wahooUploader;
 static echenon::StravaUploader stravaUploader;
 #endif
 
-/// Valid SNTP epoch threshold (2023-11-15 approx.)
-static constexpr uint32_t VALID_EPOCH_THRESHOLD = 1700000000u;
+static constexpr uint32_t VALID_EPOCH_THRESHOLD = 1700000000u; // Valid SNTP epoch floor (~2023-11-15 UTC)
 
 /// Return current wall-clock epoch if NTP-synced, else 0.
 static uint32_t getValidEpoch() {

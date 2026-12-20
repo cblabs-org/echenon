@@ -5,6 +5,26 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/UploadCore/UploadTransport.hpp
  * Description: Pure host-testable secret store and HTTP transport abstractions shared by cloud uploaders.
+ *
+ * Exported Functions/Classes:
+ * - ISecretStore:            Abstract encrypted secret persistence interface
+ * - InMemorySecretStore:     In-memory ISecretStore implementation
+ *
+ *   ISecretStore:
+ *   - putSecret():           Persist secret value under key
+ *   - getSecret():           Retrieve secret value for key
+ *   - deleteSecret():        Delete secret entry for key
+ *
+ *   Own Public API:
+ *   - clear() / size():      Clear all entries or query stored count
+ * - HttpResponse:            HTTP response tuple struct (status, body, error)
+ * - MultipartUploadRequest:  Multipart/form-data upload request descriptor
+ * - IHttpClient:             Injectable HTTPS client transport interface
+ *   - postForm():            Execute form-urlencoded POST request
+ *   - postMultipart():       Execute Bearer-authenticated multipart POST upload
+ *   - getJson():             Execute Bearer-authenticated JSON GET request
+ *   - setTransportContext(): Optional hook receiving framework TLS client context
+ * - assembleMultipartBody(): Concatenate multipart header, file data, and footer
  */
 
 #include <cstddef>
@@ -29,12 +49,13 @@ namespace echenon {
  */
 class ISecretStore {
 public:
+    /** @brief Virtual destructor. */
     virtual ~ISecretStore() = default;
-    /// Persist secret value under key; return true on success.
+    /** @brief Persist secret value under key; return true on success. */
     virtual bool putSecret(const std::string& key, const std::string& value) = 0;
-    /// Retrieve secret value for key (empty string if absent).
+    /** @brief Retrieve secret value for key (empty string if absent). */
     virtual std::string getSecret(const std::string& key) const = 0;
-    /// Delete secret entry for key; return true on success.
+    /** @brief Delete secret entry for key; return true on success. */
     virtual bool deleteSecret(const std::string& key) = 0;
 };
 
@@ -44,28 +65,28 @@ public:
  */
 class InMemorySecretStore : public ISecretStore {
 public:
-    /// Store secret value under key in memory.
+    /** @brief Store secret value under key in memory. */
     bool putSecret(const std::string& key, const std::string& value) override {
         if (key.empty()) return false;
         _secrets[key] = value;
         return true;
     }
 
-    /// Retrieve secret value from in-memory map.
+    /** @brief Retrieve secret value from in-memory map. */
     std::string getSecret(const std::string& key) const override {
         auto it = _secrets.find(key);
         return (it != _secrets.end()) ? it->second : std::string{};
     }
 
-    /// Remove secret key from in-memory map.
+    /** @brief Remove secret key from in-memory map. */
     bool deleteSecret(const std::string& key) override {
         _secrets.erase(key);
         return true;
     }
 
-    /// Remove all stored secrets from memory.
+    /** @brief Remove all stored secrets from memory. */
     void clear() { _secrets.clear(); }
-    /// Return number of stored secret entries.
+    /** @brief Return number of stored secret entries. */
     size_t size() const { return _secrets.size(); }
 
 private:
@@ -76,14 +97,14 @@ private:
 // Injectable HTTP Transport Abstraction (TLS Cert Bundle on ESP32, Mock on Host)
 // =============================================================================
 
-/// HTTP client response tuple returned by IHttpClient transport methods.
+/** @brief HTTP client response tuple returned by IHttpClient transport methods. */
 struct HttpResponse {
     int         status_code = 0; ///< HTTP status code (<=0 on transport error)
     std::string body;            ///< Response payload body
     std::string error;           ///< Transport error description when status_code <= 0
 };
 
-/// Multipart/form-data upload descriptor built for Strava/Wahoo `.tcx.gz` uploads.
+/** @brief Multipart/form-data upload descriptor built for Strava/Wahoo `.tcx.gz` uploads. */
 struct MultipartUploadRequest {
     std::string          url;              ///< Target HTTPS upload endpoint URL
     std::string          bearer_token;     ///< OAuth2 Bearer access token
@@ -104,32 +125,33 @@ struct MultipartUploadRequest {
  */
 class IHttpClient {
 public:
+    /** @brief Virtual destructor. */
     virtual ~IHttpClient() = default;
 
-    /// Execute an application/x-www-form-urlencoded POST request.
+    /** @brief Execute an application/x-www-form-urlencoded POST request. */
     virtual HttpResponse postForm(
         const std::string& url,
         const std::string& form_body,
         uint32_t timeout_ms) = 0;
 
-    /// Execute a multipart/form-data file upload POST request with Bearer auth.
+    /** @brief Execute a multipart/form-data file upload POST request with Bearer auth. */
     virtual HttpResponse postMultipart(
         const MultipartUploadRequest& req,
         uint32_t timeout_ms) = 0;
 
-    /// Execute a GET request returning JSON with Bearer auth.
+    /** @brief Execute a GET request returning JSON with Bearer auth. */
     virtual HttpResponse getJson(
         const std::string& url,
         const std::string& bearer_token,
         uint32_t timeout_ms) = 0;
 
-    /// Optional hook to receive framework transport client (e.g. WiFiClientSecure*).
+    /** @brief Optional hook to receive framework transport client (e.g. WiFiClientSecure*). */
     virtual void setTransportContext(void* client_ctx) {
         (void)client_ctx;
     }
 };
 
-/// Concatenate multipart header, binary file payload, and closing footer into a single body string.
+/** @brief Concatenate multipart header, binary file payload, and closing footer into a single body string. */
 inline std::string assembleMultipartBody(const MultipartUploadRequest& req) {
     std::string body;
     body.reserve(req.multipart_header.size() + req.file_data.size() + req.multipart_footer.size());

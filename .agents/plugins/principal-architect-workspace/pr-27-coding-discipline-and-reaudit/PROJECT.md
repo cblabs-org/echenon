@@ -51,9 +51,9 @@ work_orders:
   title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —
     Batch A (lib/, Ble/, Sensors/, Telemetry/, main)
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 4641a46f262785527a775ae1d2e750854aa53361
 - id: WO-27.4
   slug: wo4-house-style-batch-b
   title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —

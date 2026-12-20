@@ -5,6 +5,25 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Telemetry/LiveFeed.hpp
  * Description: Rate-limited WebSocket telemetry broadcaster and IWebContributor for /ws/echenon/live and dashboard asset.
+ *
+ * Exported Classes:
+ * - LiveFeed: Rate-limited WebSocket broadcaster and HTTP live telemetry contributor
+ *
+ *   Lifecycle:
+ *   - LiveFeed() / ~LiveFeed():      Default lifecycle
+ *
+ *   Own Public API:
+ *   - formatLiveFeedJson():          Format 14-field /ws/echenon/live JSON telemetry frame
+ *   - setIntervalMs() / getIntervalMs(): Configure or query minimum broadcast interval (ms)
+ *   - setHandler() / setWebServerManager(): Bind WS handler and client LRU manager
+ *   - setAuthManager() / setBikeSensorModule() / setDiagnosticsModule(): Core peer injection
+ *   - setSessionManager() / setHRMClient() / setSignalLogger(): Optional peer injection
+ *   - seedBroadcastTime():           Seed last-broadcast timestamp for phase interleaving
+ *   - tick():                        Broadcast core, extended, or full telemetry JSON frames
+ *
+ *   IWebContributor:
+ *   - registerRoutes():              Register /ws/echenon/live, /echenon-dashboard.js, and /api/echenon/live
+ *   - registerTabs():                No-op tab registration hook
  */
 
 #include <cstddef>
@@ -44,13 +63,15 @@ class SignalLogger;
  */
 class LiveFeed : public IWebContributor {
 public:
+    /** @brief Default constructor. */
     LiveFeed() = default;
+    /** @brief Default destructor. */
     ~LiveFeed() override = default;
 
     // --- IWebContributor ---
-    /// Register `/ws/echenon/live` WebSocket endpoint and `/echenon-dashboard.js` portal asset.
+    /** @brief Register `/ws/echenon/live` WebSocket endpoint and `/echenon-dashboard.js` portal asset. */
     void registerRoutes(PsychicHttpServer& server) override;
-    /// No-op tab registration (dashboard tab is registered separately).
+    /** @brief No-op tab registration (dashboard tab is registered separately). */
     void registerTabs(ITabRegistry& registry) override;
 
     /**
@@ -72,44 +93,44 @@ public:
                                           uint32_t currentMillis,
                                           uint8_t hrBpm = 0);
 
-    /// Set the minimum broadcast interval in milliseconds (default 500 ms, ~2 Hz).
+    /** @brief Set the minimum broadcast interval in milliseconds (default 500 ms, ~2 Hz). */
     void setIntervalMs(uint32_t ms);
-    /// Return the configured broadcast interval in milliseconds.
+    /** @brief Return the configured broadcast interval in milliseconds. */
     uint32_t getIntervalMs() const;
 
 #ifndef UNIT_TEST
-    /// Set the PsychicWebSocketHandler (called during route registration).
+    /** @brief Set the PsychicWebSocketHandler (called during route registration). */
     void setHandler(PsychicWebSocketHandler* handler);
 
-    /// Set the WebServerManager used to refresh client LRU recency on active WS push.
+    /** @brief Set the WebServerManager used to refresh client LRU recency on active WS push. */
     void setWebServerManager(WebServerManager* webServer);
 
-    /// Inject the AuthManager for portal auth checks on GET /api/echenon/live.
+    /** @brief Inject the AuthManager for portal auth checks on GET /api/echenon/live. */
     void setAuthManager(AuthManager* authManager) { _authManager = authManager; }
-    /// Inject the BikeSensorModule providing live cadence, power, resistance, and runaway status.
+    /** @brief Inject the BikeSensorModule providing live cadence, power, resistance, and runaway status. */
     void setBikeSensorModule(BikeSensorModule* bikeSensors) { _bikeSensors = bikeSensors; }
-    /// Inject the optional DiagnosticsModule pointer.
+    /** @brief Inject the optional DiagnosticsModule pointer. */
     void setDiagnosticsModule(DiagnosticsModule* diagnostics) { _diagnostics = diagnostics; }
 
 #ifdef WITH_SESSION
-    /// Inject the optional SessionManager for session state and HR fallback.
+    /** @brief Inject the optional SessionManager for session state and HR fallback. */
     void setSessionManager(SessionManager* sessionManager) { _sessionManager = sessionManager; }
 #endif
 
 #ifdef WITH_BLE
-    /// Inject the optional HRMClient for live heart-rate BPM.
+    /** @brief Inject the optional HRMClient for live heart-rate BPM. */
     void setHRMClient(HRMClient* hrmClient) { _hrmClient = hrmClient; }
 #endif
 
 #ifdef WITH_SIGNAL_LOGGER
-    /// Inject the optional SignalLogger for decimated ADC channel snapshots.
+    /** @brief Inject the optional SignalLogger for decimated ADC channel snapshots. */
     void setSignalLogger(SignalLogger* signalLogger) { _signalLogger = signalLogger; }
 #endif
 
-    /// Seed the last-broadcast timestamp for phase-offset interleaving.
+    /** @brief Seed the last-broadcast timestamp for phase-offset interleaving. */
     void seedBroadcastTime(uint32_t ms) { _lastBroadcast = ms; }
 
-    /// Broadcast core telemetry JSON to connected WS clients at the configured interval.
+    /** @brief Broadcast core telemetry JSON to connected WS clients at the configured interval. */
     void tick(uint32_t currentMillis,
               float cadenceRPM,
               uint8_t echelonLevel,
@@ -123,7 +144,7 @@ public:
               float speedKph = 0.0f           // virtual flat-road speed (km/h)
               );
 
-    /// Broadcast extended telemetry including session state, elapsed seconds, and heart rate.
+    /** @brief Broadcast extended telemetry including session state, elapsed seconds, and heart rate. */
     void tick(uint32_t currentMillis,
               float cadenceRPM,
               uint8_t echelonLevel,
@@ -139,7 +160,7 @@ public:
               uint32_t sessionElapsedS,
               uint8_t hrBpm = 0);
 
-    /// Broadcast extended telemetry using cadence-first argument ordering.
+    /** @brief Broadcast extended telemetry using cadence-first argument ordering. */
     void tick(float cadenceRpm,
               uint8_t levelEchelon,
               uint8_t levelInternal,
@@ -155,7 +176,7 @@ public:
               uint32_t currentMillis,
               uint8_t hrBpm = 0);
 
-    /// Broadcast full telemetry including raw/filtered ADC, cadence timing, and BLE status.
+    /** @brief Broadcast full telemetry including raw/filtered ADC, cadence timing, and BLE status. */
     void tick(uint32_t currentMillis,
               float cadenceRPM,
               uint8_t echelonLevel,
@@ -184,7 +205,7 @@ public:
 
 private:
 #ifndef UNIT_TEST
-    /// Refresh httpd LRU recency for connected WebSocket clients (rate-limited >= 1000 ms).
+    /** @brief Refresh httpd LRU recency for connected WebSocket clients (rate-limited >= 1000 ms). */
     void touchClientsLru(uint32_t currentMillis);
 
     PsychicWebSocketHandler* _handler = nullptr;

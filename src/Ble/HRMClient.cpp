@@ -3,6 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Ble/HRMClient.cpp
  * Description: Implementation of BLE central-role Heart Rate Monitor client provider and EventBus publisher.
+ *
+ * Exported Classes:
+ * - HRMClient: Implements BLE central-role HR strap connection and EventBus publishing
+ *
+ *   IBLEClientProvider:
+ *   - getTargetServiceUUIDs() / getSubscriptions(): Advertise 0x180D scan and 0x2A37/0x2A19 subscriptions
+ *   - onConnected() / onDisconnected():             Track strap link state and publish HrSample updates
+ *   - onNotification() / onClientReadyWorker():     Parse notifications and read 0x2A38 Body Sensor Location
+ *
+ *   ITickable:
+ *   - tick():                                       Enforce 10 s stale-heartbeat timeout
  */
 
 #include "Ble/HRMClient.hpp"
@@ -25,7 +36,7 @@
 #define ESP_LOGW(tag, fmt, ...) printf("[W][%s] " fmt "\n", tag, ##__VA_ARGS__)
 #endif
 
-static const char* TAG = "HRMClient";
+static constexpr const char* TAG = "HRMClient";
 
 static const char* disconnectReasonToString(BLEDisconnectReason reason) {
     switch (reason) {

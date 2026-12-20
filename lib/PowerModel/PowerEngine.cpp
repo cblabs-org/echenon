@@ -5,6 +5,22 @@
  * Description: Implementation of Physics P3r forward/inverse power evaluation, virtual speed, and table interpolation.
  * Reference: Power curve and Echelon/Peloton mapping concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Functions/Classes:
+ * - PowerEngine: Implements Physics P3r forward/inverse evaluation, virtual speed, and 32x31 table interpolation
+ *   - PowerEngine():                            Construct and load default EX-3 table / Physics P3r model
+ *   - setTable() / getTable() / loadDefault():  Manage active 32x31 PowerTable
+ *   - computePowerFromNormalized():             Evaluate Physics P3r or table from normalized position
+ *   - computePowerPhysics():                    Evaluate Physics P3r from continuous Echelon level
+ *   - computePowerFromPot():                    Evaluate Physics P3r from raw potentiometer ADC reading
+ *   - computePowerTable():                      Bilinear interpolation over the active 32x31 PowerTable
+ *   - computePower():                           Primary power calculation entry point
+ *   - tick() / tickFromNormalized():            Compute and cache latest power value
+ *   - computePelotonResistanceFromNormalized(): Map normalized position to Peloton 0-100
+ *   - computePelotonResistance():               Map continuous level to Peloton 0-100
+ *   - computeVirtualSpeedKph():                 Newton-Raphson flat-road virtual speed solver
+ *   - targetPowerToNormalized():                Closed-form inverse of Physics P3r
+ *   - pelotonToNormalized():                    Map Peloton 0-100 resistance to normalized position
  */
 
 #include "PowerModel/PowerEngine.hpp"

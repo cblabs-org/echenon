@@ -5,6 +5,19 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Sensors/CadenceSensor.hpp
  * Description: Reed-switch cadence sensor driver with ISR leading-edge capture, hardware lockout, and open-release hysteresis.
+ *
+ * Exported Functions/Classes:
+ * - DEFAULT_CADENCE_PIN:    Default GPIO pin for reed-switch cadence input
+ * - CadenceSensor:          Reed-switch crank cadence (RPM) driver
+ *   - begin():              Configure GPIO pin, glitch filter, and falling-edge ISR
+ *   - tick():               Update hysteresis, compute RPM, and enforce inactivity timeout
+ *   - getRPM():             Return current crank cadence (RPM)
+ *   - getLastPulseInterval(): Return last inter-pulse interval (microseconds)
+ *   - isActive() / getPin(): Query active state or configured GPIO pin
+ *   - onFallingEdgeISR():   Immediate leading-edge ISR handler with 250 ms lockout
+ *   - processHardwareState(): Advance open-release hysteresis from sampled GPIO polarity
+ *   - injectPulse() / reset(): Inject test pulse timestamp or clear timing state
+ *   - handleISR():          Static Arduino ISR trampoline (non-test Arduino builds)
  */
 
 #include <cstdint>
@@ -35,37 +48,37 @@ public:
     static constexpr uint32_t TIMEOUT_MS          = 3000;    ///< Inactivity timeout in milliseconds before zeroing RPM (3 s)
     static constexpr float    MAX_RPM             = 200.0f;  ///< Upper sanity clamp for computed cadence (RPM)
 
-    /// Construct a CadenceSensor bound to the given GPIO pin.
+    /** @brief Construct a CadenceSensor bound to the given GPIO pin. */
     explicit CadenceSensor(int8_t pin = DEFAULT_CADENCE_PIN);
-    /// Detach interrupt and release hardware glitch-filter resources.
+    /** @brief Detach interrupt and release hardware glitch-filter resources. */
     ~CadenceSensor();
 
-    /// Configure GPIO pin, optional hardware glitch filter, and falling-edge ISR.
+    /** @brief Configure GPIO pin, optional hardware glitch filter, and falling-edge ISR. */
     void begin();
-    /// Update open-release hysteresis and compute RPM or apply inactivity timeout.
+    /** @brief Update open-release hysteresis and compute RPM or apply inactivity timeout. */
     void tick(uint32_t currentMillis);
 
-    /// Return the current computed crank cadence in RPM.
+    /** @brief Return the current computed crank cadence in RPM. */
     float getRPM() const { return _rpm; }
-    /// Return the most recent inter-pulse interval in microseconds.
+    /** @brief Return the most recent inter-pulse interval in microseconds. */
     uint32_t getLastPulseInterval() const { return _lastIntervalUs; }
-    /// Return true while cadence is non-zero.
+    /** @brief Return true while cadence is non-zero. */
     bool isActive() const { return _rpm > 0.0f; }
-    /// Return the configured GPIO pin number.
+    /** @brief Return the configured GPIO pin number. */
     int8_t getPin() const { return _pin; }
 
-    /// Hardware immediate leading-edge ISR handler with 250 ms lockout and open-release latch.
+    /** @brief Hardware immediate leading-edge ISR handler with 250 ms lockout and open-release latch. */
     void onFallingEdgeISR(uint32_t nowMicros);
-    /// Advance open-release hysteresis state using sampled GPIO polarity.
+    /** @brief Advance open-release hysteresis state using sampled GPIO polarity. */
     void processHardwareState(uint32_t currentMicros, bool pinIsLow);
 
-    /// Inject a synthetic pulse timestamp (in microseconds) for unit tests.
+    /** @brief Inject a synthetic pulse timestamp (in microseconds) for unit tests. */
     void injectPulse(uint32_t pulseMicros);
-    /// Reset all pulse timing, hysteresis flags, and RPM state.
+    /** @brief Reset all pulse timing, hysteresis flags, and RPM state. */
     void reset();
 
 #if !defined(UNIT_TEST) && defined(ARDUINO)
-    /// Static Arduino ISR trampoline forwarding to the active CadenceSensor instance.
+    /** @brief Static Arduino ISR trampoline forwarding to the active CadenceSensor instance. */
     static void handleISR();
 #endif
 

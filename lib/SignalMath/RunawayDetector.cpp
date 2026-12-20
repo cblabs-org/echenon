@@ -3,6 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/SignalMath/RunawayDetector.cpp
  * Description: Implementation of out-of-range potentiometer runaway timeout tracking and edge detection.
+ *
+ * Exported Functions/Classes:
+ * - RunawayDetector: Implements out-of-range potentiometer runaway tracking
+ *   - setTimeoutSeconds() / getTimeoutSeconds(): Configure or query timeout threshold
+ *   - tick():                                    Advance edge-triggered runaway detector
+ *   - isRunaway() / wasTriggered():              Query active or latched runaway state
+ *   - getRunawayDurationMs():                    Query elapsed out-of-range duration (ms)
+ *   - reset():                                   Clear tracking and latched state
  */
 
 #include "SignalMath/RunawayDetector.hpp"

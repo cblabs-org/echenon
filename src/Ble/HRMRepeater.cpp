@@ -3,6 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Ble/HRMRepeater.cpp
  * Description: Implementation of the BLE peripheral-role Heart Rate Service (0x180D) repeater.
+ *
+ * Exported Classes:
+ * - HRMRepeater: Implements BLE Heart Rate Service (0x180D) relay peripheral
+ *
+ *   Own Public API:
+ *   - subscribe() / setBodySensorLocation(): Bind EventBus HR updates and set 0x2A38 location
+ *
+ *   IBLEServiceProvider:
+ *   - registerServices() / contributeAdvertising() / onSubscriptionChanged()
  */
 
 #include "Ble/HRMRepeater.hpp"
@@ -19,7 +28,7 @@
 #include <esp_log.h>
 #endif
 
-static const char* TAG = "HRMRepeater";
+static constexpr const char* TAG = "HRMRepeater";
 
 namespace echenon {
 

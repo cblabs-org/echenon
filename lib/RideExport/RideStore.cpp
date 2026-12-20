@@ -3,6 +3,22 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/RideExport/RideStore.cpp
  * Description: Implementation of PSRAM-backed 1 Hz ride sample storage and LittleFS crash recovery.
+ *
+ * Exported Functions/Classes:
+ * - InMemoryRideFileSystem: Implements IRideFileSystem in memory for native unit tests
+ *   - exists() / remove() / mkdir() / writeFile() / appendFile() / readFile() / fileSize() / listDir()
+ * - RideStore: Implements PSRAM-backed 1 Hz ride recording and 5-ride LittleFS ring
+ *   - RideStore() / ~RideStore():             Construct with optional custom IRideFileSystem and release buffer
+ *   - begin() / end() / setFileSystem():      Allocate/free sample buffer and bind backing filesystem
+ *   - beginSession() / startNewSession():     Start an active ride recording session
+ *   - appendRecord() / flushCheckpoint():     Record 1 Hz samples and checkpoint deltas
+ *   - updateStartEpoch():                     Update or back-compute SNTP session start epoch
+ *   - trimTrailingZeroCadence():              Trim trailing coasting samples and recompute summary
+ *   - finalizeSession():                      Persist finalized ride file, evict FIFO > 5, and save index
+ *   - clearActiveSession() / discardSession(): Clear active state or delete stored ride files
+ *   - recoverInterruptedSession():            Recover checkpointed session meeting minimum length
+ *   - loadStoredRide() / findStoredRide():    Load records or look up summary for a stored ride
+ *   - getRideFilePath() / getRideTcxGzPath(): Format canonical .bin and .tcx.gz paths
  */
 
 #include "RideExport/RideStore.hpp"
@@ -19,7 +35,7 @@
 
 namespace {
 #if defined(ESP_PLATFORM)
-constexpr const char* TAG = "RideStore";
+static constexpr const char* TAG = "RideStore";
 
 class LittleFSRideFileSystem : public echenon::IRideFileSystem {
 public:

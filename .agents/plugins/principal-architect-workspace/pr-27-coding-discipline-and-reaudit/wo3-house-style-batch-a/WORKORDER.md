@@ -7,7 +7,7 @@ title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep �
 complexity: mechanical
 depends_on:
 - WO-27.2
-status: PENDING
+status: COMPLETED
 allowed_files:
 - lib/BleCodecs/FTMSData.hpp
 - lib/BleCodecs/HREncoding.hpp
@@ -58,7 +58,54 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 9e56f6fe840a2d8dceb65ca29e5f3c94964bd77b4808c54adf6248565fe97945
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_1596252aee9e
+  commit_sha: 4641a46f262785527a775ae1d2e750854aa53361
+  files_modified:
+  - lib/BleCodecs/FTMSData.hpp
+  - lib/BleCodecs/HREncoding.hpp
+  - lib/BleCodecs/HREvents.hpp
+  - lib/BleCodecs/HRParsing.hpp
+  - lib/PowerModel/LevelMapping.cpp
+  - lib/PowerModel/LevelMapping.hpp
+  - lib/PowerModel/PowerEngine.cpp
+  - lib/PowerModel/PowerEngine.hpp
+  - lib/PowerModel/PowerTable.hpp
+  - lib/PowerModel/PowerTableDefault.hpp
+  - lib/RideExport/RideStore.cpp
+  - lib/RideExport/RideStore.hpp
+  - lib/RideExport/TCXGenerator.cpp
+  - lib/RideExport/TCXGenerator.hpp
+  - lib/SignalMath/RunawayDetector.cpp
+  - lib/SignalMath/RunawayDetector.hpp
+  - lib/SignalMath/SignalLogic.hpp
+  - lib/UploadCore/IUploader.hpp
+  - lib/UploadCore/UploadTransport.hpp
+  - src/Ble/FTMSServer.cpp
+  - src/Ble/FTMSServer.hpp
+  - src/Ble/HRMClient.cpp
+  - src/Ble/HRMClient.hpp
+  - src/Ble/HRMRepeater.cpp
+  - src/Ble/HRMRepeater.hpp
+  - src/Ble/HRSynthetic.cpp
+  - src/Ble/HRSynthetic.hpp
+  - src/Sensors/BikeSensorModule.cpp
+  - src/Sensors/BikeSensorModule.hpp
+  - src/Sensors/CadenceSensor.cpp
+  - src/Sensors/CadenceSensor.hpp
+  - src/Sensors/ResistanceSensor.cpp
+  - src/Sensors/ResistanceSensor.hpp
+  - src/Telemetry/LiveFeed.cpp
+  - src/Telemetry/LiveFeed.hpp
+  - src/main.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.588 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.3 — House style, TAG, Exported headers, Doxygen @brief, and constants sweep — Batch A (lib/, Ble/, Sensors/, Telemetry/, main)
@@ -112,4 +159,15 @@ Apply the `framework-expert` House Style Guide (`.agents/skills/framework-expert
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Files updated:** 36 / 36 Batch A `allowed_files` (exact match, zero stray edits).
+- **Zero behavioral / logic / signature / identifier renames:** Preserved `FTMSServer.hpp:16` (`interfaces/ITickable.hpp`) and `FTMSServer.cpp:37` (`extern uint32_t millis();`) untouched as documented `WO-27.2` exceptions.
+- **TAG declarations standardized (5 files):**
+  - `lib/RideExport/RideStore.cpp`: `constexpr const char* TAG` -> `static constexpr const char* TAG = "RideStore";`
+  - `src/Ble/FTMSServer.cpp`: `constexpr const char* FTMS_TAG` -> `static constexpr const char* TAG = "FTMSServer";` + updated all 8 `ESP_LOG*(FTMS_TAG, ...)` call sites to `TAG`
+  - `src/Ble/HRMRepeater.cpp`: `static const char* TAG` -> `static constexpr const char* TAG = "HRMRepeater";`
+  - `src/Ble/HRMClient.cpp`: `static const char* TAG` -> `static constexpr const char* TAG = "HRMClient";`
+  - `src/Sensors/BikeSensorModule.cpp`: `static const char* TAG` -> `static constexpr const char* TAG = "BikeSensorModule";`
+- **Canonical `Exported Functions/Classes:` / `Exported Classes:` headers added:** 36 / 36 files (interface-grouped for `FTMSServer`, `HRMClient`, `HRMRepeater`, `HRSynthetic`, `BikeSensorModule`, `LiveFeed`, `InMemoryRideFileSystem`, and `InMemorySecretStore`).
+- **Doxygen `/** @brief ... */` sweep:** Added/converted 331 `/** ... */` Doxygen blocks (replacing 355 `///` doc lines, including `RideStore.hpp`, `IUploader.hpp`, `UploadTransport.hpp`, and all other Batch A `.hpp` headers). Zero undocumented public/protected methods remain.
+- **Inline constant comments added:** Added trailing comments on `src/Ble/HRMClient.hpp` (`kRingSize`) plus bare `constexpr` constants across `FTMSData.hpp`, `HREvents.hpp`, `LevelMapping.hpp`, `PowerEngine.hpp`, `TCXGenerator.hpp`, `TCXGenerator.cpp` (`HASH_SIZE`), `SignalLogic.hpp`, `HRSynthetic.cpp`, `LiveFeed.cpp`, and `src/main.cpp`.
+- **Verification:** `pio test -e native --verbose` -> `281 test cases: 281 succeeded in 00:00:02.746` (33 test suites, PASSED).

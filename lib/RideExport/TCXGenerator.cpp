@@ -3,6 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: lib/RideExport/TCXGenerator.cpp
  * Description: Implementation of streaming TCX/TCX.gz generation with RFC 1952 gzip compression, CRC32, and virtual speed integration.
+ *
+ * Exported Functions/Classes:
+ * - TCXGenerator: Implements streaming TCX v2 XML and RFC 1952 gzip encoding/decoding
+ *   - formatIso8601Utc():          Format Unix epoch seconds as ISO-8601 UTC
+ *   - computeTrackpointSpeedMps(): Compute virtual flat-road speed (m/s) for a RideRecord
+ *   - computeCrc32():              Compute IEEE 802.3 CRC32 checksum
+ *   - generateTcx():               Stream uncompressed .tcx XML via 4 KB scratch buffer
+ *   - generateTcxFromStore():      Load a ride from RideStore and stream .tcx XML
+ *   - generateTcxGz():             Stream RFC 1952 gzip-compressed .tcx.gz
+ *   - generateTcxGzFromStore():    Load a ride from RideStore and stream .tcx.gz
+ *   - generateTcxGzToFile():       Stream a ride's .tcx.gz directly to IRideFileSystem
+ *   - compressGzip():              Compress bytes into RFC 1952 gzip stream
+ *   - decompressGzip():            Decompress RFC 1952 .tcx.gz and verify CRC32/ISIZE
  */
 
 #include "RideExport/TCXGenerator.hpp"
@@ -327,7 +340,7 @@ public:
     }
 
 private:
-    static constexpr size_t HASH_SIZE = 512;
+    static constexpr size_t HASH_SIZE = 512; // LZ77 3-byte hash table size (power of two)
 
     static uint32_t hash3(const uint8_t* p) {
         uint32_t v = (static_cast<uint32_t>(p[0]) << 16) |

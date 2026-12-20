@@ -7,6 +7,25 @@
  * Description: Physics P3r first-principles eddy-current power model and 32x31 bilinear lookup evaluator.
  * Reference: Power curve and Echelon/Peloton mapping concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
+ *
+ * Exported Functions/Classes:
+ * - PowerPhysicsParams:                              4-parameter Physics P3r model parameter struct
+ * - PowerEngine:                                     First-principles power model and 32x31 table evaluator
+ *   - computePelotonResistanceFromNormalized():      Map normalized cam position to Peloton 0-100
+ *   - computePelotonResistance():                    Map continuous Echelon level to Peloton 0-100
+ *   - computeVirtualSpeedKph():                      Solve flat-road equilibrium for virtual speed (km/h)
+ *   - targetPowerToNormalized():                     Invert Physics P3r from target watts to normalized position
+ *   - pelotonToNormalized():                         Invert Peloton 0-100 resistance to normalized position
+ *   - setTable() / getTable():                       Set or inspect the active 32x31 PowerTable
+ *   - loadDefault():                                 Load compiled-in EX-3 default table and Tier 1 model
+ *   - computePowerFromNormalized():                  Evaluate Physics P3r or table from normalized position
+ *   - computePowerPhysics():                         Evaluate Physics P3r from continuous Echelon level
+ *   - computePowerFromPot():                         Evaluate Physics P3r from raw potentiometer ADC reading
+ *   - computePowerTable():                           Bilinear interpolation over the active 32x31 PowerTable
+ *   - computePower():                                Primary power entry point from level and cadence
+ *   - getPhysicsParams() / setPhysicsParams():       Get or replace Physics P3r parameter set
+ *   - getLastPower():                                Return most recently cached power value (watts)
+ *   - tick() / tickFromNormalized():                 Compute and cache power for the current sample
  */
 
 #include "PowerModel/PowerTable.hpp"
@@ -54,52 +73,51 @@ public:
     // WO-05.1: Peloton 0–100 power-equivalence, virtual speed & inverse laws
     // =========================================================================
 
-    /// Reference cadence for Peloton power-equivalence matching (RPM)
-    static constexpr float PELOTON_REF_CADENCE_RPM = 80.0f;
+    static constexpr float PELOTON_REF_CADENCE_RPM = 80.0f; // Reference cadence for Peloton power-equivalence matching (RPM)
 
-    /// Compute Peloton 0–100 resistance from normalized cam position p̃ ∈ [0,1]
+    /** @brief Compute Peloton 0–100 resistance from normalized cam position p̃ ∈ [0,1]. */
     static uint8_t computePelotonResistanceFromNormalized(
         float p_tilde,
         const PowerPhysicsParams& params = PowerPhysicsParams{});
 
-    /// Compute Peloton 0–100 resistance from continuous Echelon level ∈ [1,32]
+    /** @brief Compute Peloton 0–100 resistance from continuous Echelon level ∈ [1,32]. */
     static uint8_t computePelotonResistance(
         float continuous_level,
         const PowerPhysicsParams& params = PowerPhysicsParams{});
 
-    /// Solve flat-road cycling equilibrium 0.245v³ + 3.53v = P for virtual speed (km/h)
+    /** @brief Solve flat-road cycling equilibrium 0.245v³ + 3.53v = P for virtual speed (km/h). */
     static float computeVirtualSpeedKph(float power_watts);
 
-    /// Closed-form analytical inverse of Physics P3r: target watts → normalized cam position
+    /** @brief Closed-form analytical inverse of Physics P3r: target watts to normalized cam position. */
     static float targetPowerToNormalized(
         float target_watts,
         float cadence_rpm,
         const PowerPhysicsParams& params = PowerPhysicsParams{});
 
-    /// Peloton 0–100 level → normalized cam position (via reference power inversion)
+    /** @brief Convert Peloton 0–100 level to normalized cam position via reference power inversion. */
     static float pelotonToNormalized(
         float peloton_level,
         const PowerPhysicsParams& params = PowerPhysicsParams{});
 
-    /// Construct PowerEngine and load the compiled-in EX-3 default table and Physics P3r model.
+    /** @brief Construct PowerEngine and load the compiled-in EX-3 default table and Physics P3r model. */
     PowerEngine();
 
-    /// Set the active power table (Tier 2 SELECTED / Tier 3 RECALIBRATED override).
+    /** @brief Set the active power table (Tier 2 SELECTED / Tier 3 RECALIBRATED override). */
     void setTable(const PowerTable& table);
 
-    /// Return the active power table (for inspection, REST API, and serialisation).
+    /** @brief Return the active power table (for inspection, REST API, and serialisation). */
     const PowerTable& getTable() const;
 
-    /// Load the compiled-in default table and enable Tier 1 Physics P3r evaluation.
+    /** @brief Load the compiled-in default table and enable Tier 1 Physics P3r evaluation. */
     void loadDefault();
 
-    /// Evaluate first-principles Physics P3r model from normalized cam position p̃ ∈ [0.0, 1.0].
+    /** @brief Evaluate first-principles Physics P3r model from normalized cam position p̃ ∈ [0.0, 1.0]. */
     static float computePowerFromNormalized(
         float p_tilde,
         float cadence_rpm,
         const PowerPhysicsParams& params);
 
-    /// Evaluate first-principles Physics P3r model from normalized cam position using default params.
+    /** @brief Evaluate first-principles Physics P3r model from normalized cam position using default params. */
     template <typename Params = PowerPhysicsParams>
     static float computePowerFromNormalized(
         float p_tilde,
@@ -107,13 +125,13 @@ public:
         return computePowerFromNormalized(p_tilde, cadence_rpm, Params{});
     }
 
-    /// Evaluate first-principles Physics P3r model from continuous Echelon level in [1.0, 32.0].
+    /** @brief Evaluate first-principles Physics P3r model from continuous Echelon level in [1.0, 32.0]. */
     static float computePowerPhysics(
         float continuous_level,
         float cadence_rpm,
         const PowerPhysicsParams& params = PowerPhysicsParams{});
 
-    /// Evaluate first-principles Physics P3r model directly from raw potentiometer ADC reading.
+    /** @brief Evaluate first-principles Physics P3r model directly from raw potentiometer ADC reading. */
     static float computePowerFromPot(
         float pot_adc,
         float cadence_rpm,
@@ -121,26 +139,26 @@ public:
         float pot_max = POT_MAX_DEFAULT,
         const PowerPhysicsParams& params = PowerPhysicsParams{});
 
-    /// Compute power using bilinear interpolation over the active 32x31 PowerTable.
+    /** @brief Compute power using bilinear interpolation over the active 32x31 PowerTable. */
     float computePowerTable(float level, float cadenceRPM) const;
 
-    /// Primary power calculation entry point from normalized cam position p̃ ∈ [0.0, 1.0].
+    /** @brief Primary power calculation entry point from normalized cam position p̃ ∈ [0.0, 1.0]. */
     float computePowerFromNormalized(float p_tilde, float cadenceRPM) const;
 
-    /// Primary power calculation entry point (Tier 1 Physics P3r or Tier 2/3 PowerTable interpolation).
+    /** @brief Primary power calculation entry point (Tier 1 Physics P3r or Tier 2/3 PowerTable interpolation). */
     float computePower(float level, float cadenceRPM) const;
 
-    /// Return the active Physics P3r model parameter set.
+    /** @brief Return the active Physics P3r model parameter set. */
     const PowerPhysicsParams& getPhysicsParams() const { return _physicsParams; }
-    /// Replace the active Physics P3r model parameter set.
+    /** @brief Replace the active Physics P3r model parameter set. */
     void setPhysicsParams(const PowerPhysicsParams& params) { _physicsParams = params; }
 
-    /// Return the most recently cached power value computed by tick().
+    /** @brief Return the most recently cached power value computed by tick(). */
     float getLastPower() const { return _lastPower; }
 
-    /// Compute and cache power from continuous Echelon level and cadence.
+    /** @brief Compute and cache power from continuous Echelon level and cadence. */
     void tick(float level, float cadenceRPM);
-    /// Compute and cache power from normalized cam position p̃ and cadence.
+    /** @brief Compute and cache power from normalized cam position p̃ and cadence. */
     void tickFromNormalized(float p_tilde, float cadenceRPM);
 
 private:
