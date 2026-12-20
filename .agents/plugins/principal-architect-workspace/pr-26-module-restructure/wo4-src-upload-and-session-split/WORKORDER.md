@@ -40,6 +40,7 @@ allowed_files:
 - test/test_native/test_diagnostics_routes.cpp
 - test/test_native/test_ota_deferral_and_mcp.cpp
 - test/test_native/test_release_readiness.cpp
+- test/test_native/test_tcx_generator.cpp
 forbidden_files:
 - src/idf_component.yml
 - framework/**
@@ -55,7 +56,7 @@ required_skills:
 verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
-spec_hash: c5da712c53491b50d838679758305b80c4f6399bf3bab9825664444c99550e3b
+spec_hash: 72eb62e0d7e12840030e1bcb6adadd185e27d6b63f9b01e967e5d5ddbc1de324
 completion: null
 ---
 
@@ -143,7 +144,7 @@ Move Session, Upload, and Telemetry files into `src/Session/`, `src/Upload/`, an
      - Update `HeaderContractsAndSessionOverlayDefaultsHold` to verify `IWebContributor` defaults on **both** `echenon::SessionRoutes` and `echenon::UploadRoutes`.
      - Update portal asset checks to assert `src/Session/SessionRoutes.cpp` (`session_js.hpp`, no `__has_include` or `.h` shims) and `src/Upload/UploadRoutes.cpp` (`upload_settings_js.hpp`, `intervals_settings_js.hpp`, `wahoo_settings_js.hpp`, single `/intervals_settings.js` and `/wahoo_settings.js` route registrations, no `__has_include` or `.h` shims).
      - Update `LiveFeed.h` `#undef HEX` assertion path to `src/Telemetry/LiveFeed.hpp`.
-   - Update `#include` paths in `test_intervals_uploader.cpp`, `test_wahoo_uploader.cpp`, `test_strava_uploader.cpp`, `test_upload_queue.cpp`, `test_ride_persistence.cpp`, `test_diagnostics_routes.cpp`, `test_ota_deferral_and_mcp.cpp` (keeping `.cpp` includes temporarily until `WO-26.6`).
+   - Update `#include` paths in `test_intervals_uploader.cpp`, `test_wahoo_uploader.cpp`, `test_strava_uploader.cpp`, `test_upload_queue.cpp`, `test_ride_persistence.cpp`, `test_diagnostics_routes.cpp`, `test_ota_deferral_and_mcp.cpp`, and `test_tcx_generator.cpp` (`L15`: `"echenon/SessionManager.h"` -> `"Session/SessionManager.hpp"`) (keeping `.cpp` includes temporarily until `WO-26.6`).
 
 ## 4. Verification, Cryptographic Receipt & Issue Surfacing
 
