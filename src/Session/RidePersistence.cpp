@@ -3,6 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Session/RidePersistence.cpp
  * Description: Implementation of persistent LittleFS ride storage with gzip compression and oldest-first eviction.
+ *
+ * Exported Functions/Classes:
+ * - RidePersistence: Implements `.ride.gz` compression, eviction, scanning, and CRUD operations
+ *   - RidePersistence():   Bind backing IRideFileSystem reference
+ *   - setEnabled() / isEnabled(): Toggle or query persistence state
+ *   - setCapKb() / getCapKb():    Set or query storage cap (KB)
+ *   - begin() / clear():          Scan PERSIST_DIR or remove all persisted rides
+ *   - getStoredRides():           Return metadata sorted oldest-first
+ *   - getStoredCount():           Return count of persisted rides
+ *   - getTotalSizeBytes():        Return total compressed disk usage (bytes)
+ *   - saveRide():                 Compress and persist ride with eviction
+ *   - deleteRide():               Delete persisted ride file by session_id
+ *   - loadRide():                 Load and decompress ride header and records
  */
 
 #include "Session/RidePersistence.hpp"
@@ -20,7 +33,7 @@
 #endif
 
 namespace {
-constexpr const char* TAG = "RidePersistence";
+static constexpr const char* TAG = "RidePersistence";
 } // anonymous namespace
 
 namespace echenon {

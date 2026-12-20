@@ -3,6 +3,32 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/UploadQueue.cpp
  * Description: Implementation of the split-stage multi-sink upload state machine, BLE ScanInhibit guard, and LittleFS queue persistence.
+ *
+ * Exported Functions/Classes:
+ * - uploadStageToString():   Convert UploadStage enum to canonical string
+ * - uploadStageFromString(): Parse UploadStage from canonical string
+ * - UploadQueue:             Implements split-stage multi-sink upload state machine
+ *
+ *   Lifecycle & DI:
+ *   - UploadQueue():         Construct queue with optional uploader, RideStore, and EventBus
+ *   - begin():               Load persisted upload queue jobs
+ *   - registerSink() / getSink() / findSinkById() / setUploader(): Sink registry
+ *   - setRideStore() / getFileSystem() / setBaseDir(): Storage wiring
+ *
+ *   IDataSource:
+ *   - fetchUpdate():         Execute one bounded upload stage in FetchContext
+ *
+ *   IConfigurable:
+ *   - applyConfig() / serializeConfig() / resetConfig(): Auto-upload config persistence
+ *
+ *   IPreconditionContributor:
+ *   - registerPreconditions(): Register sink configured and SNTP synced preconditions
+ *
+ *   Own Public API:
+ *   - enqueueSession() / discardSession() / stepQueue() / clearQueue(): Queue lifecycle
+ *   - serializeQueueJson() / deserializeQueueJson() / saveQueue() / loadQueue(): Persistence
+ *   - findJob() / findJobMutable() / getPendingCount() / allSinkJobsTerminal(): Queries
+ *   - getTcxGzPath() / isJobReady() / computeBackoffMs(): Static and path helpers
  */
 
 #include "Upload/UploadQueue.hpp"

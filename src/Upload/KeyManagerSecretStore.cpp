@@ -3,6 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/KeyManagerSecretStore.cpp
  * Description: ESP32 KeyManager-backed ISecretStore implementation shared by cloud uploaders.
+ *
+ * Exported Functions/Classes:
+ * - KeyManagerSecretStore: Implements prefix-qualified secret storage on ESP32 KeyManager
+ *
+ *   ISecretStore:
+ *   - putSecret():      Persist secret under qualified key
+ *   - getSecret():      Fetch secret by qualified key
+ *   - deleteSecret():   Remove secret by qualified key
+ *
+ *   Own Public API:
+ *   - KeyManagerSecretStore(): Store namespace prefix and KeyManager pointer
  */
 
 #include "Upload/KeyManagerSecretStore.hpp"

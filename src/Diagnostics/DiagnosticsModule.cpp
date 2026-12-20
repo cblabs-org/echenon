@@ -3,6 +3,29 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Diagnostics/DiagnosticsModule.cpp
  * Description: PSRAM-backed bounded event log implementation for production diagnostics.
+ *
+ * Exported Functions/Classes:
+ * - DiagnosticsModule: Implements bounded ring buffer allocation, recording, and queries
+ *
+ *   Lifecycle:
+ *   - ~DiagnosticsModule():    Free ring buffer storage
+ *   - begin():                 Allocate ring buffer (PSRAM preferred, heap fallback)
+ *   - end():                   Free ring buffer and reset indices
+ *
+ *   Event Recording:
+ *   - recordEvent():           Append raw 8-byte diagnostic event
+ *   - recordBoot():            Record boot event with uptime seconds
+ *   - recordSessionStart():    Record session start event
+ *   - recordSessionEnd():      Record session end event with duration and record count
+ *   - recordRunawayAlert():    Record runaway alert with duration (ms)
+ *   - recordCalibrationDone(): Record initial (0) or recalibration (1) completion
+ *   - recordFirmwareChange():  Record firmware version change event
+ *
+ *   Accessors & Queries:
+ *   - getEventCount():         Return number of retained events
+ *   - getEvent():              Return pointer to event at logical index (0 = oldest)
+ *   - clearEvents():           Clear stored events without freeing buffer
+ *   - queryEvents():           Copy matching events in chronological order
  */
 
 #include "Diagnostics/DiagnosticsModule.hpp"

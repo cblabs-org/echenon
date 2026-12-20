@@ -7,7 +7,7 @@ title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep �
 complexity: mechanical
 depends_on:
 - WO-27.2
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Calibration/CalibrationModule.cpp
 - src/Calibration/CalibrationModule.hpp
@@ -58,7 +58,54 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 27103b9b4aba8437368525a182617577160a9a03e1ee55c61553f39b495b1c11
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_db67d05570b7
+  commit_sha: 22142c3f65f3ea3c1d2f11af1845853b22da41da
+  files_modified:
+  - src/Calibration/CalibrationModule.cpp
+  - src/Calibration/CalibrationModule.hpp
+  - src/Calibration/CalibrationWizard.cpp
+  - src/Calibration/CalibrationWizard.hpp
+  - src/Calibration/RecalibrationUI.cpp
+  - src/Calibration/RecalibrationUI.hpp
+  - src/Diagnostics/CalibrationRig.cpp
+  - src/Diagnostics/CalibrationRig.hpp
+  - src/Diagnostics/DiagnosticsModule.cpp
+  - src/Diagnostics/DiagnosticsModule.hpp
+  - src/Diagnostics/DiagnosticsRoutes.cpp
+  - src/Diagnostics/DiagnosticsRoutes.hpp
+  - src/Diagnostics/QuadratureGenerator.cpp
+  - src/Diagnostics/QuadratureGenerator.hpp
+  - src/Diagnostics/SignalLogger.cpp
+  - src/Diagnostics/SignalLogger.hpp
+  - src/Session/RidePersistence.cpp
+  - src/Session/RidePersistence.hpp
+  - src/Session/SessionManager.cpp
+  - src/Session/SessionManager.hpp
+  - src/Session/SessionRoutes.cpp
+  - src/Session/SessionRoutes.hpp
+  - src/Upload/EspUploaderHttpClient.cpp
+  - src/Upload/EspUploaderHttpClient.hpp
+  - src/Upload/IntervalsIcuUploader.cpp
+  - src/Upload/IntervalsIcuUploader.hpp
+  - src/Upload/KeyManagerSecretStore.cpp
+  - src/Upload/KeyManagerSecretStore.hpp
+  - src/Upload/StravaUploader.cpp
+  - src/Upload/StravaUploader.hpp
+  - src/Upload/UploadQueue.cpp
+  - src/Upload/UploadQueue.hpp
+  - src/Upload/UploadRoutes.cpp
+  - src/Upload/UploadRoutes.hpp
+  - src/Upload/WahooUploader.cpp
+  - src/Upload/WahooUploader.hpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.716 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.4 — House style, TAG, Exported headers, Doxygen @brief, and constants sweep — Batch B (Calibration/, Diagnostics/, Session/, Upload/)
@@ -110,4 +157,13 @@ Apply the `framework-expert` House Style Guide (`.agents/skills/framework-expert
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+Applied the `framework-expert` House Style Guide across all **36** Batch B files (`src/Calibration/`, `src/Diagnostics/`, `src/Session/`, `src/Upload/`) with zero behavioral, logic, signature, or identifier changes:
+
+- **Files modified:** 36 (all within `allowed_files`; no Batch A, `framework/`, `hardware/`, `web/`, `src/idf_component.yml`, `platformio.ini`, or `CMakeLists.txt` edits)
+- **`TAG` standardization (4 fixed, 3 verified):**
+  - Fixed to `static constexpr const char* TAG = "<ClassName>";`: `CalibrationModule.cpp`, `SignalLogger.cpp`, `SessionManager.cpp`, `RidePersistence.cpp`
+  - Verified compliant: `StravaUploader.cpp`, `WahooUploader.cpp`, `IntervalsIcuUploader.cpp`
+- **Canonical `Exported Functions/Classes:` headers:** Added to all **36** files (interface-grouped for interface-implementing classes: `CalibrationModule`, `SessionManager`, `SessionRoutes`, `UploadQueue`, `UploadRoutes`, `StravaUploader`, `IntervalsIcuUploader`, `WahooUploader`, `EspUploaderHttpClient`, `KeyManagerSecretStore`; section-grouped for `DiagnosticsModule`; flat lists for remaining helper pairs), preserving SPDX Apache-2.0, `Module:`, and `Description:` lines.
+- **Doxygen `/** @brief ... */` sweep:** **519** `@brief` blocks added/converted (**512** `///` doc comments converted + **7+** previously undocumented methods annotated across `CalibrationModule.hpp`, `CalibrationWizard.hpp`, `RecalibrationUI.hpp`, `DiagnosticsModule.hpp`, `DiagnosticsRoutes.hpp`, `EspUploaderHttpClient.hpp`, `KeyManagerSecretStore.hpp`, `SessionRoutes.hpp`, `UploadQueue.hpp`, `UploadRoutes.hpp`, etc.). Zero leftover `///` doc lines in Batch B `.hpp` files.
+- **Constants inline comments:** Added inline comments on `EVENT_UPLOAD_TOPIC` and `EVENT_RING_SIZE` (`src/Upload/UploadQueue.hpp`), `EVENT_SESSION_STATE` and `EVENT_SESSION_TOPIC` (`src/Session/SessionManager.hpp`), and the 5 `mcp_schemas::k*SchemaJson` constants (`src/Calibration/CalibrationModule.hpp`).
+- **Verification:** `pio test -e native --verbose` — **281/281 tests PASSED** across 33 test suites (2.55s).

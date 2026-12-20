@@ -5,6 +5,27 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Calibration/CalibrationWizard.hpp
  * Description: 32-level passive resistance potentiometer calibration wizard and linear endpoint fitter.
+ *
+ * Exported Functions/Classes:
+ * - CalibrationWizard: 32-level passive position calibration state machine and OLS fitter
+ *   - State:                  Wizard lifecycle enum (IDLE, STARTED, RECORDING, COMPLETED)
+ *   - setResistanceSensor():  Attach or replace ResistanceSensor pointer
+ *   - start() / stop():       Start or cancel calibration sequence
+ *   - recordLevel():          Record filtered wiper count for level 1..32
+ *   - isActive():             Return true during STARTED or RECORDING
+ *   - getCurrentStep():       Return next expected 1-indexed level step
+ *   - isComplete():           Return true once all 32 levels are recorded
+ *   - getState():             Return current wizard State
+ *   - getTable():             Return pointer to 32-entry wiper calibration table
+ *   - getTableEntry():        Return recorded wiper count for level 1..32
+ *   - setTableEntry():        Set wiper count for level 1..32 and refit endpoints
+ *   - isPosDone():            Return true if table is populated and differs from stock default
+ *   - fitLinearEndpoints():   Fit OLS potMin/potMax endpoints across recorded entries
+ *   - getPotMin()/getPotMax(): Return fitted minimum and maximum pot counts
+ *   - wiperToNormalized():    Map wiper count to normalized cam position [0.0, 1.0]
+ *   - wiperToLevel():         Map wiper count to continuous Echelon level [1.0, 32.0]
+ *   - wiperToEchelon():       Map wiper count to integer Echelon level [1..32]
+ *   - reset():                Clear table, reset state to IDLE, and restore defaults
  */
 
 #include <cstdint>
@@ -25,7 +46,7 @@ class CalibrationWizard {
 public:
     static constexpr uint8_t TOTAL_LEVELS = 32; ///< Number of discrete Echelon resistance levels (1-32)
 
-    /// Calibration wizard lifecycle states.
+    /** @brief Calibration wizard lifecycle states. */
     enum class State : uint8_t {
         IDLE = 0,      ///< Calibration inactive
         STARTED = 1,   ///< Calibration started, awaiting level 1
@@ -33,65 +54,66 @@ public:
         COMPLETED = 3  ///< All 32 levels recorded
     };
 
-    /// Construct a CalibrationWizard optionally bound to a ResistanceSensor.
+    /** @brief Construct a CalibrationWizard optionally bound to a ResistanceSensor. */
     explicit CalibrationWizard(ResistanceSensor* sensor = nullptr);
+    /** @brief Default destructor. */
     ~CalibrationWizard() = default;
 
-    /// Attach or replace the ResistanceSensor used by single-arg recordLevel().
+    /** @brief Attach or replace the ResistanceSensor used by single-arg recordLevel(). */
     void setResistanceSensor(ResistanceSensor* sensor) { _sensor = sensor; }
 
-    /// Start calibration, moving state to STARTED (awaiting level 1).
+    /** @brief Start calibration, moving state to STARTED (awaiting level 1). */
     void start();
 
-    /// Stop or cancel calibration, moving state to IDLE.
+    /** @brief Stop or cancel calibration, moving state to IDLE. */
     void stop();
 
-    /// Record the current filtered wiper count at consoleLevel (1–32) using attached sensor.
+    /** @brief Record the current filtered wiper count at consoleLevel (1–32) using attached sensor. */
     bool recordLevel(uint8_t consoleLevel);
 
-    /// Record wiper count directly at consoleLevel (1-32) for testing or direct injection.
+    /** @brief Record wiper count directly at consoleLevel (1-32) for testing or direct injection. */
     bool recordLevel(uint8_t consoleLevel, uint16_t wiperCount);
 
-    /// Return true while calibration is in STARTED or RECORDING state.
+    /** @brief Return true while calibration is in STARTED or RECORDING state. */
     bool isActive() const { return _state == State::STARTED || _state == State::RECORDING; }
-    /// Return the 1-indexed next expected level step (0 when idle).
+    /** @brief Return the 1-indexed next expected level step (0 when idle). */
     uint8_t getCurrentStep() const { return _currentStep; }
-    /// Return true once all 32 levels have been recorded.
+    /** @brief Return true once all 32 levels have been recorded. */
     bool isComplete() const { return _isComplete; }
-    /// Return the current wizard state.
+    /** @brief Return the current wizard state. */
     State getState() const { return _state; }
 
-    /// Return pointer to the 32-entry wiper calibration table.
+    /** @brief Return pointer to the 32-entry wiper calibration table. */
     const uint16_t* getTable() const { return _table; }
-    /// Return the recorded wiper count for 1-indexed level (1..32), or 0 if out of range.
+    /** @brief Return the recorded wiper count for 1-indexed level (1..32), or 0 if out of range. */
     uint16_t getTableEntry(uint8_t level) const;
-    /// Set the wiper count for 1-indexed level (1..32) and update fitted endpoints.
+    /** @brief Set the wiper count for 1-indexed level (1..32) and update fitted endpoints. */
     void setTableEntry(uint8_t level, uint16_t wiper);
 
-    /// Return true if all 32 entries are populated and differ from the stock default curve.
+    /** @brief Return true if all 32 entries are populated and differ from the stock default curve. */
     bool isPosDone() const;
 
-    /// Fit ordinary least-squares pot endpoints (potMin, potMax) across recorded entries.
+    /** @brief Fit ordinary least-squares pot endpoints (potMin, potMax) across recorded entries. */
     bool fitLinearEndpoints(float& outPotMin, float& outPotMax) const;
-    /// Return the fitted minimum potentiometer count (level 1).
+    /** @brief Return the fitted minimum potentiometer count (level 1). */
     float getPotMin() const { return _potMin; }
-    /// Return the fitted maximum potentiometer count (level 32).
+    /** @brief Return the fitted maximum potentiometer count (level 32). */
     float getPotMax() const { return _potMax; }
 
-    /// Map a wiper reading to normalized cam position [0.0, 1.0] using fitted endpoints.
+    /** @brief Map a wiper reading to normalized cam position [0.0, 1.0] using fitted endpoints. */
     float wiperToNormalized(float wiper) const {
         return LevelMapping::wiperToNormalized(wiper, _potMin, _potMax);
     }
-    /// Map a wiper reading to continuous Echelon level [1.0, 32.0] using fitted endpoints.
+    /** @brief Map a wiper reading to continuous Echelon level [1.0, 32.0] using fitted endpoints. */
     float wiperToLevel(float wiper) const {
         return LevelMapping::wiperToLevel(wiper, _potMin, _potMax);
     }
-    /// Map a wiper reading to integer Echelon level [1..32] using fitted endpoints.
+    /** @brief Map a wiper reading to integer Echelon level [1..32] using fitted endpoints. */
     uint8_t wiperToEchelon(float wiper) const {
         return LevelMapping::wiperToEchelon(wiper, _potMin, _potMax);
     }
 
-    /// Clear calibration table, reset state to IDLE, and restore default pot endpoints.
+    /** @brief Clear calibration table, reset state to IDLE, and restore default pot endpoints. */
     void reset();
 
 private:

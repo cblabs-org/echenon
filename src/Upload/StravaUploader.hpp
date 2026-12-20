@@ -5,6 +5,49 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/StravaUploader.hpp
  * Description: Strava v3 API uploader implementing IUploader and IConfigurable ("echenon_strava") with BYOA OAuth 2.0, CSRF nonce, KeyManager secrets, and Redactor integration (SPEC.md §10.3–§10.5).
+ *
+ * Exported Functions/Classes:
+ * - StravaUploader: Strava v3 API uploader with BYOA OAuth 2.0 and async multipart uploads
+ *
+ *   Lifecycle & DI:
+ *   - StravaUploader():       Construct uploader with default or injected dependencies
+ *   - begin() / loadCredentials(): Load persisted secrets and register with Redactor
+ *   - setSecretStore() / getSecretStore(): Inject or inspect ISecretStore
+ *   - setKeyManager() / getKeyManager():   Attach or inspect KeyManager
+ *   - setHttpClient() / getHttpClient():   Inject or inspect IHttpClient
+ *   - setFileSystem() / getFileSystem():   Attach or inspect IRideFileSystem
+ *   - setSecretRegistrar() / setMetadataSaveCallback() / setRandomGenerator(): Callback hooks
+ *   - defaultRegisterSecret(): Default Redactor secret registrar
+ *
+ *   IUploader:
+ *   - serviceId():            Return canonical sink ID ("strava")
+ *   - name():                 Return display name ("Strava")
+ *   - isEnabled():            Return true if auto-upload sink is enabled
+ *   - isConfigured():         Return true when enabled with client_id and client_secret
+ *   - isAuthenticated():      Return true when OAuth refresh_token is present
+ *   - needsTokenRefresh():    Return true if access_token is empty or near expiry
+ *   - refreshToken():         Refresh OAuth access token and persist rotated refresh token
+ *   - postUpload():           POST multipart `.tcx.gz` upload to Strava `/api/v3/uploads`
+ *   - pollUploadStatus():     Poll upload status until activity_id is assigned
+ *   - setTransportContext():  Forward TLS client pointer to IHttpClient
+ *
+ *   IConfigurable:
+ *   - getConfigNamespace():   Return namespace ("echenon_strava")
+ *   - getSchemaVersion():     Return schema version (1)
+ *   - applyConfig():          Apply persisted non-secret metadata
+ *   - serializeConfig():      Serialize non-secret metadata into JSON
+ *   - resetConfig():          Reset non-secret metadata to defaults
+ *
+ *   Own Public API:
+ *   - setClientCredentials() / saveCredentials(): Persist BYOA client credentials
+ *   - buildAuthorizeUrl() / validateAndConsumeState() / exchangeAuthCode(): OAuth 2.0 flow
+ *   - disconnect() / clearCredentials(): Remove tokens or all credentials
+ *   - getClientId() / setClientId() / getAthleteName() / setAthleteName(): Metadata accessors
+ *   - getTokenExpiresAt() / setTokenExpiresAt() / isTokenValid(): Token expiry helpers
+ *   - setEnabled() / getPendingState() / isStateActive(): Control and CSRF accessors
+ *   - getAccessToken() / getRefreshToken() / getClientSecret(): Cached credential accessors
+ *   - getRedactorWarningCount() / isRedactorSaturated() / getLastRedactorWarning(): Redactor telemetry
+ *   - buildMultipartRequest() / assembleMultipartBody() / urlEncode(): Request helpers
  */
 
 #include "UploadCore/IUploader.hpp"
@@ -49,141 +92,141 @@ public:
     static constexpr size_t   STATE_HEX_LEN         = 32u;     ///< 128-bit hex nonce length
     static constexpr uint32_t TOKEN_EXPIRY_MARGIN_S = 60u;     ///< Refresh 60 s before expiry
 
-    /// Callback invoked to register a secret with the Redactor; returns true if protected.
+    /** @brief Callback invoked to register a secret with the Redactor; returns true if protected. */
     using SecretRegistrarFn = bool(*)(const std::string& secret, void* ctx);
 
-    /// Optional callback invoked when non-secret token metadata (expires_at, athlete_name) changes.
+    /** @brief Optional callback invoked when non-secret token metadata (expires_at, athlete_name) changes. */
     using MetadataSaveFn = bool(*)(uint32_t expires_at, const std::string& athlete_name, void* ctx);
 
-    /// Optional injectable 32-bit random word generator for state nonces.
+    /** @brief Optional injectable 32-bit random word generator for state nonces. */
     using RandomU32Fn = uint32_t(*)(void* ctx);
 
-    /// Default constructor using in-memory secret store and default Redactor registrar.
+    /** @brief Default constructor using in-memory secret store and default Redactor registrar. */
     StravaUploader();
-    /// Construct StravaUploader with injectable secret store, HTTP client, and Redactor registrar.
+    /** @brief Construct StravaUploader with injectable secret store, HTTP client, and Redactor registrar. */
     explicit StravaUploader(ISecretStore* secretStore,
                             IHttpClient* httpClient = nullptr,
                             SecretRegistrarFn secretRegistrar = nullptr,
                             void* secretRegistrarCtx = nullptr);
-    /// Default destructor.
+    /** @brief Default destructor. */
     ~StravaUploader() override = default;
 
     // --- Dependency Injection & Initialization ---
-    /// Load persisted Strava secrets from ISecretStore and register them with Redactor.
+    /** @brief Load persisted Strava secrets from ISecretStore and register them with Redactor. */
     bool begin();
-    /// Reload client_secret, refresh_token, and access_token from ISecretStore.
+    /** @brief Reload client_secret, refresh_token, and access_token from ISecretStore. */
     bool loadCredentials();
 
-    /// Override backing ISecretStore (falls back to internal InMemorySecretStore if nullptr).
+    /** @brief Override backing ISecretStore (falls back to internal InMemorySecretStore if nullptr). */
     void setSecretStore(ISecretStore* store);
-    /// Return active ISecretStore pointer.
+    /** @brief Return active ISecretStore pointer. */
     ISecretStore* getSecretStore() const { return _secretStore; }
 
-    /// Attach framework KeyManager and switch secret storage to KeyManagerSecretStore on ESP32.
+    /** @brief Attach framework KeyManager and switch secret storage to KeyManagerSecretStore on ESP32. */
     void setKeyManager(KeyManager* keyManager);
-    /// Return attached KeyManager pointer.
+    /** @brief Return attached KeyManager pointer. */
     KeyManager* getKeyManager() const { return _keyManager; }
 
-    /// Inject custom IHttpClient transport (used for native unit tests).
+    /** @brief Inject custom IHttpClient transport (used for native unit tests). */
     void setHttpClient(IHttpClient* httpClient);
-    /// Return active IHttpClient pointer.
+    /** @brief Return active IHttpClient pointer. */
     IHttpClient* getHttpClient() const { return _httpClient; }
 
-    /// Attach IRideFileSystem for reading `.tcx.gz` upload payloads.
+    /** @brief Attach IRideFileSystem for reading `.tcx.gz` upload payloads. */
     void setFileSystem(IRideFileSystem* fs) { _fs = fs; }
-    /// Return attached IRideFileSystem pointer.
+    /** @brief Return attached IRideFileSystem pointer. */
     IRideFileSystem* getFileSystem() const { return _fs; }
 
-    /// Override Redactor secret registration callback (bound once at boot).
+    /** @brief Override Redactor secret registration callback (bound once at boot). */
     void setSecretRegistrar(SecretRegistrarFn fn, void* ctx = nullptr);
-    /// Register callback invoked to persist updated OAuth token metadata (bound once at boot).
+    /** @brief Register callback invoked to persist updated OAuth token metadata (bound once at boot). */
     void setMetadataSaveCallback(MetadataSaveFn fn, void* ctx = nullptr) {
         _metadataSaveFn  = fn;
         _metadataSaveCtx = fn ? ctx : nullptr;
     }
-    /// Override random word generator used for OAuth CSRF state nonces.
+    /** @brief Override random word generator used for OAuth CSRF state nonces. */
     void setRandomGenerator(RandomU32Fn fn, void* ctx = nullptr) {
         _randomU32Fn  = fn;
         _randomU32Ctx = fn ? ctx : nullptr;
     }
 
-    /// Default Redactor registration helper wrapping Redactor::instance().registerSecret().
+    /** @brief Default Redactor registration helper wrapping Redactor::instance().registerSecret(). */
     static bool defaultRegisterSecret(const std::string& secret, void* ctx = nullptr);
 
     // --- BYOA Credentials & OAuth 2.0 Flow (SPEC.md §10.4) ---
 
-    /// Save BYOA Client ID & Client Secret (persists secret via ISecretStore and registers with Redactor).
+    /** @brief Save BYOA Client ID & Client Secret (persists secret via ISecretStore and registers with Redactor). */
     bool setClientCredentials(const std::string& client_id, const std::string& client_secret);
-    /// Alias for setClientCredentials().
+    /** @brief Alias for setClientCredentials(). */
     bool saveCredentials(const std::string& client_id, const std::string& client_secret) {
         return setClientCredentials(client_id, client_secret);
     }
 
-    /// Generate single-use 32-hex state nonce (10 min TTL) and return Strava OAuth authorize URL.
+    /** @brief Generate single-use 32-hex state nonce (10 min TTL) and return Strava OAuth authorize URL. */
     std::string buildAuthorizeUrl(const std::string& redirect_uri, uint32_t now_ms = 0);
 
-    /// Validate and immediately consume the active OAuth state nonce (single-use, 10 min TTL).
+    /** @brief Validate and immediately consume the active OAuth state nonce (single-use, 10 min TTL). */
     bool validateAndConsumeState(const std::string& state, uint32_t now_ms = 0);
 
-    /// Exchange an OAuth authorization code for access_token & refresh_token.
+    /** @brief Exchange an OAuth authorization code for access_token & refresh_token. */
     UploadStageResult exchangeAuthCode(
         const std::string& code,
         uint32_t timeout_ms,
         std::string& err_msg);
 
-    /// Disconnect Strava account (deletes access_token & refresh_token from ISecretStore).
+    /** @brief Disconnect Strava account (deletes access_token & refresh_token from ISecretStore). */
     bool disconnect();
 
-    /// Clear all Strava credentials including client_id & client_secret.
+    /** @brief Clear all Strava credentials including client_id & client_secret. */
     bool clearCredentials();
 
     // --- Accessors ---
-    /// Return configured BYOA Strava client_id.
+    /** @brief Return configured BYOA Strava client_id. */
     const std::string& getClientId() const { return _clientId; }
-    /// Set BYOA Strava client_id.
+    /** @brief Set BYOA Strava client_id. */
     void setClientId(const std::string& client_id) { _clientId = client_id; }
 
-    /// Return authenticated Strava athlete display name.
+    /** @brief Return authenticated Strava athlete display name. */
     const std::string& getAthleteName() const { return _athleteName; }
-    /// Set Strava athlete display name.
+    /** @brief Set Strava athlete display name. */
     void setAthleteName(const std::string& name) { _athleteName = name; }
 
-    /// Return OAuth access_token expiration Unix epoch (seconds).
+    /** @brief Return OAuth access_token expiration Unix epoch (seconds). */
     uint32_t getTokenExpiresAt() const { return _tokenExpiresAt; }
-    /// Set OAuth access_token expiration Unix epoch (seconds).
+    /** @brief Set OAuth access_token expiration Unix epoch (seconds). */
     void setTokenExpiresAt(uint32_t expires_at) { _tokenExpiresAt = expires_at; }
 
-    /// Return true if Strava auto-upload sink is enabled.
+    /** @brief Return true if Strava auto-upload sink is enabled. */
     bool isEnabled() const override { return _enabled; }
-    /// Enable or disable the Strava upload sink.
+    /** @brief Enable or disable the Strava upload sink. */
     void setEnabled(bool enabled) { _enabled = enabled; }
 
-    /// Return currently active OAuth CSRF state nonce (for unit tests).
+    /** @brief Return currently active OAuth CSRF state nonce (for unit tests). */
     const std::string& getPendingState() const { return _pendingState; }
-    /// Return true if an OAuth CSRF state nonce is currently active.
+    /** @brief Return true if an OAuth CSRF state nonce is currently active. */
     bool isStateActive() const { return _stateActive; }
 
-    /// Return cached OAuth access_token.
+    /** @brief Return cached OAuth access_token. */
     const std::string& getAccessToken() const { return _accessToken; }
-    /// Return cached OAuth refresh_token.
+    /** @brief Return cached OAuth refresh_token. */
     const std::string& getRefreshToken() const { return _refreshToken; }
-    /// Return cached BYOA client_secret.
+    /** @brief Return cached BYOA client_secret. */
     const std::string& getClientSecret() const { return _clientSecret; }
 
-    /// Return true if authenticated and access_token is not within TOKEN_EXPIRY_MARGIN_S of expiry.
+    /** @brief Return true if authenticated and access_token is not within TOKEN_EXPIRY_MARGIN_S of expiry. */
     bool isTokenValid(uint32_t now_epoch_s) const {
         return isAuthenticated() && !needsTokenRefresh(now_epoch_s);
     }
 
-    /// Return count of Redactor registration warnings encountered.
+    /** @brief Return count of Redactor registration warnings encountered. */
     uint32_t getRedactorWarningCount() const { return _redactorWarningCount; }
-    /// Return true if Redactor secret slot table reached saturation.
+    /** @brief Return true if Redactor secret slot table reached saturation. */
     bool isRedactorSaturated() const { return _redactorSaturated; }
-    /// Return most recent Redactor warning message.
+    /** @brief Return most recent Redactor warning message. */
     const std::string& getLastRedactorWarning() const { return _lastRedactorWarning; }
 
     // --- Multipart Request Builder Helpers ---
-    /// Build multipart/form-data request headers, preamble, and payload for Strava `/api/v3/uploads`.
+    /** @brief Build multipart/form-data request headers, preamble, and payload for Strava `/api/v3/uploads`. */
     static void buildMultipartRequest(
         uint32_t session_id,
         const std::string& tcx_gz_path,
@@ -192,27 +235,27 @@ public:
         size_t file_len,
         MultipartUploadRequest& out_req);
 
-    /// Concatenate multipart header, binary `.tcx.gz` bytes, and closing boundary into a request body.
+    /** @brief Concatenate multipart header, binary `.tcx.gz` bytes, and closing boundary into a request body. */
     static std::string assembleMultipartBody(const MultipartUploadRequest& req);
-    /// Percent-encode a string per RFC 3986 for form-urlencoded OAuth bodies and URL query parameters.
+    /** @brief Percent-encode a string per RFC 3986 for form-urlencoded OAuth bodies and URL query parameters. */
     static std::string urlEncode(const std::string& value);
 
     // --- IUploader Interface ---
-    /// Return canonical sink identifier ("strava").
+    /** @brief Return canonical sink identifier ("strava"). */
     const char* serviceId() const override { return "strava"; }
-    /// Return human-readable service name ("Strava").
+    /** @brief Return human-readable service name ("Strava"). */
     const char* name() const override { return "Strava"; }
-    /// Return true when enabled and client_id + client_secret are configured.
+    /** @brief Return true when enabled and client_id + client_secret are configured. */
     bool isConfigured() const override;
-    /// Return true when OAuth refresh_token is present.
+    /** @brief Return true when OAuth refresh_token is present. */
     bool isAuthenticated() const override;
-    /// Return true if access_token is empty or expires within TOKEN_EXPIRY_MARGIN_S of now_epoch_s.
+    /** @brief Return true if access_token is empty or expires within TOKEN_EXPIRY_MARGIN_S of now_epoch_s. */
     bool needsTokenRefresh(uint32_t now_epoch_s) const override;
 
-    /// Refresh OAuth access_token and persist rotated refresh_token first.
+    /** @brief Refresh OAuth access_token and persist rotated refresh_token first. */
     UploadStageResult refreshToken(uint32_t timeout_ms, std::string& err_msg) override;
 
-    /// POST compressed `.tcx.gz` multipart upload to Strava `/api/v3/uploads`.
+    /** @brief POST compressed `.tcx.gz` multipart upload to Strava `/api/v3/uploads`. */
     UploadStageResult postUpload(
         uint32_t session_id,
         const std::string& tcx_gz_path,
@@ -220,26 +263,26 @@ public:
         std::string& out_upload_id,
         std::string& err_msg) override;
 
-    /// Poll Strava `/api/v3/uploads/{id}` until activity_id is assigned or error occurs.
+    /** @brief Poll Strava `/api/v3/uploads/{id}` until activity_id is assigned or error occurs. */
     UploadStageResult pollUploadStatus(
         const std::string& upload_id,
         uint32_t timeout_ms,
         std::string& out_activity_id,
         std::string& err_msg) override;
 
-    /// Forward framework transport client (WiFiClientSecure*) to IHttpClient.
+    /** @brief Forward framework transport client (WiFiClientSecure*) to IHttpClient. */
     void setTransportContext(void* client_ctx) override;
 
     // --- IConfigurable ("echenon_strava", schema v1) ---
-    /// Return configuration namespace ("echenon_strava").
+    /** @brief Return configuration namespace ("echenon_strava"). */
     const char* getConfigNamespace() const override { return "echenon_strava"; }
-    /// Return configuration schema version (1).
+    /** @brief Return configuration schema version (1). */
     int getSchemaVersion() const override { return 1; }
-    /// Apply persisted non-secret metadata (enabled, client_id, expires_at, athlete_name).
+    /** @brief Apply persisted non-secret metadata (enabled, client_id, expires_at, athlete_name). */
     void applyConfig(const JsonObject& section) override;
-    /// Serialize non-secret metadata into JSON object.
+    /** @brief Serialize non-secret metadata into JSON object. */
     void serializeConfig(JsonObject& section) const override;
-    /// Reset non-secret configuration fields to defaults.
+    /** @brief Reset non-secret configuration fields to defaults. */
     void resetConfig() override;
 
 private:

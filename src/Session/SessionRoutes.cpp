@@ -3,6 +3,25 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Session/SessionRoutes.cpp
  * Description: Implementation of session lifecycle, history, and TCX download REST endpoints and portal ride assets.
+ *
+ * Exported Functions/Classes:
+ * - SessionRoutes: Implements session REST handlers and portal route registration
+ *
+ *   IWebContributor:
+ *   - registerTabs():       No-op tab registration (controls live on `/ride`)
+ *   - registerRoutes():     Register session REST endpoints and `/ride` assets
+ *
+ *   Own Public API:
+ *   - handleGetStatus():    Return session state, live metrics, and configuration JSON
+ *   - handleStart():        Start a new ride session
+ *   - handlePause():        Pause the active ride session
+ *   - handleResume():       Resume a paused ride session
+ *   - handleEnd():          Finalize session and enqueue auto-upload if enabled
+ *   - handleDiscard():      Discard active or stored session by session_id
+ *   - handleConfig():       Update auto-start, inactivity, and auto-upload settings
+ *   - handleGetHistory():   Return stored rides and per-sink upload sync states
+ *   - handleDownload():     Stream `.tcx` or `.tcx.gz` download response
+ *   - handleUpload():       Enqueue session upload across all or one sink
  */
 
 #include "Session/SessionRoutes.hpp"

@@ -3,6 +3,35 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Session/SessionManager.cpp
  * Description: Implementation of the ride session lifecycle state machine, 2 Hz sampling, and auto-start/pause logic.
+ *
+ * Exported Functions/Classes:
+ * - SessionManager: Implements session lifecycle, EventBus HR subscription, 2 Hz sampling, and config
+ *
+ *   Lifecycle:
+ *   - SessionManager():        Bind RideStore and optional EventBus
+ *   - ~SessionManager():       Unsubscribe from EventBus HR events
+ *   - begin() / end():         Subscribe or unsubscribe from EventBus HR notifications
+ *
+ *   ITickable:
+ *   - tick():                  Advance auto-start, inactivity, SNTP sync, and 2 Hz sampling
+ *
+ *   IConfigurable:
+ *   - applyConfig():           Apply persisted auto-start and inactivity settings
+ *   - serializeConfig():       Serialize session config into JSON
+ *   - resetConfig():           Reset configuration fields to defaults
+ *
+ *   Own Public API:
+ *   - setAutoStartDelaySec():    Set clamped auto-start delay (s)
+ *   - setInactivityTimeoutSec(): Set clamped inactivity timeout (s)
+ *   - updateTelemetry():         Update live power, cadence, HR, and resistance inputs
+ *   - updateWallClock():         Back-fill session start_epoch_s after SNTP lock
+ *   - startSession():            Transition IDLE/ENDED -> ACTIVE
+ *   - pauseSession():            Transition ACTIVE -> PAUSED
+ *   - resumeSession():           Transition PAUSED -> ACTIVE
+ *   - endSession():              Finalize session -> ENDED and invoke callback
+ *   - discardSession():          Discard active session -> IDLE without saving
+ *   - resetToIdle():             Transition ENDED -> IDLE
+ *   - getAvgPowerWatts():        Compute session-average power (W)
  */
 
 #include "Session/SessionManager.hpp"
@@ -22,7 +51,7 @@
 #include <ctime>
 #include <esp_log.h>
 namespace {
-constexpr const char* TAG = "SessionManager";
+static constexpr const char* TAG = "SessionManager";
 }
 #endif
 

@@ -3,6 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Diagnostics/CalibrationRig.cpp
  * Description: Calibration rig state machine, command parser, and potentiometer settle verification.
+ *
+ * Exported Functions/Classes:
+ * - CalibrationRig: Implements hardware test rig stepping, command parsing, and settle checks
+ *   - CalibrationRig():    Initialize default rig state
+ *   - begin():             Configure quadrature encoder and cadence GPIO pins
+ *   - handleSet():         Command seek to target resistance level and cadence RPM
+ *   - handleHome():        Return rig to level 1 with zero cadence
+ *   - handleStop():        Stop stepping and cadence simulation immediately
+ *   - handleStatus():      Format current rig status summary
+ *   - handleCommand():     Parse and dispatch text commands
+ *   - tick():              Advance stepping, cadence simulation, and settle monitoring
  */
 
 #ifdef WITH_CALIBRATION_RIG

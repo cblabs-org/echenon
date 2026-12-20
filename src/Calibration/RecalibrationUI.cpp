@@ -3,6 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Calibration/RecalibrationUI.cpp
  * Description: Implementation of rider power-point storage, least-squares Physics P3r scale fitting, and table updates.
+ *
+ * Exported Functions/Classes:
+ * - RecalibrationUI: Implements recalibration point management, fitting, and table overrides
+ *   - RecalibrationUI():      Reserve storage and bind optional sensors
+ *   - getRpmBin():            Map cadence RPM to 0-indexed PowerTable bin
+ *   - addPoint():             Insert or replace a recalibration point
+ *   - applyToPhysicsParams(): Fit least-squares Physics P3r eddy-current scale factor
+ *   - applyToPowerTable():    Write stored points into nearest PowerTable cells
  */
 
 #include "Calibration/RecalibrationUI.hpp"

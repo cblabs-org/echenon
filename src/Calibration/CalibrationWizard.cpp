@@ -3,6 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Calibration/CalibrationWizard.cpp
  * Description: Implementation of the 32-level passive resistance calibration wizard and OLS endpoint fit.
+ *
+ * Exported Functions/Classes:
+ * - CalibrationWizard: Implements calibration stepping, table storage, OLS fitting, and reset
+ *   - CalibrationWizard():    Initialize wizard with optional ResistanceSensor
+ *   - start() / stop():       Begin or cancel calibration sequence
+ *   - recordLevel():          Record filtered or explicit wiper reading for level 1..32
+ *   - getTableEntry():        Read table entry for level 1..32
+ *   - setTableEntry():        Write table entry for level 1..32 and update fitted endpoints
+ *   - isPosDone():            Check whether table is populated and non-default
+ *   - fitLinearEndpoints():   Compute OLS linear potMin/potMax endpoints
+ *   - reset():                Clear table and restore default endpoints
  */
 
 #include "Calibration/CalibrationWizard.hpp"

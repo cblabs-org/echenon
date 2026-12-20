@@ -3,6 +3,29 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/IntervalsIcuUploader.cpp
  * Description: Implementation of the Intervals.icu API-key uploader with HTTP Basic Auth and synchronous uploads.
+ *
+ * Exported Functions/Classes:
+ * - IntervalsIcuUploader: Implements Intervals.icu Basic Auth uploads and configuration
+ *
+ *   Lifecycle & DI:
+ *   - IntervalsIcuUploader(): Construct uploader with default or injected dependencies
+ *   - begin() / loadCredentials(): Load API key and athlete ID and register secrets
+ *   - setSecretStore() / setKeyManager() / setHttpClient() / setSecretRegistrar(): DI setters
+ *   - defaultRegisterSecret(): Default Redactor secret registrar
+ *
+ *   IUploader:
+ *   - isConfigured() / isAuthenticated() / needsTokenRefresh(): Readiness checks
+ *   - refreshToken():         No-op returning SUCCESS
+ *   - postUpload():           POST `.tcx.gz` file with Basic Auth
+ *   - pollUploadStatus():     Confirm upload synchronously
+ *   - setTransportContext():  Forward TLS client pointer to IHttpClient
+ *
+ *   IConfigurable:
+ *   - applyConfig() / serializeConfig() / resetConfig(): Non-secret metadata persistence
+ *
+ *   Own Public API:
+ *   - setApiCredentials() / testConnection() / disconnect(): Credential management
+ *   - base64Encode() / buildBasicAuthHeader() / buildUploadUrl(): Encoding/URL helpers
  */
 
 #include "Upload/IntervalsIcuUploader.hpp"

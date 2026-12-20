@@ -3,6 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Diagnostics/QuadratureGenerator.cpp
  * Description: Implementation of the Gray-code quadrature waveform generator and GPIO output driver.
+ *
+ * Exported Functions/Classes:
+ * - QuadratureGenerator: Implements Gray-code stepping and GPIO pin output driving
+ *   - QuadratureGenerator(): Store initial pin assignments
+ *   - begin():               Configure pins as OUTPUT and apply initial state
+ *   - step():                Advance Gray-code state UP or DOWN
+ *   - reset():               Reset state and total step counter to 0
+ *   - getPinLevels():        Map 0-3 quadrature state to (pinA, pinB) logic levels
  */
 
 #if defined(WITH_CALIBRATION_RIG) || defined(UNIT_TEST)

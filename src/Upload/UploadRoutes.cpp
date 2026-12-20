@@ -3,6 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/UploadRoutes.cpp
  * Description: Implementation of Strava, Intervals.icu, Wahoo, and multi-sink upload REST endpoints and portal assets.
+ *
+ * Exported Functions/Classes:
+ * - UploadRoutes: Implements upload service REST handlers and portal route registration
+ *
+ *   IWebContributor:
+ *   - registerTabs():   No-op tab registration (settings live in Setup pill)
+ *   - registerRoutes(): Register upload REST endpoints and settings JS assets
+ *
+ *   Own Public API:
+ *   - handleGetStravaStatus() / handleSaveStravaCredentials() / handleGetStravaAuthUrl() / handleStravaCallback() / handleStravaDisconnect(): Strava handlers
+ *   - handleGetUploadSinks() / handleGetUploadStatus(): Multi-sink status handlers
+ *   - handleGetIntervalsStatus() / handleSaveIntervalsCredentials() / handleTestIntervalsConnection() / handleIntervalsDisconnect(): Intervals.icu handlers
+ *   - handleGetWahooStatus() / handleSaveWahooCredentials() / handleGetWahooAuthUrl() / handleWahooCallback() / handleWahooDisconnect(): Wahoo handlers
  */
 
 #include "Upload/UploadRoutes.hpp"

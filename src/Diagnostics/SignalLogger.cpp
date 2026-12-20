@@ -3,6 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Diagnostics/SignalLogger.cpp
  * Description: Implementation of continuous DMA ADC signal capture, software edge detection, and CSV/burst routes.
+ *
+ * Exported Functions/Classes:
+ * - SignalLogger: Implements continuous DMA ADC logging and HTTP export routes
+ *   - setEventBus():      Attach EventBus and subscribe to encoder events
+ *   - logEncoderEvent():  Append encoder rotation delta event
+ *   - applyConfig():      Apply persisted decimation and burst config from JSON
+ *   - serializeConfig():  Serialize active logger config into JSON
+ *   - resetConfig():      Restore default logger config parameters
+ *   - begin():            Allocate PSRAM buffers and start continuous ADC DMA
+ *   - stop():             Stop continuous ADC capture
+ *   - tick():             Drain DMA frames and update decimation/burst state
+ *   - startBurst():       Arm high-rate raw ADC burst capture
+ *   - isCapturing():      Return continuous capture state
+ *   - isBurstActive():    Return burst capture active state
+ *   - registerRoutes():   Register capture control and CSV/burst export HTTP routes
  */
 
 #ifdef WITH_SIGNAL_LOGGER
@@ -26,7 +41,7 @@
 
 namespace echenon {
 
-static const char* TAG = "SignalLogger";
+static constexpr const char* TAG = "SignalLogger";
 static SignalLogger* s_instance = nullptr;
 static portMUX_TYPE eventLogSpinlock = portMUX_INITIALIZER_UNLOCKED;
 

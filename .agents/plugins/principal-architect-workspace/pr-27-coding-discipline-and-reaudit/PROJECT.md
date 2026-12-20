@@ -59,9 +59,9 @@ work_orders:
   title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —
     Batch B (Calibration/, Diagnostics/, Session/, Upload/)
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 22142c3f65f3ea3c1d2f11af1845853b22da41da
 - id: WO-27.5
   slug: wo5-release-reaudit-and-docs
   title: Run 10-dimension release audit and update release-audit-v1.0.0.md, SPEC.md,

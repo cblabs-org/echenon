@@ -3,6 +3,31 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/WahooUploader.cpp
  * Description: Implementation of the Wahoo Cloud OAuth 2.0 BYOA uploader with token rotation and CSRF protection.
+ *
+ * Exported Functions/Classes:
+ * - WahooUploader: Implements Wahoo Cloud OAuth 2.0 flow, multipart uploads, and config
+ *
+ *   Lifecycle & DI:
+ *   - WahooUploader():        Construct uploader with default or injected dependencies
+ *   - begin() / loadCredentials(): Load persisted secrets and register with Redactor
+ *   - setSecretStore() / setKeyManager() / setHttpClient() / setSecretRegistrar(): DI setters
+ *   - defaultRegisterSecret(): Default Redactor secret registrar
+ *
+ *   IUploader:
+ *   - isConfigured() / isAuthenticated() / needsTokenRefresh(): Readiness checks
+ *   - refreshToken():         Rotate OAuth access/refresh tokens
+ *   - postUpload():           POST multipart `.tcx.gz` workout to Wahoo Cloud
+ *   - pollUploadStatus():     Confirm upload synchronously
+ *   - setTransportContext():  Forward TLS client pointer to IHttpClient
+ *
+ *   IConfigurable:
+ *   - applyConfig() / serializeConfig() / resetConfig(): Non-secret metadata persistence
+ *
+ *   Own Public API:
+ *   - setClientCredentials(): Persist BYOA client ID/secret
+ *   - buildAuthorizeUrl() / validateAndConsumeState() / exchangeAuthCode(): OAuth flow
+ *   - disconnect() / clearCredentials(): Remove tokens or all credentials
+ *   - buildMultipartRequest() / assembleMultipartBody() / urlEncode(): Request helpers
  */
 
 #include "Upload/WahooUploader.hpp"

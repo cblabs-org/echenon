@@ -3,6 +3,31 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/StravaUploader.cpp
  * Description: Implementation of the Strava v3 API OAuth 2.0 BYOA uploader with token rotation and CSRF protection.
+ *
+ * Exported Functions/Classes:
+ * - StravaUploader: Implements Strava OAuth 2.0 flow, multipart uploads, polling, and config
+ *
+ *   Lifecycle & DI:
+ *   - StravaUploader():       Construct uploader with default or injected dependencies
+ *   - begin() / loadCredentials(): Load persisted secrets and register with Redactor
+ *   - setSecretStore() / setKeyManager() / setHttpClient() / setSecretRegistrar(): DI setters
+ *   - defaultRegisterSecret(): Default Redactor secret registrar
+ *
+ *   IUploader:
+ *   - isConfigured() / isAuthenticated() / needsTokenRefresh(): Readiness checks
+ *   - refreshToken():         Rotate OAuth access/refresh tokens
+ *   - postUpload():           POST multipart `.tcx.gz` upload to Strava
+ *   - pollUploadStatus():     Poll remote upload job status
+ *   - setTransportContext():  Forward TLS client pointer to IHttpClient
+ *
+ *   IConfigurable:
+ *   - applyConfig() / serializeConfig() / resetConfig(): Non-secret metadata persistence
+ *
+ *   Own Public API:
+ *   - setClientCredentials(): Persist BYOA client ID/secret
+ *   - buildAuthorizeUrl() / validateAndConsumeState() / exchangeAuthCode(): OAuth flow
+ *   - disconnect() / clearCredentials(): Remove tokens or all credentials
+ *   - buildMultipartRequest() / assembleMultipartBody() / urlEncode(): Request helpers
  */
 
 #include "Upload/StravaUploader.hpp"

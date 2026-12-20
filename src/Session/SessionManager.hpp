@@ -5,6 +5,47 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Session/SessionManager.hpp
  * Description: Ride session lifecycle state machine (IDLE -> ACTIVE <-> PAUSED -> ENDED -> IDLE), 2 Hz -> 1 Hz sampling, and IConfigurable settings.
+ *
+ * Exported Functions/Classes:
+ * - SessionState:              Ride session lifecycle state enum
+ * - sessionStateToString():    Convert SessionState enum to uppercase string
+ * - SessionStateChangeEvent:   Payload struct published on EVENT_SESSION_STATE
+ * - SessionManager:            Manages session lifecycle, 2 Hz -> 1 Hz sampling, and settings
+ *
+ *   Lifecycle:
+ *   - SessionManager():          Bind RideStore and optional EventBus
+ *   - begin() / end():           Subscribe or unsubscribe from EventBus HR events
+ *   - setEventBus():             Attach EventBus pointer
+ *
+ *   ITickable:
+ *   - tick():                    Advance auto-start, inactivity, SNTP sync, and 2 Hz sampling
+ *
+ *   IConfigurable:
+ *   - getConfigNamespace():      Return namespace ("echenon_session")
+ *   - getSchemaVersion():        Return schema version (1)
+ *   - applyConfig():             Apply persisted auto-start and inactivity settings
+ *   - serializeConfig():         Serialize session configuration into JSON
+ *   - resetConfig():             Reset configuration fields to defaults
+ *
+ *   Own Public API:
+ *   - getName():                 Return module name identifier ("SessionManager")
+ *   - updateTelemetry():         Update live power, cadence, HR, and resistance inputs
+ *   - setSessionCompletedCallback(): Register session completion callback
+ *   - startSession():            Transition IDLE/ENDED -> ACTIVE
+ *   - pauseSession():            Transition ACTIVE -> PAUSED
+ *   - resumeSession():           Transition PAUSED -> ACTIVE
+ *   - endSession():              Finalize session -> ENDED and fire callback
+ *   - discardSession():          Discard active session -> IDLE without saving
+ *   - discardActiveSession():    Alias for discardSession()
+ *   - resetToIdle():             Transition ENDED -> IDLE
+ *   - updateWallClock():         Back-fill session start_epoch_s after SNTP lock
+ *   - isAutoStartEnabled() / setAutoStartEnabled(): Toggle auto-start
+ *   - getAutoStartDelaySec() / setAutoStartDelaySec() / getAutoStartDelayMs(): Auto-start delay
+ *   - getInactivityTimeoutSec() / setInactivityTimeoutSec() / getInactivityTimeoutMs(): Inactivity timeout
+ *   - shouldDeferOta():          Return true when OTA must defer for rider safety
+ *   - getState() / getSessionId() / getStartEpochS() / getElapsedSec() / getNextTimestampOffsetS(): Session state accessors
+ *   - getAvgPowerWatts() / getMaxPowerWatts() / getTotalWorkKj() / getHeartRateBpm(): Live metric accessors
+ *   - getLastSummary() / getRideStore(): Summary and backing RideStore accessors
  */
 
 #include "RideExport/RideStore.hpp"
@@ -18,12 +59,12 @@ class EventBus;
 
 namespace echenon {
 
-/// EventBus topic for SessionStateChangeEvent transitions (SPEC §9.1).
-static constexpr const char* EVENT_SESSION_STATE = "echenon/session/state";
-/// Alternate EventBus topic for SessionStateChangeEvent notifications (SPEC §9.1).
-static constexpr const char* EVENT_SESSION_TOPIC = "echenon.session";
+/** @brief EventBus topic for SessionStateChangeEvent transitions (SPEC §9.1). */
+static constexpr const char* EVENT_SESSION_STATE = "echenon/session/state"; // Session state transition topic
+/** @brief Alternate EventBus topic for SessionStateChangeEvent notifications (SPEC §9.1). */
+static constexpr const char* EVENT_SESSION_TOPIC = "echenon.session"; // Alternate session notification topic
 
-/// Ride session lifecycle state (SPEC §9.1).
+/** @brief Ride session lifecycle state (SPEC §9.1). */
 enum class SessionState : uint8_t {
     IDLE   = 0, ///< Waiting for manual start or auto-start cadence threshold
     ACTIVE = 1, ///< Recording 2 Hz -> 1 Hz telemetry into RideStore
@@ -31,7 +72,7 @@ enum class SessionState : uint8_t {
     ENDED  = 3  ///< Session finalized and ready for reset to IDLE
 };
 
-/// Convert SessionState to canonical uppercase string literal.
+/** @brief Convert SessionState to canonical uppercase string literal. */
 inline const char* sessionStateToString(SessionState state) {
     switch (state) {
         case SessionState::IDLE:   return "IDLE";
@@ -42,7 +83,7 @@ inline const char* sessionStateToString(SessionState state) {
     }
 }
 
-/// Payload published on EVENT_SESSION_STATE ("echenon/session/state").
+/** @brief Payload published on EVENT_SESSION_STATE ("echenon/session/state"). */
 struct SessionStateChangeEvent {
     SessionState oldState;    ///< Previous session state before transition
     SessionState newState;    ///< New session state after transition
@@ -67,41 +108,41 @@ public:
     static constexpr uint32_t SAMPLE_INTERVAL_MS             = 500;  ///< 2 Hz fundamental sampling period (ms)
     static constexpr uint32_t HR_STALE_TIMEOUT_MS            = 5000; ///< 5 s HR staleness timeout (ms)
 
-    /// Construct SessionManager with RideStore and optional EventBus pointer.
+    /** @brief Construct SessionManager with RideStore and optional EventBus pointer. */
     explicit SessionManager(RideStore& rideStore, EventBus* eventBus = nullptr);
-    /// Construct SessionManager with RideStore and EventBus reference.
+    /** @brief Construct SessionManager with RideStore and EventBus reference. */
     SessionManager(RideStore& rideStore, EventBus& eventBus);
-    /// Unsubscribe from EventBus HR events on destruction.
+    /** @brief Unsubscribe from EventBus HR events on destruction. */
     ~SessionManager() override;
 
     // --- EventBus wiring & lifecycle ---
-    /// Attach EventBus pointer for HR subscription and state change publications.
+    /** @brief Attach EventBus pointer for HR subscription and state change publications. */
     void setEventBus(EventBus* eventBus) { _eventBus = eventBus; }
-    /// Subscribe to EventBus HR_TOPIC notifications.
+    /** @brief Subscribe to EventBus HR_TOPIC notifications. */
     void begin();
-    /// Unsubscribe from EventBus HR_TOPIC notifications.
+    /** @brief Unsubscribe from EventBus HR_TOPIC notifications. */
     void end();
 
     // --- ITickable ---
-    /// Advance auto-start, inactivity timeout, SNTP wall-clock sync, and 2 Hz sampling.
+    /** @brief Advance auto-start, inactivity timeout, SNTP wall-clock sync, and 2 Hz sampling. */
     void tick(uint32_t currentMillis) override;
-    /// Return module name identifier.
+    /** @brief Return module name identifier. */
     const char* getName() const { return "SessionManager"; }
 
     // --- IConfigurable ("echenon_session", schema v1) ---
-    /// Return configuration namespace ("echenon_session").
+    /** @brief Return configuration namespace ("echenon_session"). */
     const char* getConfigNamespace() const override { return "echenon_session"; }
-    /// Return configuration schema version (1).
+    /** @brief Return configuration schema version (1). */
     int getSchemaVersion() const override { return 1; }
-    /// Apply persisted JSON configuration for auto-start and inactivity timeout.
+    /** @brief Apply persisted JSON configuration for auto-start and inactivity timeout. */
     void applyConfig(const JsonObject& config) override;
-    /// Serialize session configuration into JSON object.
+    /** @brief Serialize session configuration into JSON object. */
     void serializeConfig(JsonObject& config) const override;
-    /// Reset configuration fields to defaults.
+    /** @brief Reset configuration fields to defaults. */
     void resetConfig() override;
 
     // --- Telemetry input (updated from main loop / sensors prior to tick) ---
-    /// Update latest power, cadence, HR, and canonical resistance inputs.
+    /** @brief Update latest power, cadence, HR, and canonical resistance inputs. */
     void updateTelemetry(float power_watts,
                          float cadence_rpm,
                          uint8_t heart_rate_bpm,
@@ -109,64 +150,64 @@ public:
                          uint8_t internal_resistance,
                          bool resistance_calibrated = true);
 
-    /// Update latest power, cadence, and resistance inputs (preserving EventBus HR).
+    /** @brief Update latest power, cadence, and resistance inputs (preserving EventBus HR). */
     void updateTelemetry(float power_watts,
                          float cadence_rpm,
                          uint8_t internal_resistance,
                          bool resistance_calibrated = true);
 
     // --- Manual Session Controls ---
-    /// Callback invoked when a ride session ends and is finalized.
+    /** @brief Callback invoked when a ride session ends and is finalized. */
     using SessionCompletedCallback = void(*)(const RideSummary&, void* ctx);
-    /// Register callback invoked on session completion.
+    /** @brief Register callback invoked on session completion. */
     void setSessionCompletedCallback(SessionCompletedCallback cb, void* ctx = nullptr) {
         _onSessionCompleted    = cb;
         _onSessionCompletedCtx = cb ? ctx : nullptr;
     }
 
-    /// Transition IDLE/ENDED -> ACTIVE and start a new RideStore session.
+    /** @brief Transition IDLE/ENDED -> ACTIVE and start a new RideStore session. */
     bool startSession(uint32_t now_epoch_s = 0, uint32_t now_ms = 0);
-    /// Transition ACTIVE -> PAUSED and record pause start timestamp.
+    /** @brief Transition ACTIVE -> PAUSED and record pause start timestamp. */
     bool pauseSession(uint32_t now_ms = 0);
-    /// Transition PAUSED -> ACTIVE and advance timestamp offset by pause gap.
+    /** @brief Transition PAUSED -> ACTIVE and advance timestamp offset by pause gap. */
     bool resumeSession(uint32_t now_ms = 0);
-    /// Trim trailing zeros, finalize RideStore session, transition -> ENDED, and fire callback.
+    /** @brief Trim trailing zeros, finalize RideStore session, transition -> ENDED, and fire callback. */
     bool endSession(uint32_t now_ms = 0);
-    /// Discard active session and transition -> IDLE without saving.
+    /** @brief Discard active session and transition -> IDLE without saving. */
     bool discardSession(uint32_t now_ms = 0);
-    /// Alias for discardSession().
+    /** @brief Alias for discardSession(). */
     bool discardActiveSession(uint32_t now_ms = 0) { return discardSession(now_ms); }
-    /// Transition ENDED -> IDLE after session summary acknowledgement.
+    /** @brief Transition ENDED -> IDLE after session summary acknowledgement. */
     bool resetToIdle(uint32_t now_ms = 0);
 
     // --- Wall-Clock / Deferred SNTP Synchronization (SPEC §9.3) ---
-    /// Back-fill session start_epoch_s using latest tick timestamp once SNTP locks.
+    /** @brief Back-fill session start_epoch_s using latest tick timestamp once SNTP locks. */
     void updateWallClock(uint32_t now_epoch_s);
-    /// Back-fill session start_epoch_s using explicit monotonic timestamp now_ms.
+    /** @brief Back-fill session start_epoch_s using explicit monotonic timestamp now_ms. */
     void updateWallClock(uint32_t now_epoch_s, uint32_t now_ms);
 
     // --- Configuration Accessors ---
-    /// Return true if cadence-triggered auto-start is enabled.
+    /** @brief Return true if cadence-triggered auto-start is enabled. */
     bool isAutoStartEnabled() const { return _autoStartEnabled; }
-    /// Enable or disable cadence-triggered auto-start.
+    /** @brief Enable or disable cadence-triggered auto-start. */
     void setAutoStartEnabled(bool enabled) { _autoStartEnabled = enabled; }
 
-    /// Return auto-start pedaling delay in seconds.
+    /** @brief Return auto-start pedaling delay in seconds. */
     uint16_t getAutoStartDelaySec() const { return _autoStartDelaySec; }
-    /// Set auto-start pedaling delay in seconds (clamped to [MIN, MAX]).
+    /** @brief Set auto-start pedaling delay in seconds (clamped to [MIN, MAX]). */
     void setAutoStartDelaySec(uint16_t delaySec);
-    /// Return auto-start pedaling delay in milliseconds.
+    /** @brief Return auto-start pedaling delay in milliseconds. */
     uint32_t getAutoStartDelayMs() const { return static_cast<uint32_t>(_autoStartDelaySec) * 1000u; }
 
-    /// Return zero-cadence inactivity timeout in seconds.
+    /** @brief Return zero-cadence inactivity timeout in seconds. */
     uint16_t getInactivityTimeoutSec() const { return _inactivityTimeoutSec; }
-    /// Set zero-cadence inactivity timeout in seconds (clamped to [MIN, MAX]).
+    /** @brief Set zero-cadence inactivity timeout in seconds (clamped to [MIN, MAX]). */
     void setInactivityTimeoutSec(uint16_t timeoutSec);
-    /// Return zero-cadence inactivity timeout in milliseconds.
+    /** @brief Return zero-cadence inactivity timeout in milliseconds. */
     uint32_t getInactivityTimeoutMs() const { return static_cast<uint32_t>(_inactivityTimeoutSec) * 1000u; }
 
     // --- OTA Safety Deferral ---
-    /// Return true when automatic OTA checks/installs must defer for rider safety (#226).
+    /** @brief Return true when automatic OTA checks/installs must defer for rider safety (#226). */
     static bool shouldDeferOta(bool sessionActiveOrPaused, float cadenceRpm, size_t pendingUploads) {
         return sessionActiveOrPaused
             || (std::isfinite(cadenceRpm) && cadenceRpm > 0.0f)
@@ -174,31 +215,31 @@ public:
     }
 
     // --- State & Live Metrics Accessors ---
-    /// Return current SessionState.
+    /** @brief Return current SessionState. */
     SessionState getState() const { return _state; }
-    /// Return current session_id (0 when IDLE).
+    /** @brief Return current session_id (0 when IDLE). */
     uint32_t getSessionId() const { return _sessionId; }
-    /// Return active session start Unix epoch (seconds).
+    /** @brief Return active session start Unix epoch (seconds). */
     uint32_t getStartEpochS() const { return _rideStore.getStartEpochS(); }
-    /// Return active recorded sample duration in seconds.
+    /** @brief Return active recorded sample duration in seconds. */
     uint32_t getElapsedSec() const { return static_cast<uint32_t>(_rideStore.getRecordCount()); }
-    /// Return next 1 Hz record timestamp offset in seconds.
+    /** @brief Return next 1 Hz record timestamp offset in seconds. */
     uint16_t getNextTimestampOffsetS() const { return _nextTimestampOffsetS; }
 
-    /// Return session-average power in watts.
+    /** @brief Return session-average power in watts. */
     uint16_t getAvgPowerWatts() const;
-    /// Return session peak 1 Hz power in watts.
+    /** @brief Return session peak 1 Hz power in watts. */
     uint16_t getMaxPowerWatts() const { return _maxPowerW; }
-    /// Return cumulative mechanical work in kilojoules.
+    /** @brief Return cumulative mechanical work in kilojoules. */
     uint16_t getTotalWorkKj() const { return static_cast<uint16_t>((_powerSumW + 500u) / 1000u); }
-    /// Return active heart rate in BPM (0 if disconnected).
+    /** @brief Return active heart rate in BPM (0 if disconnected). */
     uint8_t  getHeartRateBpm() const { return (_hrConnected && _heartRateBpm > 0) ? _heartRateBpm : 0; }
 
-    /// Return RideSummary from the most recently ended session.
+    /** @brief Return RideSummary from the most recently ended session. */
     const RideSummary& getLastSummary() const { return _lastSummary; }
-    /// Return mutable reference to backing RideStore.
+    /** @brief Return mutable reference to backing RideStore. */
     RideStore& getRideStore() { return _rideStore; }
-    /// Return const reference to backing RideStore.
+    /** @brief Return const reference to backing RideStore. */
     const RideStore& getRideStore() const { return _rideStore; }
 
 private:

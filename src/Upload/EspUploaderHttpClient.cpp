@@ -3,6 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Upload/EspUploaderHttpClient.cpp
  * Description: ESP32 HTTPS client implementation shared by Strava, Intervals.icu, and Wahoo uploaders.
+ *
+ * Exported Functions/Classes:
+ * - EspUploaderHttpClient: Implements IHttpClient HTTPS operations on ESP32
+ *
+ *   IHttpClient:
+ *   - setTransportContext():     Store shared framework WiFiClient* context
+ *   - postForm():                POST form-urlencoded body via HTTPClient
+ *   - postMultipart():           POST multipart/form-data payload via HTTPClient
+ *   - getJson():                 GET JSON response with Bearer auth header
+ *
+ *   Own Public API:
+ *   - postBinaryWithBasicAuth(): POST raw binary payload with HTTP Basic Auth
  */
 
 #include "Upload/EspUploaderHttpClient.hpp"

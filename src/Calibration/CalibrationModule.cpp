@@ -3,6 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Calibration/CalibrationModule.cpp
  * Description: Implementation of CalibrationModule NVS config, REST API routes, portal tabs, and MCP tools.
+ *
+ * Exported Functions/Classes:
+ * - CalibrationModule: Implements calibration lifecycle, config, routes, tabs, and MCP tools
+ *
+ *   Lifecycle:
+ *   - begin():                        Wire wizard/recalibration UI to sensors and sync physics params
+ *
+ *   IConfigurable:
+ *   - getConfigNamespace():           Return NVS namespace ("echenon")
+ *   - getSchemaVersion():             Return configuration schema version (1)
+ *   - applyConfig():                  Apply persisted NVS configuration JSON
+ *   - serializeConfig():              Serialize active module configuration into JSON
+ *   - resetConfig():                  Reset configuration and calibration state to defaults
+ *
+ *   IWebContributor:
+ *   - registerRoutes():               Register calibration, power-table, diagnostics, and asset routes
+ *   - registerTabs():                 Register Echenon portal navigation tabs
+ *
+ *   IMCPContributor:
+ *   - registerMCPTools():             Register telemetry, calibration, power-table, smoothing, and rig tools
  */
 
 #include "Calibration/CalibrationModule.hpp"
@@ -54,7 +74,7 @@
 #include "include/portal_assets/recalibration_js.hpp"
 #include "include/portal_assets/diagnostics_js.hpp"
 
-static const char* TAG = "CalibrationModule";
+static constexpr const char* TAG = "CalibrationModule";
 #endif // !UNIT_TEST
 
 namespace echenon {

@@ -5,6 +5,31 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Session/SessionRoutes.hpp
  * Description: Portal Web UI and REST API contributor (IWebContributor) for session control, ride history, and TCX download.
+ *
+ * Exported Functions/Classes:
+ * - SessionRoutes: Portal Web UI & REST API contributor for ride sessions and TCX downloads
+ *   - HttpResponse:         Native-testable HTTP response value struct
+ *
+ *   IWebContributor:
+ *   - registerRoutes():     Register session lifecycle, history, download, and `/ride` asset routes
+ *   - registerTabs():       No-op tab registration (controls live on `/ride`)
+ *
+ *   Own Public API:
+ *   - setSessionManager():  Attach SessionManager dependency
+ *   - setRideStore():       Attach RideStore dependency
+ *   - setUploadQueue():     Attach UploadQueue dependency
+ *   - setAuthManager():     Attach AuthManager dependency
+ *   - setConfigManager():   Attach ConfigManager dependency
+ *   - handleGetStatus():    Handle GET /api/session/status
+ *   - handleStart():        Handle POST /api/session/start
+ *   - handlePause():        Handle POST /api/session/pause
+ *   - handleResume():       Handle POST /api/session/resume
+ *   - handleEnd():          Handle POST /api/session/end
+ *   - handleDiscard():      Handle POST /api/session/discard
+ *   - handleConfig():       Handle POST /api/session/config
+ *   - handleGetHistory():   Handle GET /api/session/history
+ *   - handleDownload():     Handle GET /api/session/download
+ *   - handleUpload():       Handle POST /api/session/upload
  */
 
 #include <cstddef>
@@ -28,7 +53,7 @@ namespace echenon {
  */
 class SessionRoutes : public IWebContributor {
 public:
-    /// HTTP response value type returned by native-testable handler methods.
+    /** @brief HTTP response value type returned by native-testable handler methods. */
     struct HttpResponse {
         int         status_code = 200;                 ///< HTTP status code
         std::string content_type = "application/json"; ///< MIME Content-Type header
@@ -37,10 +62,10 @@ public:
         std::string body;                              ///< Serialized JSON or binary/TCX response body
     };
 
-    /// Default constructor.
+    /** @brief Default constructor. */
     SessionRoutes() = default;
 
-    /// Construct SessionRoutes wired to session, store, queue, auth, and config services.
+    /** @brief Construct SessionRoutes wired to session, store, queue, auth, and config services. */
     explicit SessionRoutes(SessionManager* sessionManager,
                            RideStore* rideStore = nullptr,
                            UploadQueue* uploadQueue = nullptr,
@@ -52,52 +77,52 @@ public:
         , _authManager(authManager)
         , _configManager(configManager) {}
 
-    /// Default destructor.
+    /** @brief Default destructor. */
     ~SessionRoutes() override = default;
 
     // Dependency injection setters
-    /// Attach SessionManager dependency.
+    /** @brief Attach SessionManager dependency. */
     void setSessionManager(SessionManager* sm) { _sessionManager = sm; }
-    /// Attach RideStore dependency.
+    /** @brief Attach RideStore dependency. */
     void setRideStore(RideStore* rs) { _rideStore = rs; }
-    /// Attach UploadQueue dependency.
+    /** @brief Attach UploadQueue dependency. */
     void setUploadQueue(UploadQueue* uq) { _uploadQueue = uq; }
-    /// Attach AuthManager dependency for portal auth enforcement.
+    /** @brief Attach AuthManager dependency for portal auth enforcement. */
     void setAuthManager(AuthManager* am) { _authManager = am; }
-    /// Attach ConfigManager dependency for config persistence.
+    /** @brief Attach ConfigManager dependency for config persistence. */
     void setConfigManager(ConfigManager* cm) { _configManager = cm; }
 
     // IWebContributor
-    /// Register session lifecycle, history, download, and portal ride asset routes.
+    /** @brief Register session lifecycle, history, download, and portal ride asset routes. */
     void registerRoutes(PsychicHttpServer& server) override;
-    /// No-op tab registration (session controls live on `/ride`).
+    /** @brief No-op tab registration (session controls live on `/ride`). */
     void registerTabs(ITabRegistry& registry) override;
 
     // =========================================================================
     // Native-Testable Handler Methods
     // =========================================================================
 
-    /// Handle GET /api/session/status returning current session state, metrics, and config.
+    /** @brief Handle GET /api/session/status returning current session state, metrics, and config. */
     HttpResponse handleGetStatus() const;
-    /// Handle POST /api/session/start transitioning IDLE/ENDED -> ACTIVE.
+    /** @brief Handle POST /api/session/start transitioning IDLE/ENDED -> ACTIVE. */
     HttpResponse handleStart(uint32_t now_epoch_s = 0, uint32_t now_ms = 0);
-    /// Handle POST /api/session/pause transitioning ACTIVE -> PAUSED.
+    /** @brief Handle POST /api/session/pause transitioning ACTIVE -> PAUSED. */
     HttpResponse handlePause(uint32_t now_ms = 0);
-    /// Handle POST /api/session/resume transitioning PAUSED -> ACTIVE.
+    /** @brief Handle POST /api/session/resume transitioning PAUSED -> ACTIVE. */
     HttpResponse handleResume(uint32_t now_ms = 0);
-    /// Handle POST /api/session/end finalizing active/paused session and queuing auto-upload.
+    /** @brief Handle POST /api/session/end finalizing active/paused session and queuing auto-upload. */
     HttpResponse handleEnd(uint32_t now_ms = 0);
-    /// Handle POST /api/session/discard deleting active or stored session by session_id.
+    /** @brief Handle POST /api/session/discard deleting active or stored session by session_id. */
     HttpResponse handleDiscard(uint32_t session_id = 0, uint32_t now_ms = 0);
-    /// Handle POST /api/session/config updating auto-start, inactivity, and auto-upload settings.
+    /** @brief Handle POST /api/session/config updating auto-start, inactivity, and auto-upload settings. */
     HttpResponse handleConfig(const std::string& json_body);
-    /// Handle GET /api/session/history listing stored rides and per-sink upload sync states.
+    /** @brief Handle GET /api/session/history listing stored rides and per-sink upload sync states. */
     HttpResponse handleGetHistory() const;
-    /// Handle GET /api/session/download streaming `.tcx` or `.tcx.gz` for session_id.
+    /** @brief Handle GET /api/session/download streaming `.tcx` or `.tcx.gz` for session_id. */
     HttpResponse handleDownload(uint32_t session_id, bool gzip = false) const;
-    /// Handle POST /api/session/upload enqueuing session_id across all enabled sinks.
+    /** @brief Handle POST /api/session/upload enqueuing session_id across all enabled sinks. */
     HttpResponse handleUpload(uint32_t session_id, uint32_t now_ms = 0);
-    /// Handle POST /api/session/upload enqueuing session_id for a specific service_id sink.
+    /** @brief Handle POST /api/session/upload enqueuing session_id for a specific service_id sink. */
     HttpResponse handleUpload(uint32_t session_id, const std::string& service_id, uint32_t now_ms = 0);
 
 private:

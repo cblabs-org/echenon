@@ -5,6 +5,23 @@
  * SPDX-License-Identifier: Apache-2.0
  * Module: src/Diagnostics/CalibrationRig.hpp
  * Description: Automated hardware test rig driving quadrature resistance steps and simulated cadence pulses.
+ *
+ * Exported Functions/Classes:
+ * - CalibrationRig: Automated test rig state machine for knob stepping and cadence simulation
+ *   - State:               Rig operating state enum (IDLE, SEEKING, SETTLED, ERROR)
+ *   - begin():             Initialize quadrature and cadence GPIO pins
+ *   - handleSet():         Seek target resistance level (1-32) and simulate cadence RPM
+ *   - handleHome():        Return rig to level 1 with zero cadence
+ *   - handleStop():        Halt stepping and cadence simulation immediately
+ *   - handleStatus():      Return formatted rig status summary string
+ *   - handleCommand():     Parse and execute a text command string
+ *   - tick():              Advance stepping, cadence pulse toggling, and pot settle checks
+ *   - getState():          Return current rig State
+ *   - getCurrentLevel():   Return estimated current console level (1-32)
+ *   - getTargetLevel():    Return commanded target level (1-32)
+ *   - getCadenceRPM():     Return simulated cadence setpoint (RPM)
+ *   - getStepsRemaining(): Return remaining quadrature steps to target
+ *   - didSettleTimeout():  Return true if last settle completed via timeout
  */
 
 #ifdef WITH_CALIBRATION_RIG
@@ -22,7 +39,7 @@ namespace echenon {
  */
 class CalibrationRig {
 public:
-    /// Rig operating states.
+    /** @brief Rig operating states. */
     enum class State {
         IDLE,     ///< Rig inactive
         SEEKING,  ///< Stepping quadrature output toward target level
@@ -30,38 +47,38 @@ public:
         ERROR     ///< Rig error state
     };
 
-    /// Construct an uninitialized CalibrationRig.
+    /** @brief Construct an uninitialized CalibrationRig. */
     CalibrationRig();
 
-    /// Initialize quadrature encoder and cadence simulation GPIO pins.
+    /** @brief Initialize quadrature encoder and cadence simulation GPIO pins. */
     void begin(int8_t encA, int8_t encB, int8_t cadencePin);
 
-    /// Command the rig to seek to targetLevel (1-32) and simulate cadenceRPM.
+    /** @brief Command the rig to seek to targetLevel (1-32) and simulate cadenceRPM. */
     void handleSet(uint8_t targetLevel, uint16_t cadenceRPM);
-    /// Command the rig to return to level 1 with zero cadence.
+    /** @brief Command the rig to return to level 1 with zero cadence. */
     void handleHome();
-    /// Halt stepping and cadence simulation immediately, returning to IDLE.
+    /** @brief Halt stepping and cadence simulation immediately, returning to IDLE. */
     void handleStop();
-    /// Format and return the rig's current status summary string.
+    /** @brief Format and return the rig's current status summary string. */
     std::string handleStatus();
 
-    /// Parse and execute a single text command (from Serial, MCP, or tests).
+    /** @brief Parse and execute a single text command (from Serial, MCP, or tests). */
     void handleCommand(const std::string& cmd);
 
-    /// Advance quadrature stepping, cadence toggling, and pot settle checks.
+    /** @brief Advance quadrature stepping, cadence toggling, and pot settle checks. */
     void tick(uint32_t currentMillis, uint16_t potAdc);
 
-    /// Return the current rig state.
+    /** @brief Return the current rig state. */
     State getState() const { return _state; }
-    /// Return the estimated current console resistance level (1-32).
+    /** @brief Return the estimated current console resistance level (1-32). */
     uint8_t getCurrentLevel() const { return _currentLevel; }
-    /// Return the commanded target resistance level (1-32).
+    /** @brief Return the commanded target resistance level (1-32). */
     uint16_t getTargetLevel() const { return _targetLevel; }
-    /// Return the simulated cadence setpoint in RPM.
+    /** @brief Return the simulated cadence setpoint in RPM. */
     uint16_t getCadenceRPM() const { return _cadenceRPM; }
-    /// Return the number of quadrature steps remaining to reach target.
+    /** @brief Return the number of quadrature steps remaining to reach target. */
     int32_t getStepsRemaining() const { return _stepsRemaining; }
-    /// Return true if the most recent settle phase completed via timeout.
+    /** @brief Return true if the most recent settle phase completed via timeout. */
     bool didSettleTimeout() const { return _settleTimedOut; }
 
 private:

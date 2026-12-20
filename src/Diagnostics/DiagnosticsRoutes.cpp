@@ -4,6 +4,13 @@
  * Module: src/Diagnostics/DiagnosticsRoutes.cpp
  * Description: Diagnostics and run-data query REST API route handlers and JSON payload formatters.
  *
+ * Exported Functions/Classes:
+ * - diagEventTypeToString(): Convert DiagEventType enum to canonical uppercase string
+ * - formatPayloadJson():     Format packed 3-byte event payload as JSON fragment
+ * - DiagnosticsRoutes:       Implements diagnostic REST route registration
+ *   - DiagnosticsRoutes():   Bind DiagnosticsModule and RidePersistence references
+ *   - registerRoutes():      Register events and persisted run CSV/DELETE HTTP routes
+ *
  * Route registration is guarded with `#ifndef UNIT_TEST`. Helper functions
  * (diagEventTypeToString, formatPayloadJson) are unconditionally compiled
  * for native testing.
