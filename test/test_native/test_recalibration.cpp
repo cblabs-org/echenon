@@ -12,9 +12,9 @@
 #include "echenon/RecalibrationUI.cpp"
 #include "echenon/ResistanceSensor.h"
 #include "echenon/CadenceSensor.h"
-#include "echenon/LevelMapping.h"
-#include "echenon/PowerTable.h"
-#include "echenon/PowerEngine.h"
+#include "PowerModel/LevelMapping.hpp"
+#include "PowerModel/PowerTable.hpp"
+#include "PowerModel/PowerEngine.hpp"
 #include <cmath>
 
 using namespace echenon;

@@ -8,7 +8,7 @@
 #include <gtest/gtest.h>
 #include "echenon/CadenceSensor.h"
 #include "echenon/ResistanceSensor.h"
-#include "echenon/LevelMapping.h"
+#include "PowerModel/LevelMapping.hpp"
 #include "echenon/CadenceSensor.cpp"
 #include "echenon/ResistanceSensor.cpp"
 

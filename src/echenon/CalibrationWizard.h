@@ -9,7 +9,7 @@
 
 #include <cstdint>
 #include <cstddef>
-#include "echenon/LevelMapping.h"
+#include "PowerModel/LevelMapping.hpp"
 
 namespace echenon {
 

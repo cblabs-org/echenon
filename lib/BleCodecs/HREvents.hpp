@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HREvents.h
+ * Module: lib/BleCodecs/HREvents.hpp
  * Description: EventBus heart-rate topic, sample payload, and contact-state definitions (SPEC §8.2, §8.4).
  */
 

@@ -8,7 +8,7 @@
 #include "echenon/RecalibrationUI.h"
 #include "echenon/ResistanceSensor.h"
 #include "echenon/CadenceSensor.h"
-#include "echenon/LevelMapping.h"
+#include "PowerModel/LevelMapping.hpp"
 #include <cmath>
 #include <algorithm>
 

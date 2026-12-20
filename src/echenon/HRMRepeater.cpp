@@ -10,7 +10,7 @@
 #ifdef WITH_BLE
 
 #include "EventBus/EventBus.hpp"
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREvents.hpp"
 
 #if defined(ESP_PLATFORM)
 #include <NimBLEDevice.h>

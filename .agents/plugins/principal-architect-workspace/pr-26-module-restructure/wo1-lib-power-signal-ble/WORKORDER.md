@@ -5,7 +5,7 @@ pr_id: PR-26
 title: Extract pure libraries PowerModel, SignalMath, and BleCodecs into lib/
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - lib/PowerModel/**
 - lib/SignalMath/**
@@ -30,7 +30,73 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 9dc512bd42c61e7ede7a49c36406a15199d0a37a711a801db622415fe7b1d905
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_887c8ec82097
+  commit_sha: 20797836b4d83840b7043187f38454f9d97679a1
+  files_modified:
+  - lib/BleCodecs/FTMSData.hpp
+  - lib/BleCodecs/HREncoding.hpp
+  - lib/BleCodecs/HREvents.hpp
+  - lib/BleCodecs/HRParsing.hpp
+  - lib/PowerModel/LevelMapping.cpp
+  - lib/PowerModel/LevelMapping.hpp
+  - lib/PowerModel/PowerEngine.cpp
+  - lib/PowerModel/PowerEngine.hpp
+  - lib/PowerModel/PowerTable.hpp
+  - lib/PowerModel/PowerTableDefault.hpp
+  - lib/SignalMath/RunawayDetector.cpp
+  - lib/SignalMath/RunawayDetector.hpp
+  - lib/SignalMath/SignalLogic.hpp
+  - platformio.ini
+  - src/echenon/CalibrationRig.cpp
+  - src/echenon/CalibrationWizard.h
+  - src/echenon/EchenonModule.h
+  - src/echenon/FTMSData.h
+  - src/echenon/FTMSServer.cpp
+  - src/echenon/FTMSServer.h
+  - src/echenon/HREncoding.h
+  - src/echenon/HREvents.h
+  - src/echenon/HRMClient.h
+  - src/echenon/HRMRepeater.cpp
+  - src/echenon/HRMRepeater.h
+  - src/echenon/HRParsing.h
+  - src/echenon/HRSynthetic.h
+  - src/echenon/LevelMapping.cpp
+  - src/echenon/LevelMapping.h
+  - src/echenon/PowerEngine.cpp
+  - src/echenon/PowerEngine.h
+  - src/echenon/PowerTable.h
+  - src/echenon/PowerTableDefault.h
+  - src/echenon/RecalibrationUI.cpp
+  - src/echenon/RecalibrationUI.h
+  - src/echenon/ResistanceSensor.cpp
+  - src/echenon/RideStore.h
+  - src/echenon/RunawayDetector.cpp
+  - src/echenon/RunawayDetector.h
+  - src/echenon/SessionManager.cpp
+  - src/echenon/SignalLogger.h
+  - src/echenon/SignalLogic.h
+  - src/echenon/TCXGenerator.h
+  - test/test_native/test_cadence_sensor.cpp
+  - test/test_native/test_ftms_server.cpp
+  - test/test_native/test_hr_encoding.cpp
+  - test/test_native/test_hr_parsing.cpp
+  - test/test_native/test_level_mapping.cpp
+  - test/test_native/test_power_engine.cpp
+  - test/test_native/test_recalibration.cpp
+  - test/test_native/test_runaway_detector.cpp
+  - test/test_native/test_session_manager.cpp
+  - test/test_native/test_signal_logger.cpp
+  - test/test_native/test_signal_logic.cpp
+  - test/test_native/test_tcx_generator.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:01.351 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-26.1 — Extract pure libraries PowerModel, SignalMath, and BleCodecs into lib/
@@ -117,4 +183,11 @@ Move the first three pure, host-testable domain libraries (13 files total) out o
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Branch:** `pr-26-module-restructure/wo1-lib-power-signal-ble`
+- **Receipt ID:** `rcpt_887c8ec82097`
+- **Verification:** `pio test -e native --verbose` -> **PASSED (281/281 tests from 32 test suites in 1.351s, 0 failures, 0 errors)**
+- **Library compilation:** Zero `library.json` files needed. PlatformIO LDF discovered and compiled `PowerModel/PowerEngine.cpp`, `PowerModel/LevelMapping.cpp`, and `SignalMath/RunawayDetector.cpp` directly (verified `.pio/build/native/lib542/PowerModel/{PowerEngine,LevelMapping}.o` and `.pio/build/native/lib90d/SignalMath/RunawayDetector.o`).
+- **Purity & stale-ref checks:** Zero ESP-IDF, Arduino hardware, or PsychicHttp headers in `lib/`. Zero stale `echenon/(PowerEngine|PowerTable|PowerTableDefault|LevelMapping|SignalLogic|RunawayDetector|FTMSData|HRParsing|HREncoding|HREvents)` references across `src/`, `test/`, `lib/`.
+- **Qualification note:** `src/echenon/EchenonModule.h` lines 158 and 165 (outside `namespace echenon`) required explicit `echenon::LevelMapping::` qualification; `test/test_native/test_level_mapping.cpp:13` updated to `using namespace echenon::LevelMapping;`.
+- **Tooling note:** `pa wo verify WO-26.1` ran verification, stamped `rcpt_887c8ec82097`, and updated `WORKORDER.md` and `PROJECT.md` frontmatter, then exited 1 at `git add` because of pre-staged `git mv` rename source path `src/echenon/FTMSData.h`. All moved files, edits, `WORKORDER.md`, and `pa`-updated `PROJECT.md` were committed explicitly on the WO branch (note frontmatter `commit_sha` holds pre-commit HEAD `20797836b4d83840b7043187f38454f9d97679a1` from `pa wo verify`).

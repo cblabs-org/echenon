@@ -11,8 +11,8 @@
 
 #include "BLEManager/IBLEClientProvider.hpp"
 #include "interfaces/ITickable.hpp"
-#include "echenon/HREvents.h"
-#include "echenon/HRParsing.h"
+#include "BleCodecs/HREvents.hpp"
+#include "BleCodecs/HRParsing.hpp"
 #include <cstdint>
 #include <cstddef>
 

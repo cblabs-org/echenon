@@ -11,7 +11,7 @@
 #include <gtest/gtest.h>
 
 #include "modules/EventBus/EventBus.hpp"
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREvents.hpp"
 #include "echenon/RideStore.h"
 #include "echenon/RideStore.cpp"
 #include "echenon/SessionManager.h"

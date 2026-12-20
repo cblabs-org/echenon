@@ -10,7 +10,7 @@
 #ifdef WITH_HR_SYNTHETIC
 
 #include "interfaces/ITickable.hpp"
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREvents.hpp"
 #include <cstddef>
 
 class EventBus;

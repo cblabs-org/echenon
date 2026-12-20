@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/PowerTable.h
+ * Module: lib/PowerModel/PowerTable.hpp
  * Description: 32x31 power lookup table data structure with CSV parsing and NVS binary serialisation.
  * Reference: Lookup table concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).

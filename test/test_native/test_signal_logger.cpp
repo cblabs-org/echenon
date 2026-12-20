@@ -10,7 +10,7 @@
 #include <string>
 #include <sstream>
 #include <cstdint>
-#include "echenon/SignalLogic.h"
+#include "SignalMath/SignalLogic.hpp"
 #include "echenon/SignalLogger.h"
 
 using namespace echenon;

@@ -6,8 +6,8 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/HREncoding.h"
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREncoding.hpp"
+#include "BleCodecs/HREvents.hpp"
 
 using namespace echenon;
 

@@ -1,17 +1,18 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/LevelMapping.cpp
+ * Module: lib/PowerModel/LevelMapping.cpp
  * Description: Implementation of resistance level, potentiometer wiper, and Peloton equivalence conversions.
  * Reference: Resistance scale mapping concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
  */
 
-#include "echenon/LevelMapping.h"
-#include "echenon/PowerEngine.h"
+#include "PowerModel/LevelMapping.hpp"
+#include "PowerModel/PowerEngine.hpp"
 #include <cmath>
 #include <algorithm>
 
+namespace echenon {
 namespace LevelMapping {
 
 float wiperToLevel(float wiper, float potMin, float potMax) {
@@ -59,3 +60,4 @@ uint8_t internalToPeloton(uint8_t internal) {
 }
 
 } // namespace LevelMapping
+} // namespace echenon

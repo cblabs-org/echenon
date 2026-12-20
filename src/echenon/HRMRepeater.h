@@ -11,7 +11,7 @@
 
 #include "BLEManager/IBLEServiceProvider.hpp"
 #include "BLEManager/BLEAdvertisingBuilder.hpp"
-#include "echenon/HREncoding.h"
+#include "BleCodecs/HREncoding.hpp"
 
 class EventBus;
 class NimBLECharacteristic;

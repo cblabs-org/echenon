@@ -10,7 +10,7 @@
 
 #include <gtest/gtest.h>
 
-#include "echenon/PowerEngine.h"
+#include "PowerModel/PowerEngine.hpp"
 #include "echenon/RideStore.h"
 #include "echenon/SessionManager.h"
 #include "echenon/TCXGenerator.h"

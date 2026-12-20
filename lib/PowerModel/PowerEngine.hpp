@@ -3,13 +3,13 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/PowerEngine.h
+ * Module: lib/PowerModel/PowerEngine.hpp
  * Description: Physics P3r first-principles eddy-current power model and 32x31 bilinear lookup evaluator.
  * Reference: Power curve and Echelon/Peloton mapping concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
  */
 
-#include "echenon/PowerTable.h"
+#include "PowerModel/PowerTable.hpp"
 #include <cmath>
 
 namespace echenon {

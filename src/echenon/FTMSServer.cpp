@@ -17,7 +17,7 @@
 #include "EventBus/EventBus.hpp"
 #endif
 
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREvents.hpp"
 
 #if defined(ESP_PLATFORM)
 #include <NimBLEDevice.h>

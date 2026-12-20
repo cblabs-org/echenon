@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/PowerTableDefault.h
+ * Module: lib/PowerModel/PowerTableDefault.hpp
  * Description: Compiled-in EX-3 default 32x31 power lookup table generated from 320-point sweep_20261024.csv.
  * Reference: Power table format concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
@@ -14,7 +14,7 @@
 // 320-point sweep, 3 glitch points corrected, RPM 0-35 and 135-150 extrapolated.
 
 #include <cstdint>
-#include "echenon/PowerTable.h"
+#include "PowerModel/PowerTable.hpp"
 
 namespace echenon {
 namespace defaults {

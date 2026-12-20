@@ -13,7 +13,7 @@
 #include "EventBus/EventBus.hpp"
 #endif
 
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREvents.hpp"
 
 #include <algorithm>
 #include <cmath>

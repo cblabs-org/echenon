@@ -21,7 +21,7 @@ typedef void* adc_continuous_handle_t;
 typedef void* adc_cali_handle_t;
 #endif
 #include <ArduinoJson.h>
-#include "echenon/SignalLogic.h"
+#include "SignalMath/SignalLogic.hpp"
 
 class PsychicHttpServer;
 class EventBus;

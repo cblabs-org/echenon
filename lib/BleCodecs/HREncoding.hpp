@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HREncoding.h
+ * Module: lib/BleCodecs/HREncoding.hpp
  * Description: Bluetooth SIG Heart Rate Measurement (0x2A37) payload encoder for BLE relay notifications.
  */
 

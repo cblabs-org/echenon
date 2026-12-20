@@ -6,7 +6,7 @@
  */
 
 #include "echenon/ResistanceSensor.h"
-#include "echenon/LevelMapping.h"
+#include "PowerModel/LevelMapping.hpp"
 #include <cmath>
 
 #if !defined(UNIT_TEST) && defined(ARDUINO)

@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/SignalLogic.h
+ * Module: lib/SignalMath/SignalLogic.hpp
  * Description: Pure signal-processing primitives for ADC sample packing, burst de-interleaving, motor FSM, decimation, and CSV formatting.
  */
 

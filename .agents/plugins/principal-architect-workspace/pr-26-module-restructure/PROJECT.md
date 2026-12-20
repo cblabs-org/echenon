@@ -30,9 +30,9 @@ work_orders:
   slug: wo1-lib-power-signal-ble
   title: Extract pure libraries PowerModel, SignalMath, and BleCodecs into lib/
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 20797836b4d83840b7043187f38454f9d97679a1
 - id: WO-26.2
   slug: wo2-lib-ride-and-upload-core
   title: Extract pure libraries RideExport and UploadCore into lib/

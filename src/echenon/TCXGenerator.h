@@ -7,7 +7,7 @@
  * Description: Streaming 1 Hz Training Center Database v2 (.tcx and .tcx.gz) generator with 4 KB scratch buffer and RFC 1952 gzip encoder (SPEC.md §7.5, §9.4–§9.5).
  */
 
-#include "echenon/PowerEngine.h"
+#include "PowerModel/PowerEngine.hpp"
 #include "echenon/RideStore.h"
 
 #include <cstddef>

@@ -6,9 +6,8 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/PowerTable.h"
-#include "echenon/PowerEngine.h"
-#include "echenon/PowerEngine.cpp"
+#include "PowerModel/PowerTable.hpp"
+#include "PowerModel/PowerEngine.hpp"
 #include <string>
 #include <cmath>
 

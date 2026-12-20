@@ -8,7 +8,7 @@
 #ifdef WITH_CALIBRATION_RIG
 
 #include "echenon/CalibrationRig.h"
-#include "echenon/LevelMapping.h"
+#include "PowerModel/LevelMapping.hpp"
 #include <cmath>
 #include <cstdlib>
 

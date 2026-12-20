@@ -7,7 +7,7 @@
  * Description: PSRAM-backed 1 Hz ride sample storage with 30 s LittleFS crash recovery checkpoints and 5-ride history ring (SPEC.md §5.3, §9.2–§9.3).
  */
 
-#include "echenon/LevelMapping.h"
+#include "PowerModel/LevelMapping.hpp"
 
 #include <cstddef>
 #include <cstdint>

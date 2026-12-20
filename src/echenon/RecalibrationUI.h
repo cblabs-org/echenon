@@ -10,8 +10,8 @@
 #include <cstdint>
 #include <cstddef>
 #include <vector>
-#include "echenon/PowerTable.h"
-#include "echenon/PowerEngine.h"
+#include "PowerModel/PowerTable.hpp"
+#include "PowerModel/PowerEngine.hpp"
 
 namespace echenon {
 

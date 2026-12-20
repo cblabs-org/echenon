@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/LevelMapping.h
+ * Module: lib/PowerModel/LevelMapping.hpp
  * Description: Resistance potentiometer wiper, Echelon 1-32 level, FTMS internal 0-255, and Peloton scale conversions.
  * Reference: Resistance scale mapping concepts reference MIT-licensed prior art
  *            (ptx2/gymnasticon, cagnulein/qdomyos-zwift, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
@@ -13,6 +13,7 @@
 #include <cmath>
 #include <algorithm>
 
+namespace echenon {
 namespace LevelMapping {
 
     // Constants — C07 320-point sweep model (docs/power-physics-model.md §1)
@@ -98,7 +99,4 @@ namespace LevelMapping {
     uint8_t internalToPeloton(uint8_t internal);
 
 } // namespace LevelMapping
-
-namespace echenon {
-    namespace LevelMapping = ::LevelMapping;
-}
+} // namespace echenon

@@ -3,13 +3,13 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HRParsing.h
+ * Module: lib/BleCodecs/HRParsing.hpp
  * Description: Bluetooth SIG Heart Rate Measurement (0x2A37) notification payload parser.
  */
 
 #include <cstdint>
 #include <cstddef>
-#include "echenon/HREvents.h"
+#include "BleCodecs/HREvents.hpp"
 
 namespace echenon {
 

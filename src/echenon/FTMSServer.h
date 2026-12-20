@@ -9,7 +9,7 @@
  *            (jamesjmtaylor/esp32-ftms-server, dbsqp/bluetooth-reebok-57e, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).
  */
 
-#include "echenon/FTMSData.h"
+#include "BleCodecs/FTMSData.hpp"
 #include <cstdint>
 #include <cstring>
 

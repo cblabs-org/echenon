@@ -12,11 +12,11 @@
 #include <cstddef>
 #include "echenon/CadenceSensor.h"
 #include "echenon/ResistanceSensor.h"
-#include "echenon/LevelMapping.h"
-#include "echenon/PowerEngine.h"
+#include "PowerModel/LevelMapping.hpp"
+#include "PowerModel/PowerEngine.hpp"
 #include "echenon/CalibrationWizard.h"
 #include "echenon/RecalibrationUI.h"
-#include "echenon/RunawayDetector.h"
+#include "SignalMath/RunawayDetector.hpp"
 #include "echenon/DiagnosticsModule.h"
 #include "echenon/RidePersistence.h"
 #ifdef WITH_SIGNAL_LOGGER
@@ -155,14 +155,14 @@ public:
     }
     /// Return the current integer Echelon resistance level in [1..32].
     uint8_t getEchelonLevel() const {
-        return LevelMapping::wiperToEchelon(
+        return echenon::LevelMapping::wiperToEchelon(
             _resistanceSensor.getFilteredWiperFloat(),
             _calibrationWizard.getPotMin(),
             _calibrationWizard.getPotMax());
     }
     /// Return the current FTMS internal resistance level in [0..255].
     uint8_t getInternalLevel() const {
-        return LevelMapping::wiperToInternal(
+        return echenon::LevelMapping::wiperToInternal(
             _resistanceSensor.getFilteredWiperFloat(),
             _calibrationWizard.getPotMin(),
             _calibrationWizard.getPotMax());

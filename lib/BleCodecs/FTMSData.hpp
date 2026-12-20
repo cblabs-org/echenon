@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/FTMSData.h
+ * Module: lib/BleCodecs/FTMSData.hpp
  * Description: FTMS v1.0 binary packet encoder (0x2ACC Feature and 0x2AD2 Indoor Bike Data) — pure C++ header, no BLE dependency.
  * Reference: BLE FTMS GATT service structure references MIT-licensed prior art
  *            (jamesjmtaylor/esp32-ftms-server, dbsqp/bluetooth-reebok-57e, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).

@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RunawayDetector.h
+ * Module: lib/SignalMath/RunawayDetector.hpp
  * Description: Edge-triggered detector for out-of-range stock resistance potentiometer runaway conditions.
  */
 
