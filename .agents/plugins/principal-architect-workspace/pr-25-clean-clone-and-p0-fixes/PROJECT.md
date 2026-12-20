@@ -64,9 +64,9 @@ work_orders:
   slug: wo5-tighten-esp-dl-pin
   title: Tighten espressif/esp-dl pin to <3.3.16 in src/idf_component.yml
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 21cb007c779c54c1f41a3d3ff84aa27709eeb1b8
 ---
 
 # PR-25 — Clean-Clone Portal Assets, mDNS Deduplication & Config Shadowing Fixes

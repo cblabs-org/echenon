@@ -6,7 +6,7 @@ title: Tighten espressif/esp-dl pin to <3.3.16 in src/idf_component.yml
 complexity: mechanical
 depends_on:
 - WO-25.4
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/idf_component.yml
 forbidden_files:
@@ -27,7 +27,19 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: ac29bc8f5494f255fd70594e790047b8bc17a0b86e38d40a66927b9c8952b9b5
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_48d5a05b8523
+  commit_sha: 21cb007c779c54c1f41a3d3ff84aa27709eeb1b8
+  files_modified:
+  - src/idf_component.yml
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.800 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-25.5 — Tighten `espressif/esp-dl` Pin to `<3.3.16` in `src/idf_component.yml`
