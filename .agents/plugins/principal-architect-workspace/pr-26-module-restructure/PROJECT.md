@@ -71,6 +71,14 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: f119a013317c51dfdc77b2fbc33733482b606d60
+- id: WO-26.7
+  slug: wo7-fix-esp-wificlient-include
+  title: Fix WiFiClient typedef forward-declaration in EspUploaderHttpClient.hpp for
+    ESP32-S3
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-26 — Filesystem Reorganization, Pure Libraries & God-Module Decomposition
