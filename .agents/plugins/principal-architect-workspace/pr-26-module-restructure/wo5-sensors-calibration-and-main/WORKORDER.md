@@ -183,4 +183,43 @@ Complete the decomposition of `EchenonModule` into cohesive peer modules (`src/S
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Verify Commit SHA:** `686f6524ed5cbbfef5472a29b2a644a17de5b0c9`
+- **Receipt ID:** `rcpt_48d55141a7d0`
+- **Tree Hash:** `48d55141a7d0fc1085589e20d0a4a28be1e6d02704b15d48c9fae2255936716f`
+- **Verification Command:** `pio test -e native --verbose` -> `281 / 281` tests passed (`33` suites, `0` failures, `3.847 s`).
+- **Syntax Sanity Check:** `g++ -std=c++17 -fsyntax-only -DUNIT_TEST -DWITH_FTMS -DWITH_SESSION -DWITH_BLE -DWITH_SIGNAL_LOGGER ... src/Sensors/BikeSensorModule.cpp src/Calibration/CalibrationModule.cpp` exited `0` with zero warnings/errors.
+
+### Summary of Changes
+1. **Sensors (`src/Sensors/`):**
+   - Moved `CadenceSensor.h/.cpp` -> `CadenceSensor.hpp/.cpp` and `ResistanceSensor.h/.cpp` -> `ResistanceSensor.hpp/.cpp` via plain `mv`.
+   - Added `BikeSensorModule.hpp/.cpp` (`namespace echenon`, `: public ITickable`) owning `CadenceSensor`, `ResistanceSensor`, `PowerEngine`, `RunawayDetector`; `begin()` runs sensor/power initialization; `tick()` contains zero `static bool s_` lazy inits and zero `begin()` calls; uses `_diagnostics->getCurrentEpoch()` for runaway alerts; guards ESP32/Arduino hardware reads and `esp_log.h` with `#ifndef UNIT_TEST`.
+2. **Calibration (`src/Calibration/`):**
+   - Moved `CalibrationWizard.h/.cpp` -> `CalibrationWizard.hpp/.cpp` and `RecalibrationUI.h/.cpp` -> `RecalibrationUI.hpp/.cpp` via plain `mv`.
+   - Added `CalibrationModule.hpp/.cpp` (`namespace echenon`, `: public IConfigurable, public IWebContributor, public IMCPContributor`) preserving NVS namespace `"echenon"`, schema version `1`, all config keys (`runaway_timeout_s`, `cal_level_table`, `cal_recal_points`, `save_rides_to_flash`, `diag_ride_cap_kb`, `ftms_power_smooth_s`, and `_signalLogger` delegation), REST routes, portal tabs, 5 core + 2 `WITH_CALIBRATION_RIG` MCP tools, and unconditional `echenon::mcp_schemas::*` literals; ESP32/PsychicHttp/portal asset includes guarded with `#ifndef UNIT_TEST` in both `.hpp` and `.cpp`.
+3. **Telemetry & Diagnostics:**
+   - Moved `GET /api/echenon/live` into `LiveFeed::registerRoutes(PsychicHttpServer&)` using `SignalLogger`'s `const` getters (zero `Rob<>`), kept `LiveFeed::getApiPrefix() == nullptr`, and removed the temporary `_liveFeed.registerRoutes()` call from `CalibrationModule`.
+   - Added `updateEpoch(uint32_t)` / `getCurrentEpoch() const` to `DiagnosticsModule`.
+4. **OTA Deferral (`src/Session/SessionManager.hpp`):**
+   - Added `static bool shouldDeferOta(bool sessionActiveOrPaused, float cadenceRpm, size_t pendingUploads)` preserving `std::isfinite(cadenceRpm) && cadenceRpm > 0.0f`.
+5. **Composition Root (`src/main.cpp`):**
+   - Instantiated and registered peer modules (`bikeSensorModule`, `calibrationModule`, `liveFeed`, `diagnosticsModule`, `signalLogger`, `calibrationRig`, `hrmRepeater`, `hrmClient`, `hrSynthetic`, `stravaUploader`, `intervalsUploader`, `wahooUploader`) symmetrically at file scope.
+   - Wired `calibrationModule.setCalibrationRig(&calibrationRig)` and `bikeSensorModule.setCalibrationRig(&calibrationRig)`.
+   - Moved all 6 former lazy initializations explicitly into `setup()` inside `if (!app.isOtaMaintenanceBoot())`.
+   - Propagated `diagnosticsModule.updateEpoch(getValidEpoch())` and ticked `signalLogger.tick(millis())` (under `#ifdef WITH_SIGNAL_LOGGER`, when not OTA maintenance boot) in `loop()`.
+   - Updated session event callbacks to `diagnosticsModule.recordSessionStart/End(...)` and `isRideActiveForOta()` to `echenon::SessionManager::shouldDeferOta(...)`.
+6. **Cleanup & Build (`src/CMakeLists.txt`):**
+   - Deleted `src/echenon/EchenonModule.h/.cpp` and empty `src/echenon/` (`test ! -d src/echenon` passed).
+   - Preserved `src/idf_component.yml` untouched.
+   - Updated `src/CMakeLists.txt` line 1 to `FILE(GLOB_RECURSE app_sources ${CMAKE_SOURCE_DIR}/src/*.cpp)`.
+7. **Tests:**
+   - Updated `test_cadence_sensor.cpp`, `test_recalibration.cpp`, `test_ota_deferral_and_mcp.cpp`, and `test_release_readiness.cpp` (item 2 mDNS scan across `CalibrationModule.cpp`, `BikeSensorModule.cpp`, `LiveFeed.cpp`, and `main.cpp`).
+
+### Invariant Checks
+- `test ! -d src/echenon` — OK
+- `test -f src/idf_component.yml` — OK
+- `git grep -n "EchenonModule" src/ test/` — empty
+- `git grep -n "static bool s_" src/` — empty
+- `git grep -n "Rob<" src/ test/` — empty
+- `git grep -n '#include "echenon/' src/ test/` — empty
+- Forbidden paths untouched (`src/idf_component.yml`, `framework/**`, `hardware/**`, `web/**`, `tools/**`, `docs/**`, `platformio.ini`, `CMakeLists.txt`, `lib/**`).
