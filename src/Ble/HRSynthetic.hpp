@@ -9,7 +9,7 @@
 
 #ifdef WITH_HR_SYNTHETIC
 
-#include "interfaces/ITickable.hpp"
+#include "AppFoundation.h"
 #include "BleCodecs/HREvents.hpp"
 #include <cstddef>
 

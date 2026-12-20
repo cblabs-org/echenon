@@ -12,9 +12,11 @@
 #include "PowerModel/PowerEngine.hpp"
 #include "PowerModel/PowerTable.hpp"
 #include "SignalMath/RunawayDetector.hpp"
-#include "interfaces/ITabRegistry.hpp"
+#include "AppFoundation.h"
 
+#include <cctype>
 #include <cstring>
+#include <string>
 
 #ifdef WITH_FTMS
 #include "Ble/FTMSServer.hpp"
@@ -314,7 +316,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         doc["success"] = true;
         doc["active"] = _calibrationWizard.isActive();
         doc["step"] = _calibrationWizard.getCurrentStep();
-        String out;
+        std::string out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
     });
@@ -327,7 +329,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         JsonDocument doc;
         doc["success"] = true;
         doc["active"] = false;
-        String out;
+        std::string out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
     });
@@ -357,7 +359,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         if (!ok) {
             outDoc["error"] = "Invalid level or calibration not active";
         }
-        String out;
+        std::string out;
         serializeJson(outDoc, out);
         return response->send(ok ? 200 : 400, "application/json", out.c_str());
     });
@@ -388,7 +390,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         for (int i = 0; i < 32; ++i) {
             tblArr.add(tbl[i]);
         }
-        String out;
+        std::string out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
     });
@@ -419,7 +421,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         if (!ok) {
             outDoc["error"] = "Failed to add point (invalid level or capacity reached)";
         }
-        String out;
+        std::string out;
         serializeJson(outDoc, out);
         return response->send(ok ? 200 : 400, "application/json", out.c_str());
     });
@@ -441,7 +443,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
             obj["wiper"] = pt.wiperCount;
             obj["timestamp"] = pt.timestamp;
         }
-        String out;
+        std::string out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
     });
@@ -502,7 +504,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
                 rowArr.add(tbl.watts[l][r]);
             }
         }
-        String out;
+        std::string out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
     });
@@ -515,7 +517,7 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         }
         JsonDocument doc;
         doc["ftms_power_smooth_s"] = _ftmsPowerSmoothS;
-        String out;
+        std::string out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
     });
@@ -545,12 +547,31 @@ void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
         JsonDocument resp;
         resp["success"] = true;
         resp["ftms_power_smooth_s"] = _ftmsPowerSmoothS;
-        String out;
+        std::string out;
         serializeJson(resp, out);
         return response->send(200, "application/json", out.c_str());
     });
 #endif
 }
+
+#ifdef WITH_CALIBRATION_RIG
+namespace {
+void trimAscii(std::string& s) {
+    size_t start = 0;
+    while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start]))) {
+        ++start;
+    }
+    size_t end = s.size();
+    while (end > start && std::isspace(static_cast<unsigned char>(s[end - 1]))) {
+        --end;
+    }
+    if (start == 0 && end == s.size()) {
+        return;
+    }
+    s = s.substr(start, end - start);
+}
+} // namespace
+#endif
 
 // =============================================================================
 // IMCPContributor
@@ -798,8 +819,8 @@ void CalibrationModule::registerMCPTools(MCPToolRegistry& registry) {
             adc["enc_a_sense"] = analogRead(PIN_KNOB_ENC_A);
             adc["enc_b_sense"] = analogRead(PIN_KNOB_ENC_B);
 
-            String statusLine = self->_calibrationRig->handleStatus();
-            statusLine.trim();
+            std::string statusLine = self->_calibrationRig->handleStatus();
+            trimAscii(statusLine);
             result["status_line"] = statusLine.c_str();
         },
         this,
@@ -818,17 +839,17 @@ void CalibrationModule::registerMCPTools(MCPToolRegistry& registry) {
                 result["error"] = "CalibrationRig unavailable";
                 return;
             }
-            String cmd = String(params["command"] | "");
-            cmd.trim();
-            if (cmd.isEmpty()) {
+            std::string cmd = params["command"] | "";
+            trimAscii(cmd);
+            if (cmd.empty()) {
                 result["isError"] = true;
                 result["error"] = "ERROR empty command";
                 return;
             }
             self->_calibrationRig->handleCommand(cmd);
             result["command"] = cmd.c_str();
-            String statusLine = self->_calibrationRig->handleStatus();
-            statusLine.trim();
+            std::string statusLine = self->_calibrationRig->handleStatus();
+            trimAscii(statusLine);
             result["status_line"] = statusLine.c_str();
         },
         this,

@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
 #ifndef UNIT_TEST
 #include <PsychicHttp.h>
@@ -285,7 +286,7 @@ void DiagnosticsRoutes::registerRoutes(PsychicHttpServer& server,
             }
 
             // Extract session_id from URL path: /api/echenon/runs/<id>.csv.gz
-            String uri = request->uri();
+            std::string uri = request->uri().c_str();
             const char* uriStr = uri.c_str();
             const char* runsPrefix = "/api/echenon/runs/";
             size_t prefixLen = std::strlen(runsPrefix);
@@ -375,7 +376,7 @@ void DiagnosticsRoutes::registerRoutes(PsychicHttpServer& server,
             }
 
             // Extract session_id from URL path: /api/echenon/runs/<id>
-            String uri = request->uri();
+            std::string uri = request->uri().c_str();
             const char* uriStr = uri.c_str();
             const char* runsPrefix = "/api/echenon/runs/";
             size_t prefixLen = std::strlen(runsPrefix);

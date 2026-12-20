@@ -11,7 +11,7 @@
 
 #include <cstdint>
 #include <cstddef>
-#include <Arduino.h>
+#include <string>
 #include "Diagnostics/QuadratureGenerator.hpp"
 
 namespace echenon {
@@ -43,10 +43,10 @@ public:
     /// Halt stepping and cadence simulation immediately, returning to IDLE.
     void handleStop();
     /// Format and return the rig's current status summary string.
-    String handleStatus();
+    std::string handleStatus();
 
     /// Parse and execute a single text command (from Serial, MCP, or tests).
-    void handleCommand(const String& cmd);
+    void handleCommand(const std::string& cmd);
 
     /// Advance quadrature stepping, cadence toggling, and pot settle checks.
     void tick(uint32_t currentMillis, uint16_t potAdc);
@@ -102,7 +102,8 @@ private:
     uint16_t expectedPot(uint8_t level) const;
 
     // Serial input buffer
-    String _serialBuffer;
+    char _serialBuffer[128]{};
+    size_t _serialBufLen = 0;
     void processSerialInput();
 };
 

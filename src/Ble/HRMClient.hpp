@@ -10,7 +10,7 @@
 #ifdef WITH_BLE
 
 #include "BLEManager/IBLEClientProvider.hpp"
-#include "interfaces/ITickable.hpp"
+#include "AppFoundation.h"
 #include "BleCodecs/HREvents.hpp"
 #include "BleCodecs/HRParsing.hpp"
 #include <cstdint>

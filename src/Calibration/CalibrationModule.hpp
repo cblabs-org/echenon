@@ -10,9 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "interfaces/IConfigurable.hpp"
-#include "interfaces/IWebContributor.hpp"
-#include "interfaces/IMCPContributor.hpp"
+#include "AppFoundation.h"
 #include "Calibration/CalibrationWizard.hpp"
 #include "Calibration/RecalibrationUI.hpp"
 #include "Session/RidePersistence.hpp"

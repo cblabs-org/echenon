@@ -8,8 +8,7 @@
  */
 
 #include "RideExport/RideStore.hpp"
-#include "interfaces/IConfigurable.hpp"
-#include "interfaces/ITickable.hpp"
+#include "AppFoundation.h"
 
 #include <cmath>
 #include <cstddef>

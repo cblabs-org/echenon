@@ -7,7 +7,7 @@ title: Eliminate all Arduino String usages, route facade includes via AppFoundat
 complexity: standard
 depends_on:
 - WO-27.1
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Calibration/CalibrationModule.hpp
 - src/Calibration/CalibrationModule.cpp
@@ -44,7 +44,39 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: f501a18cdd1628798933d366deaf8345e70885f50498dea790cb91ff38754caa
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_bb0491b220eb
+  commit_sha: 2d8c92902db935d8dd14e025ca2b33b157789028
+  files_modified:
+  - src/Ble/HRMClient.hpp
+  - src/Ble/HRSynthetic.hpp
+  - src/Calibration/CalibrationModule.cpp
+  - src/Calibration/CalibrationModule.hpp
+  - src/Diagnostics/CalibrationRig.cpp
+  - src/Diagnostics/CalibrationRig.hpp
+  - src/Diagnostics/DiagnosticsRoutes.cpp
+  - src/Diagnostics/SignalLogger.cpp
+  - src/Sensors/BikeSensorModule.hpp
+  - src/Session/SessionManager.hpp
+  - src/Session/SessionRoutes.cpp
+  - src/Session/SessionRoutes.hpp
+  - src/Telemetry/LiveFeed.cpp
+  - src/Telemetry/LiveFeed.hpp
+  - src/Upload/IntervalsIcuUploader.hpp
+  - src/Upload/StravaUploader.hpp
+  - src/Upload/UploadQueue.hpp
+  - src/Upload/UploadRoutes.cpp
+  - src/Upload/UploadRoutes.hpp
+  - src/Upload/WahooUploader.hpp
+  - tools/ble-test/control-peripheral/src/main.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.695 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.2 — Eliminate all Arduino String usages, route facade includes via AppFoundation.h, fix bare new, and remove containsKey
@@ -130,4 +162,30 @@ completion: null
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** COMPLETED (verification receipt and final commit SHA stamped by `pa wo verify WO-27.2`).
+- **Arduino `String` removed:** **31 code lines / 32 `String` token occurrences** eliminated across 8 files (0 remaining):
+  - `src/Calibration/CalibrationModule.cpp`: 12 lines / 13 tokens (`9x String out;`, `2x String statusLine`, `1x String cmd = String(...)`) + file-local `trimAscii(std::string&)` and `.empty()` fixes inside `#ifdef WITH_CALIBRATION_RIG`.
+  - `src/Diagnostics/CalibrationRig.hpp`: 3 lines (`handleStatus()`, `handleCommand(const std::string&)`, fixed `char _serialBuffer[128]{}` + `size_t _serialBufLen = 0`), replaced `#include <Arduino.h>` with `#include <string>`.
+  - `src/Diagnostics/CalibrationRig.cpp`: 8 lines (`handleStatus`, `handleCommand`, `line`, `status`, `rest`, `afterDir`, `delayStr`), `Serial.println(status.c_str())`, bounds-checked fixed `_serialBuffer` append/reset, portable `trimAscii`/`startsWith`/`equalsIgnoreCase`/`parseInt` helpers, and `#ifndef UNIT_TEST` guard on `<Arduino.h>`.
+  - `src/Diagnostics/DiagnosticsRoutes.cpp`: 2 lines (`std::string uri = request->uri().c_str();` — safe copy, no dangling temp pointer).
+  - `src/Diagnostics/SignalLogger.cpp`: 1 line (`std::string res;`).
+  - `src/Telemetry/LiveFeed.cpp`: 1 line (`std::string res;`).
+  - `src/Upload/UploadRoutes.cpp`: 2 lines (`std::string hostStr = request->host().c_str();` with empty fallback to `"echenon.local"`).
+  - `src/Session/SessionRoutes.cpp`: 2 lines (`std::string fmtVal`/`gzVal` copies via `.c_str()`).
+- **ArduinoJson `containsKey` fixed:** **2** (`src/Upload/UploadRoutes.cpp:673,781` -> `errDoc["error"].is<const char*>()`).
+- **Bare `new` fixed:** **1** (`tools/ble-test/control-peripheral/src/main.cpp:107` -> `new (std::nothrow) ControlServerCallbacks()` with `#include <new>` and nullptr guard + `ESP_LOGE`).
+- **`AppFoundation.h` facade include conversions:** **16 files / 22 `#include "interfaces/..."` lines** converted (12 `.hpp` headers + 4 `.cpp` files: `CalibrationModule.cpp`, `LiveFeed.cpp`, `UploadRoutes.cpp`, `SessionRoutes.cpp`).
+  - **Exception (1 file / 1 include line):** `src/Ble/FTMSServer.hpp:16` keeps `#include "interfaces/ITickable.hpp"` because `AppFoundation.h` transitively includes `interfaces/IDataSource.hpp` -> `types/FetchContext.hpp` -> `<Arduino.h>` (`framework/test/stubs/platform/Arduino.h:133: inline unsigned long millis()`), causing:
+    `src/Ble/FTMSServer.cpp:37:17: error: functions that differ only in their return type cannot be overloaded (extern uint32_t millis();)`.
+    `src/Ble/FTMSServer.cpp` is outside `allowed_files` for WO-27.2.
+- **Sanity greps:**
+  - `String` in `lib/ src/`: **0 hits**
+  - Bare `new` in `lib/ src/ tools/`: **0 hits**
+  - `containsKey` in `src/ lib/`: **0 hits**
+  - Direct `#include "interfaces/` in `src/ lib/`: **1 hit** (`src/Ble/FTMSServer.hpp:16`, documented exception above)
+  - Dangling `const char* = ...->(uri|host|value)().c_str()`: **0 hits**
+  - Leftover Arduino `String` methods in touched files: **0 hits**
+- **Verification:**
+  - `c++ -std=c++17 -Wall -Wextra -fsyntax-only -DWITH_CALIBRATION_RIG -DUNIT_TEST -Isrc -Ilib -Iframework/include src/Diagnostics/CalibrationRig.cpp`: PASSED (`CalibrationRig syntax OK`).
+  - `pio test -e native --verbose`: **281/281 tests PASSED** across 33 test suites (1.638s).
+  - ESP32 `pio run` not run (deferred to Tier 2 PA post-Wave 3 per WO instructions).

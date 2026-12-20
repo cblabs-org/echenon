@@ -6,7 +6,7 @@
  */
 
 #include "Session/SessionRoutes.hpp"
-#include "interfaces/ITabRegistry.hpp"
+#include "AppFoundation.h"
 
 #include <ArduinoJson.h>
 #include <cstdlib>
@@ -698,11 +698,11 @@ void SessionRoutes::registerRoutes(PsychicHttpServer& server) {
                            : 0u;
         bool gzip = false;
         if (request->hasParam("format")) {
-            String fmtVal = request->getParam("format")->value();
+            std::string fmtVal = request->getParam("format")->value().c_str();
             gzip = (fmtVal == "tcx.gz" || fmtVal == "gz");
         }
         if (!gzip && request->hasParam("gz")) {
-            String gzVal = request->getParam("gz")->value();
+            std::string gzVal = request->getParam("gz")->value().c_str();
             gzip = (gzVal == "1" || gzVal == "true");
         }
 

@@ -11,7 +11,7 @@
 #include <cstdint>
 #include <string>
 
-#include "interfaces/IWebContributor.hpp"
+#include "AppFoundation.h"
 #include "Upload/IntervalsIcuUploader.hpp"
 #include "Upload/StravaUploader.hpp"
 #include "Upload/UploadQueue.hpp"

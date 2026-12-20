@@ -11,10 +11,7 @@
 #include "RideExport/RideStore.hpp"
 #include "RideExport/TCXGenerator.hpp"
 
-#include "interfaces/IConfigurable.hpp"
-#include "interfaces/IDataSource.hpp"
-#include "interfaces/IPreconditionContributor.hpp"
-#include "interfaces/IPreconditionRegistry.hpp"
+#include "AppFoundation.h"
 #include "modules/EventBus/EventBus.hpp"
 
 #ifdef WITH_BLE

@@ -22,6 +22,7 @@
 #include <freertos/task.h>
 #include <cstring>
 #include <memory>
+#include <string>
 
 namespace echenon {
 
@@ -375,7 +376,7 @@ void SignalLogger::registerRoutes(PsychicHttpServer& server, AuthManager* authMa
         doc["overflow_count"] = _overflowCount;
         doc["free_psram"] = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
         
-        String res;
+        std::string res;
         serializeJson(doc, res);
         return response->send(200, "application/json", res.c_str());
     });

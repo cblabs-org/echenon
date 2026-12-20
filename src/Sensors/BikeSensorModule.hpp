@@ -7,7 +7,7 @@
  * Description: ITickable sensor acquisition, power/level calculation, runaway detection, and telemetry fan-out module.
  */
 
-#include "interfaces/ITickable.hpp"
+#include "AppFoundation.h"
 #include "Sensors/CadenceSensor.hpp"
 #include "Sensors/ResistanceSensor.hpp"
 #include "PowerModel/LevelMapping.hpp"

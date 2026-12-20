@@ -11,7 +11,7 @@
 #include <cstdint>
 #include <string>
 
-#include "interfaces/IWebContributor.hpp"
+#include "AppFoundation.h"
 
 class PsychicHttpServer;
 class ITabRegistry;

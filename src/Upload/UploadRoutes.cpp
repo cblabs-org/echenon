@@ -6,7 +6,7 @@
  */
 
 #include "Upload/UploadRoutes.hpp"
-#include "interfaces/ITabRegistry.hpp"
+#include "AppFoundation.h"
 
 #include <ArduinoJson.h>
 #include <cctype>
@@ -651,8 +651,10 @@ void UploadRoutes::registerRoutes(PsychicHttpServer& server) {
         if (request->hasParam("redirect_uri")) {
             redirectUri = request->getParam("redirect_uri")->value().c_str();
         } else {
-            String host = request->host();
-            std::string hostStr = host.length() > 0 ? host.c_str() : "echenon.local";
+            std::string hostStr = request->host().c_str();
+            if (hostStr.empty()) {
+                hostStr = "echenon.local";
+            }
             redirectUri = "http://" + hostStr + "/api/strava/callback";
         }
         return sendResp(response, handleGetStravaAuthUrl(redirectUri, millis()));
@@ -670,7 +672,7 @@ void UploadRoutes::registerRoutes(PsychicHttpServer& server) {
         // Extract error message from JSON body for the redirect query param
         std::string errMsg = "Authorization failed";
         JsonDocument errDoc;
-        if (deserializeJson(errDoc, result.body) == DeserializationError::Ok && errDoc.containsKey("error")) {
+        if (deserializeJson(errDoc, result.body) == DeserializationError::Ok && errDoc["error"].is<const char*>()) {
             errMsg = errDoc["error"].as<std::string>();
         }
         // URL-encode the error message (minimal: spaces and special chars)
@@ -759,8 +761,10 @@ void UploadRoutes::registerRoutes(PsychicHttpServer& server) {
         if (request->hasParam("redirect_uri")) {
             redirectUri = request->getParam("redirect_uri")->value().c_str();
         } else {
-            String host = request->host();
-            std::string hostStr = host.length() > 0 ? host.c_str() : "echenon.local";
+            std::string hostStr = request->host().c_str();
+            if (hostStr.empty()) {
+                hostStr = "echenon.local";
+            }
             redirectUri = "http://" + hostStr + "/api/wahoo/callback";
         }
         return sendResp(response, handleGetWahooAuthUrl(redirectUri, millis()));
@@ -778,7 +782,7 @@ void UploadRoutes::registerRoutes(PsychicHttpServer& server) {
         // Extract error message from JSON body for the redirect query param
         std::string errMsg = "Authorization failed";
         JsonDocument errDoc;
-        if (deserializeJson(errDoc, result.body) == DeserializationError::Ok && errDoc.containsKey("error")) {
+        if (deserializeJson(errDoc, result.body) == DeserializationError::Ok && errDoc["error"].is<const char*>()) {
             errMsg = errDoc["error"].as<std::string>();
         }
         // URL-encode the error message

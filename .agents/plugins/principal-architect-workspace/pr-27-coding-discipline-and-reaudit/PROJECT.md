@@ -43,9 +43,9 @@ work_orders:
   title: Eliminate all Arduino String usages, route facade includes via AppFoundation.h,
     fix bare new, and remove containsKey
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 2d8c92902db935d8dd14e025ca2b33b157789028
 - id: WO-27.3
   slug: wo3-house-style-batch-a
   title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —

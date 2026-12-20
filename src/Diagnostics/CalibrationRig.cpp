@@ -9,10 +9,58 @@
 
 #include "Diagnostics/CalibrationRig.hpp"
 #include "PowerModel/LevelMapping.hpp"
+#ifndef UNIT_TEST
+#include <Arduino.h>
+#endif
+#include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <string>
 
 namespace echenon {
+
+namespace {
+
+void trimAscii(std::string& s) {
+    size_t start = 0;
+    while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start]))) {
+        ++start;
+    }
+    size_t end = s.size();
+    while (end > start && std::isspace(static_cast<unsigned char>(s[end - 1]))) {
+        --end;
+    }
+    if (start == 0 && end == s.size()) {
+        return;
+    }
+    s = s.substr(start, end - start);
+}
+
+bool startsWith(const std::string& s, const char* prefix) {
+    return s.rfind(prefix, 0) == 0;
+}
+
+bool equalsIgnoreCase(const std::string& a, const char* b) {
+    const size_t bLen = std::strlen(b);
+    if (a.size() != bLen) {
+        return false;
+    }
+    for (size_t i = 0; i < bLen; ++i) {
+        if (std::tolower(static_cast<unsigned char>(a[i])) !=
+            std::tolower(static_cast<unsigned char>(b[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int parseInt(const std::string& s) {
+    return static_cast<int>(std::strtol(s.c_str(), nullptr, 10));
+}
+
+} // namespace
 
 CalibrationRig::CalibrationRig()
     : _encoder(-1, -1) {
@@ -41,7 +89,8 @@ void CalibrationRig::begin(int8_t encA, int8_t encB, int8_t cadencePin) {
     _settling = false;
     _settleTimedOut = false;
     _settlePhaseStartMs = 0;
-    _serialBuffer = "";
+    _serialBuffer[0] = '\0';
+    _serialBufLen = 0;
 }
 
 uint16_t CalibrationRig::expectedPot(uint8_t level) const {
@@ -119,7 +168,7 @@ void CalibrationRig::handleStop() {
     _state = State::IDLE;
 }
 
-String CalibrationRig::handleStatus() {
+std::string CalibrationRig::handleStatus() {
     const char* stateStr = "IDLE";
     switch (_state) {
         case State::IDLE:    stateStr = "IDLE"; break;
@@ -129,25 +178,25 @@ String CalibrationRig::handleStatus() {
     }
     uint8_t derivedLevel = LevelMapping::wiperToEchelon(_lastPotAdc);
     char buf[128];
-    snprintf(buf, sizeof(buf), "STATUS state=%s level=%u target=%u derived=%u pot=%u cadence=%u",
-             stateStr, _currentLevel, _targetLevel, derivedLevel, _lastPotAdc, _cadenceRPM);
-    return String(buf);
+    std::snprintf(buf, sizeof(buf), "STATUS state=%s level=%u target=%u derived=%u pot=%u cadence=%u",
+                  stateStr, _currentLevel, _targetLevel, derivedLevel, _lastPotAdc, _cadenceRPM);
+    return std::string(buf);
 }
 
-void CalibrationRig::handleCommand(const String& cmd) {
-    String line = cmd;
-    line.trim();
-    if (line.isEmpty()) return;
+void CalibrationRig::handleCommand(const std::string& cmd) {
+    std::string line = cmd;
+    trimAscii(line);
+    if (line.empty()) return;
 
-    if (line.startsWith("SET") || line.startsWith("set")) {
-        int levelIdx = line.indexOf("level=");
-        if (levelIdx < 0) levelIdx = line.indexOf("LEVEL=");
-        int cadenceIdx = line.indexOf("cadence=");
-        if (cadenceIdx < 0) cadenceIdx = line.indexOf("CADENCE=");
+    if (startsWith(line, "SET") || startsWith(line, "set")) {
+        size_t levelPos = line.find("level=");
+        if (levelPos == std::string::npos) levelPos = line.find("LEVEL=");
+        size_t cadencePos = line.find("cadence=");
+        if (cadencePos == std::string::npos) cadencePos = line.find("CADENCE=");
 
-        if (levelIdx >= 0 && cadenceIdx >= 0) {
-            int levelVal = line.substring(levelIdx + 6).toInt();
-            int cadenceVal = line.substring(cadenceIdx + 8).toInt();
+        if (levelPos != std::string::npos && cadencePos != std::string::npos) {
+            int levelVal = parseInt(line.substr(levelPos + 6));
+            int cadenceVal = parseInt(line.substr(cadencePos + 8));
 
             if (levelVal >= 1 && levelVal <= 32 && cadenceVal >= 0 && cadenceVal <= 200) {
                 handleSet(static_cast<uint8_t>(levelVal), static_cast<uint16_t>(cadenceVal));
@@ -164,22 +213,22 @@ void CalibrationRig::handleCommand(const String& cmd) {
             Serial.println("ERROR invalid parameters");
 #endif
         }
-    } else if (line.equalsIgnoreCase("HOME")) {
+    } else if (equalsIgnoreCase(line, "HOME")) {
         handleHome();
 #ifndef UNIT_TEST
         Serial.printf("SEEKING level=1 pot=%u\n", _lastPotAdc);
 #endif
-    } else if (line.equalsIgnoreCase("STATUS")) {
-        String status = handleStatus();
+    } else if (equalsIgnoreCase(line, "STATUS")) {
+        std::string status = handleStatus();
 #ifndef UNIT_TEST
-        Serial.println(status);
+        Serial.println(status.c_str());
 #endif
-    } else if (line.equalsIgnoreCase("STOP")) {
+    } else if (equalsIgnoreCase(line, "STOP")) {
         handleStop();
 #ifndef UNIT_TEST
         Serial.println("OK STOP");
 #endif
-    } else if (line.equalsIgnoreCase("DIAG")) {
+    } else if (equalsIgnoreCase(line, "DIAG")) {
 #ifndef UNIT_TEST
         // Read back output pin states via digitalRead
         int encA_read = (_encPinA >= 0) ? digitalRead(_encPinA) : -1;
@@ -204,43 +253,43 @@ void CalibrationRig::handleCommand(const String& cmd) {
                        pot_raw, cad_adc, enc_vcc, encA_adc, encB_adc,
                        _lastPotAdc);
 #endif
-    } else if (line.startsWith("STEP") || line.startsWith("step")) {
+    } else if (startsWith(line, "STEP") || startsWith(line, "step")) {
 #ifndef UNIT_TEST
         // Manual stepping: STEP UP [count] [delay_us]
         // count: number of edges (default 1, max 1024)
         // delay_us: microseconds between edges (default 0, max 100000)
         // e.g. "STEP UP 192 1000" = 192 edges with 1ms between each
-        String rest = line.substring(4);
-        rest.trim();
+        std::string rest = line.substr(4);
+        trimAscii(rest);
         QuadratureGenerator::Direction dir = QuadratureGenerator::Direction::DOWN;
         int count = 1;
         int delay_us = 0;
 
         // Parse direction
-        String afterDir;
-        if (rest.startsWith("UP") || rest.startsWith("up")) {
+        std::string afterDir;
+        if (startsWith(rest, "UP") || startsWith(rest, "up")) {
             dir = QuadratureGenerator::Direction::UP;
-            afterDir = rest.substring(2);
-        } else if (rest.startsWith("DOWN") || rest.startsWith("down")) {
+            afterDir = rest.substr(2);
+        } else if (startsWith(rest, "DOWN") || startsWith(rest, "down")) {
             dir = QuadratureGenerator::Direction::DOWN;
-            afterDir = rest.substring(4);
+            afterDir = rest.substr(4);
         }
-        afterDir.trim();
+        trimAscii(afterDir);
 
         // Parse count and optional delay_us
-        if (afterDir.length() > 0) {
-            int spaceIdx = afterDir.indexOf(' ');
-            if (spaceIdx > 0) {
+        if (!afterDir.empty()) {
+            size_t spaceIdx = afterDir.find(' ');
+            if (spaceIdx != std::string::npos && spaceIdx > 0) {
                 // Two numbers: count delay_us
-                int parsed = afterDir.substring(0, spaceIdx).toInt();
+                int parsed = parseInt(afterDir.substr(0, spaceIdx));
                 if (parsed > 0 && parsed <= 1024) count = parsed;
-                String delayStr = afterDir.substring(spaceIdx + 1);
-                delayStr.trim();
-                int parsedDelay = delayStr.toInt();
+                std::string delayStr = afterDir.substr(spaceIdx + 1);
+                trimAscii(delayStr);
+                int parsedDelay = parseInt(delayStr);
                 if (parsedDelay >= 0 && parsedDelay <= 100000) delay_us = parsedDelay;
             } else {
                 // Single number: count
-                int parsed = afterDir.toInt();
+                int parsed = parseInt(afterDir);
                 if (parsed > 0 && parsed <= 1024) count = parsed;
             }
         }
@@ -278,11 +327,14 @@ void CalibrationRig::processSerialInput() {
             continue;
         }
         if (c == '\n') {
-            handleCommand(_serialBuffer);
-            _serialBuffer = "";
+            _serialBuffer[_serialBufLen] = '\0';
+            handleCommand(std::string(_serialBuffer, _serialBufLen));
+            _serialBufLen = 0;
+            _serialBuffer[0] = '\0';
         } else {
-            if (_serialBuffer.length() < 128) {
-                _serialBuffer += c;
+            if (_serialBufLen < sizeof(_serialBuffer) - 1) {
+                _serialBuffer[_serialBufLen++] = c;
+                _serialBuffer[_serialBufLen] = '\0';
             }
         }
     }

@@ -6,7 +6,7 @@
  */
 
 #include "Telemetry/LiveFeed.hpp"
-#include "interfaces/ITabRegistry.hpp"
+#include "AppFoundation.h"
 
 #include <cstdio>
 
@@ -195,7 +195,7 @@ void LiveFeed::registerRoutes(PsychicHttpServer& server) {
         }
 #endif
 
-        String res;
+        std::string res;
         serializeJson(doc, res);
         return response->send(200, "application/json", res.c_str());
     });

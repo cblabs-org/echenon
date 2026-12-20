@@ -10,7 +10,7 @@
 #include "UploadCore/IUploader.hpp"
 #include "UploadCore/UploadTransport.hpp"
 #include "RideExport/RideStore.hpp"
-#include "interfaces/IConfigurable.hpp"
+#include "AppFoundation.h"
 #include "lib/Redactor/Redactor.h"
 #if defined(ESP_PLATFORM)
 #include "Upload/EspUploaderHttpClient.hpp"

@@ -20,6 +20,7 @@
 
 #include <cstdio>
 #include <cmath>
+#include <new>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_system.h"
@@ -104,7 +105,12 @@ extern "C" void app_main() {
     NimBLEDevice::setMTU(185);
 
     s_server = NimBLEDevice::createServer();
-    s_server->setCallbacks(new ControlServerCallbacks());
+    auto* callbacks = new (std::nothrow) ControlServerCallbacks();
+    if (callbacks) {
+        s_server->setCallbacks(callbacks);
+    } else {
+        ESP_LOGE(TAG, "Failed to allocate ControlServerCallbacks");
+    }
 
     // 0x180D Heart Rate Service
     NimBLEService* pHrService = s_server->createService(NimBLEUUID((uint16_t)0x180D));
