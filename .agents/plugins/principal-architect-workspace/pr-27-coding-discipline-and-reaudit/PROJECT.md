@@ -26,7 +26,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 0d666fa610c54755579fb99171e98578d225bcc14e1e30474e9f8ff719e600f5
-status: AUDIT_APPROVED
+status: APPROVED
 approved_at: '2026-12-20T14:39:37.159836Z'
 github_pr: 10
 work_orders:
@@ -78,6 +78,14 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: 466f8ccead6489c18ac8a950685d1e3ce5bd359f
+- id: WO-27.7
+  slug: wo7-hw-soak-and-audit-closeout
+  title: Record v0.3.0-beta.6 bench Nano 60s soak evidence and close Audit Round 1
+    docs notes
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-27 — Coding Discipline Sweep, House Style & v1.0.0 Release Re-Audit
@@ -152,6 +160,7 @@ Complete the remaining `framework-expert` coding-discipline (D2/D3) and house-st
   - Clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `-diag`, `-rig`) + `pio_size_report` via `pio-antigravity_pio` MCP.
   - Rule 03 hardware verification on attached `ex3-waveshare-nano` (`/dev/cu.usbmodem1101`, `Espressif USB JTAG_serial debug unit`, `80:65:99:A0:DA:70`): `v0.3.0-beta.5 -> v0.3.0-beta.6` (open beta series, `--channel beta --tag --push`) → rebuild → flash → boot/portal/WS/BLE/DRAM/OTA checks.
 - **Wave 4:** `WO-27.5` (`standard`, depends on `WO-27.3`, `WO-27.4`) — Run fresh 10-dimension `framework-expert` release audit (disclosing upstream `release-audit-checks.sh` `framework/` exclusion defect and documented exemptions) and update `docs/release-audit-v1.0.0.md`, `SPEC.md`, `README.md`, and `CHANGELOG.md` (`## [Unreleased]`).
+- **Wave 5:** `WO-27.7` (`standard`, depends on `WO-27.5`) — Record `v0.3.0-beta.6` bench Waveshare ESP32-S3-Nano (`80:65:99:A1:8E:90`) flash + 60 s stability soak evidence (`docs/measurements/phase3/evidence/pr27-hw-soak-v0.3.0-beta.6.md`), update `docs/release-audit-v1.0.0.md`, and close Audit Round 1 `NON-BLOCKING-1` & `NON-BLOCKING-2` (`SPEC.md` `EchenonModule` refs).
 
 ### Key Pre-Flight Findings
 
