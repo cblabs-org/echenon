@@ -32,28 +32,14 @@
 #include "AuthManager.hpp"
 #include "ConfigManager.hpp"
 #include "utils/serveGzipAsset.hpp"
-#if __has_include("include/portal_assets/echenon_session_js.h")
-#include "include/portal_assets/echenon_session_js.h"
-#else
 #include "include/portal_assets/session_js.hpp"
-#endif
-#if __has_include("include/portal_assets/echenon_upload_js.h")
-#include "include/portal_assets/echenon_upload_js.h"
-#else
 #include "include/portal_assets/upload_settings_js.hpp"
-#endif
 #include "include/portal_assets/ride_html.hpp"
 #include "include/portal_assets/ride_js.hpp"
 #include "include/portal_assets/manifest_json.hpp"
 #include "include/portal_assets/stored_rides_js.hpp"
-#if __has_include("include/portal_assets/intervals_settings_js.h")
-#include "include/portal_assets/intervals_settings_js.h"
-#endif
-#if __has_include("include/portal_assets/wahoo_settings_js.hpp")
+#include "include/portal_assets/intervals_settings_js.hpp"
 #include "include/portal_assets/wahoo_settings_js.hpp"
-#elif __has_include("include/portal_assets/wahoo_settings_js.h")
-#include "include/portal_assets/wahoo_settings_js.h"
-#endif
 #endif
 
 namespace echenon {
@@ -1510,7 +1496,6 @@ void SessionOverlay::registerRoutes(PsychicHttpServer& server) {
     });
 
     // --- Intervals.icu Settings JS Asset (PROGMEM, WO-19.5 creates the asset) ---
-#if __has_include("include/portal_assets/intervals_settings_js.h")
     server.on("/intervals_settings.js", HTTP_GET, [](PsychicRequest* request, PsychicResponse* response) {
         return serveGzipAsset(request,
                               response,
@@ -1519,7 +1504,6 @@ void SessionOverlay::registerRoutes(PsychicHttpServer& server) {
                               intervals_settings_js_gz_etag,
                               "application/javascript");
     });
-#endif
 
     // --- Wahoo Cloud Credential & OAuth2 Routes ---
 
@@ -1585,7 +1569,6 @@ void SessionOverlay::registerRoutes(PsychicHttpServer& server) {
     });
 
     // --- Wahoo Cloud Settings JS Asset (PROGMEM, WO-21.3 creates the asset) ---
-#if __has_include("include/portal_assets/wahoo_settings_js.hpp")
     server.on("/wahoo_settings.js", HTTP_GET, [](PsychicRequest* request, PsychicResponse* response) {
         return serveGzipAsset(request,
                               response,
@@ -1594,16 +1577,6 @@ void SessionOverlay::registerRoutes(PsychicHttpServer& server) {
                               wahoo_settings_js_gz_etag,
                               "application/javascript");
     });
-#elif __has_include("include/portal_assets/wahoo_settings_js.h")
-    server.on("/wahoo_settings.js", HTTP_GET, [](PsychicRequest* request, PsychicResponse* response) {
-        return serveGzipAsset(request,
-                              response,
-                              wahoo_settings_js_gz,
-                              wahoo_settings_js_gz_len,
-                              wahoo_settings_js_gz_etag,
-                              "application/javascript");
-    });
-#endif
 
 #endif // UNIT_TEST
 }

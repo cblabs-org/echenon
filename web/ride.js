@@ -149,7 +149,7 @@ h+='<span style="color:var(--success, #4CAF50);margin-right:6px">'+escHtml(label
 }else if(status==='PENDING'){
 h+='<span style="color:var(--warning, #FF9800);margin-right:6px">'+escHtml(label)+' ⏳</span>';
 }else if(status==='FAILED'){
-h+='<span style="color:var(--danger, #f44336);margin-right:6px">'+escHtml(label)+' ❌</span>';
+h+='<span style="color:var(--error, #f44336);margin-right:6px">'+escHtml(label)+' ❌</span>';
 h+='<a href="#" data-retry-sid="'+sid+'" data-retry-svc="'+escHtml(s.service_id)+'" style="color:var(--warning, #FF9800);text-decoration:none;margin-right:6px">retry</a>';
 }else{
 h+='<a href="#" data-retry-sid="'+sid+'" data-retry-svc="'+escHtml(s.service_id)+'" style="color:var(--primary, #2196F3);text-decoration:none;margin-right:6px">Sync '+escHtml(label)+'</a>';
@@ -207,8 +207,8 @@ headers:{'Content-Type':'application/json'},
 body:JSON.stringify({session_id:Number(sid),service_id:svc})
 }).then(function(r){return r.json()}).then(function(d){
 if(d&&d.ok){el.textContent='Queued ✓';el.style.color='var(--success, #4CAF50)';setTimeout(lh,2000)}
-else{el.textContent='Failed';el.style.color='var(--danger, #f44336)'}
-}).catch(function(){el.textContent='Error';el.style.color='var(--danger, #f44336)'});
+else{el.textContent='Failed';el.style.color='var(--error, #f44336)'}
+}).catch(function(){el.textContent='Error';el.style.color='var(--error, #f44336)'});
 });
 }
 }).catch(function(){});

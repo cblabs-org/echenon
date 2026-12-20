@@ -19,43 +19,43 @@
 
     function buildUI(container) {
         container.innerHTML = [
-            '<div style="background:var(--card-bg); border:1px solid var(--border, #e0e0e0); border-radius:16px; padding:1.25rem; margin-bottom:1rem;">',
-            '  <h4 style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:700; color:var(--text, #212121);">Setup Guide</h4>',
+            '<div style="background:var(--card-bg); border:1px solid var(--border, #dee2e6); border-radius:16px; padding:1.25rem; margin-bottom:1rem;">',
+            '  <h4 style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:700; color:var(--text, #212529);">Setup Guide</h4>',
             '  <ol style="margin:0; padding-left:1.25rem; font-size:0.85rem; color:var(--text-muted); line-height:1.6;">',
             '    <li>Go to <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener" style="color:var(--primary, #2196F3);">strava.com/settings/api</a> and create an API application</li>',
             '    <li>Set <strong>Application Name</strong> to <em>Echenon</em> (or your preference), <strong>Category</strong> to <em>Data Importer</em></li>',
             '    <li><strong>Website</strong> (required): enter the callback URL shown below &mdash; <code id="ech-callback-url" style="font-family:monospace;"></code></li>',
-            '    <li>Set <strong>Authorization Callback Domain</strong> to: <code id="ech-callback-domain" style="font-family:monospace; background:var(--border, #e0e0e0); padding:2px 6px; border-radius:4px;"></code></li>',
+            '    <li>Set <strong>Authorization Callback Domain</strong> to: <code id="ech-callback-domain" style="font-family:monospace; background:var(--border, #dee2e6); padding:2px 6px; border-radius:4px;"></code></li>',
             '    <li><strong>Application Description</strong>: e.g. <em>Echelon Ex3 Bike Data Importer</em></li>',
             '    <li>After clicking <strong>Create</strong>, Strava will ask you to <strong>upload an app icon</strong> &mdash; <a href="/icon-512.png" download="echenon-icon-512.png" style="color:var(--primary, #2196F3);">download the Echenon icon (512&times;512 PNG)</a></li>',
             '    <li>Copy the <strong>Client ID</strong> and <strong>Client Secret</strong> from the app page, enter them below, then click <strong>Save Credentials</strong></li>',
             '    <li>Click <strong>Authorize with Strava</strong> to connect your account</li>',
             '  </ol>',
             '</div>',
-            '<div style="background:var(--card-bg); border:1px solid var(--border, #e0e0e0); border-radius:16px; padding:1.25rem; margin-bottom:1rem;">',
-            '  <h4 style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:700; color:var(--text, #212121);">Strava API Credentials</h4>',
+            '<div style="background:var(--card-bg); border:1px solid var(--border, #dee2e6); border-radius:16px; padding:1.25rem; margin-bottom:1rem;">',
+            '  <h4 style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:700; color:var(--text, #212529);">Strava API Credentials</h4>',
             '  <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.75rem 0; line-height:1.5;">',
             '    Enter your Strava API Application Client ID and Client Secret. The secret is stored encrypted in NVS and is write-only.',
             '  </p>',
             '  <div style="display:grid;gap:0.75rem;max-width:420px;">',
             '    <div>',
             '      <label for="ech-strava-client-id" style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.25rem;color:var(--text-muted);">Client ID</label>',
-            '      <input type="text" id="ech-strava-client-id" placeholder="e.g. 12345" autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid var(--border, #e0e0e0);border-radius:10px;font-size:0.9rem;color:var(--text, #212121);background:var(--card-bg);">',
+            '      <input type="text" id="ech-strava-client-id" placeholder="e.g. 12345" autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid var(--border, #dee2e6);border-radius:10px;font-size:0.9rem;color:var(--text, #212529);background:var(--card-bg);">',
             '    </div>',
             '    <div>',
             '      <label for="ech-strava-client-secret" style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.25rem;color:var(--text-muted);">Client Secret (write-only)</label>',
-            '      <input type="password" id="ech-strava-client-secret" placeholder="Enter new client secret" autocomplete="new-password" style="width:100%;padding:8px 10px;border:1px solid var(--border, #e0e0e0);border-radius:10px;font-size:0.9rem;color:var(--text, #212121);background:var(--card-bg);">',
+            '      <input type="password" id="ech-strava-client-secret" placeholder="Enter new client secret" autocomplete="new-password" style="width:100%;padding:8px 10px;border:1px solid var(--border, #dee2e6);border-radius:10px;font-size:0.9rem;color:var(--text, #212529);background:var(--card-bg);">',
             '    </div>',
             '    <div>',
-            '      <button id="ech-btn-strava-save" type="button" style="padding:8px 20px; font-size:0.85rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--text-inverse, #ffffff); cursor:pointer;">Save Credentials</button>',
+            '      <button id="ech-btn-strava-save" type="button" style="padding:8px 20px; font-size:0.85rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--white, #ffffff); cursor:pointer;">Save Credentials</button>',
             '    </div>',
             '  </div>',
             '  <div id="ech-strava-msg" style="font-size:0.85rem;color:var(--text-muted);margin-top:0.75rem;min-height:1.2em;"></div>',
             '</div>',
-            '<div style="background:var(--card-bg); border:1px solid var(--border, #e0e0e0); border-radius:16px; padding:1.25rem;">',
+            '<div style="background:var(--card-bg); border:1px solid var(--border, #dee2e6); border-radius:16px; padding:1.25rem;">',
             '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">',
-            '    <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text, #212121);">Strava Integration</h3>',
-            '    <span id="ech-strava-badge" style="display:inline-block; padding:2px 10px; font-size:0.75rem; font-weight:700; border-radius:20px; background:var(--border, #e0e0e0); color:var(--text, #212121);">Checking...</span>',
+            '    <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text, #212529);">Strava Integration</h3>',
+            '    <span id="ech-strava-badge" style="display:inline-block; padding:2px 10px; font-size:0.75rem; font-weight:700; border-radius:20px; background:var(--border, #dee2e6); color:var(--text, #212529);">Checking...</span>',
             '  </div>',
             '  <p style="margin:0 0 0.75rem 0; font-size:0.85rem; color:var(--text-muted); line-height:1.5;">',
             '    Connect your Strava account to automatically upload completed rides. Create a Strava API application at ',
@@ -64,12 +64,12 @@
             '  </p>',
             '  <div id="ech-strava-details" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;"></div>',
             '  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.5rem;">',
-            '    <button id="ech-btn-strava-auth" type="button" disabled style="padding:8px 16px; font-size:0.85rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--text-inverse, #ffffff); cursor:not-allowed; opacity:0.5;">Authorize with Strava</button>',
+            '    <button id="ech-btn-strava-auth" type="button" disabled style="padding:8px 16px; font-size:0.85rem; font-weight:700; border:none; border-radius:10px; background:var(--primary, #2196F3); color:var(--white, #ffffff); cursor:not-allowed; opacity:0.5;">Authorize with Strava</button>',
             '    <button id="ech-btn-strava-disconnect" type="button" style="padding:8px 16px; font-size:0.85rem; font-weight:600; border:1px solid var(--error, #c62828); border-radius:10px; background:transparent; color:var(--error, #c62828); cursor:pointer;">Disconnect Strava</button>',
-            '    <button id="ech-btn-strava-refresh" type="button" style="padding:8px 16px; font-size:0.85rem; font-weight:600; border:1px solid var(--border, #e0e0e0); border-radius:10px; background:transparent; color:var(--text, #212121); cursor:pointer;">Refresh Status</button>',
+            '    <button id="ech-btn-strava-refresh" type="button" style="padding:8px 16px; font-size:0.85rem; font-weight:600; border:1px solid var(--border, #dee2e6); border-radius:10px; background:transparent; color:var(--text, #212529); cursor:pointer;">Refresh Status</button>',
             '  </div>',
             '  <div id="ech-strava-auth-note" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">Save your API credentials first</div>',
-            '  <label style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;font-size:0.85rem;color:var(--text, #212121);">',
+            '  <label style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;font-size:0.85rem;color:var(--text, #212529);">',
             '    <input type="checkbox" id="ech-strava-autoupload" checked>',
             '    <span>Auto-upload completed rides to Strava</span>',
             '  </label>',
@@ -106,15 +106,16 @@
             if (data.authenticated) {
                 badge.textContent = 'CONNECTED';
                 badge.style.background = 'var(--success, #2e7d32)';
-                badge.style.color = 'var(--text-inverse, #ffffff)';
+                badge.style.color = 'var(--white, #ffffff)';
             } else if (data.configured) {
                 badge.textContent = 'CREDENTIALS SAVED (NOT AUTHORIZED)';
                 badge.style.background = 'var(--warning, #f9a825)';
+                // --text-on-warning: intentional dark-on-amber contrast extension (app.css --text flips light in dark mode)
                 badge.style.color = 'var(--text-on-warning, #111827)';
             } else {
                 badge.textContent = 'NOT CONFIGURED';
-                badge.style.background = 'var(--border, #e0e0e0)';
-                badge.style.color = 'var(--text, #212121)';
+                badge.style.background = 'var(--border, #dee2e6)';
+                badge.style.color = 'var(--text, #212529)';
             }
         }
 

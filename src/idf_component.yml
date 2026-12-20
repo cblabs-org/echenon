@@ -1,0 +1,9 @@
+dependencies:
+  idf: ">=5.1"
+  # Pin esp-dl <3.3.16: espressif/esp-dl 3.3.16+ removed cmake/compile_register.cmake,
+  # breaking espressif/esp-sr 2.5.x/2.6.x (pulled transitively by framework-arduinoespressif32)
+  # during clean-clone IDF Component Manager resolution.
+  espressif/esp-dl:
+    version: ">=3.3.12,<3.3.16"
+    rules:
+      - if: "target in [esp32s3, esp32p4]"

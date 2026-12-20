@@ -7,13 +7,6 @@
  * Description: Rate-limited WebSocket telemetry broadcaster pushing live ride and diagnostic JSON frames.
  */
 
-#if defined(ESP_PLATFORM) && !defined(UNIT_TEST)
-#include <Print.h>
-#ifdef HEX
-#undef HEX
-#endif
-#endif
-
 #ifndef UNIT_TEST
 
 #include <cstdint>

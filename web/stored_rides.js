@@ -63,25 +63,26 @@
         switch ((status || '').toUpperCase()) {
             case 'COMPLETE':
                 bg = 'var(--success, #2e7d32)';
-                color = 'var(--text-inverse, #ffffff)';
+                color = 'var(--white, #ffffff)';
                 icon = '\u2713';
                 text = 'Synced';
                 break;
             case 'PENDING':
                 bg = 'var(--warning, #f9a825)';
+                // --text-on-warning: intentional dark-on-amber contrast extension (app.css --text flips light in dark mode)
                 color = 'var(--text-on-warning, #111827)';
                 icon = '\u23F3';
                 text = 'Pending';
                 break;
             case 'FAILED':
                 bg = 'var(--error, #c62828)';
-                color = 'var(--text-inverse, #ffffff)';
+                color = 'var(--white, #ffffff)';
                 icon = '\u2717';
                 text = 'Failed';
                 break;
             default:
-                bg = 'var(--border, #e0e0e0)';
-                color = 'var(--text, #212121)';
+                bg = 'var(--border, #dee2e6)';
+                color = 'var(--text, #212529)';
                 icon = '\u2014';
                 text = 'Not sent';
                 break;
@@ -96,10 +97,10 @@
 
     function buildUI(container) {
         container.innerHTML = [
-            '<div style="background:var(--card-bg); border:1px solid var(--border, #e0e0e0); border-radius:16px; padding:1.25rem;">',
+            '<div style="background:var(--card-bg); border:1px solid var(--border, #dee2e6); border-radius:16px; padding:1.25rem;">',
             '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">',
-            '    <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text, #212121);">Stored Rides</h3>',
-            '    <button id="sr-btn-refresh" type="button" style="padding:6px 14px; font-size:0.8rem; font-weight:600; border:1px solid var(--border, #e0e0e0); border-radius:10px; background:transparent; color:var(--text, #212121); cursor:pointer;">Refresh</button>',
+            '    <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text, #212529);">Stored Rides</h3>',
+            '    <button id="sr-btn-refresh" type="button" style="padding:6px 14px; font-size:0.8rem; font-weight:600; border:1px solid var(--border, #dee2e6); border-radius:10px; background:transparent; color:var(--text, #212529); cursor:pointer;">Refresh</button>',
             '  </div>',
             '  <div id="sr-rides-list" style="font-size:0.85rem; color:var(--text-muted);"><p style="margin:0; text-align:center; padding:2rem 0;">Loading...</p></div>',
             '</div>'
@@ -139,11 +140,11 @@
         var avgHr = (ride.avg_hr_bpm !== undefined && ride.avg_hr_bpm > 0) ? ride.avg_hr_bpm + ' BPM' : '-';
         var totalWork = (ride.total_work_kj !== undefined) ? ride.total_work_kj + ' kJ' : '-';
 
-        var card = '<div style="background:var(--bg, #fafafa); border:1px solid var(--border, #e0e0e0); border-radius:12px; padding:1rem; margin-bottom:0.75rem;">';
+        var card = '<div style="background:var(--bg, #ffffff); border:1px solid var(--border, #dee2e6); border-radius:12px; padding:1rem; margin-bottom:0.75rem;">';
 
         // Header row: date + actions
         card += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.5rem;">';
-        card += '<div style="font-weight:700; font-size:0.9rem; color:var(--text, #212121);">' + dateStr + '</div>';
+        card += '<div style="font-weight:700; font-size:0.9rem; color:var(--text, #212529);">' + dateStr + '</div>';
         card += '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">';
         card += '<button data-action="download" data-sid="' + sid + '" style="padding:4px 10px;font-size:0.75rem;font-weight:600;border:1px solid var(--primary, #2196F3);border-radius:8px;background:transparent;color:var(--primary, #2196F3);cursor:pointer;">Download TCX</button>';
         card += '<button data-action="delete" data-sid="' + sid + '" style="padding:4px 10px;font-size:0.75rem;font-weight:600;border:1px solid var(--error, #c62828);border-radius:8px;background:transparent;color:var(--error, #c62828);cursor:pointer;">Delete</button>';
@@ -168,7 +169,7 @@
                 });
             }
             if (filteredSync.length > 0) {
-                card += '<div style="border-top:1px solid var(--border, #e0e0e0);padding-top:0.5rem;margin-top:0.25rem;">';
+                card += '<div style="border-top:1px solid var(--border, #dee2e6);padding-top:0.5rem;margin-top:0.25rem;">';
                 card += '<div style="font-size:0.7rem;font-weight:600;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.35rem;">Sync Status</div>';
                 for (var s = 0; s < filteredSync.length; s++) {
                     var sink = filteredSync[s];
@@ -185,7 +186,7 @@
     function statCell(label, value) {
         return '<div style="text-align:center;">' +
                '<div style="font-size:0.65rem;font-weight:600;text-transform:uppercase;color:var(--text-muted);">' + label + '</div>' +
-               '<div style="font-size:0.95rem;font-weight:700;color:var(--text, #212121);font-family:monospace;">' + value + '</div>' +
+               '<div style="font-size:0.95rem;font-weight:700;color:var(--text, #212529);font-family:monospace;">' + value + '</div>' +
                '</div>';
     }
 
@@ -205,7 +206,7 @@
 
         // Service name + status badge
         row += '<div style="display:flex;align-items:center;gap:0.4rem;">';
-        row += '<span style="font-size:0.8rem;font-weight:600;color:var(--text, #212121);">' + escapeHtml(label) + '</span>';
+        row += '<span style="font-size:0.8rem;font-weight:600;color:var(--text, #212529);">' + escapeHtml(label) + '</span>';
         row += syncStatusBadge(status);
         row += '</div>';
 
@@ -346,7 +347,7 @@
                             btn.textContent = 'Queued';
                             btn.style.background = 'var(--success, #2e7d32)';
                             btn.style.borderColor = 'var(--success, #2e7d32)';
-                            btn.style.color = 'var(--text-inverse, #ffffff)';
+                            btn.style.color = 'var(--white, #ffffff)';
                             setTimeout(fetchRides, 2000);
                         } else {
                             btn.textContent = 'Retry';

@@ -9,7 +9,13 @@
 /// @brief Native regression tests for #345 PreconditionEngine offline lifecycle and #346 WebServerManager branding contract.
 
 #include <gtest/gtest.h>
+#include <filesystem>
+#include <fstream>
+#include <regex>
+#include <sstream>
+#include <string>
 #include <type_traits>
+#include <vector>
 
 #include "modules/PreconditionEngine/PreconditionEngine.hpp"
 #include "modules/PreconditionEngine/PreconditionEngine.cpp"
@@ -36,6 +42,36 @@ PreconditionStatus evalMockTimeSync(void* ctx) {
     const auto* synced = static_cast<const bool*>(ctx);
     return *synced ? PreconditionStatus{true, Cause::Met}
                    : PreconditionStatus{false, Cause::Unreachable};
+}
+
+std::filesystem::path resolveRepoRoot() {
+    std::filesystem::path candidate =
+        std::filesystem::absolute(std::filesystem::path(__FILE__))
+            .parent_path()
+            .parent_path()
+            .parent_path();
+    if (std::filesystem::exists(candidate / "platformio.ini")) {
+        return candidate;
+    }
+    return std::filesystem::path(".");
+}
+
+std::string readTextFile(const std::filesystem::path& path) {
+    std::ifstream ifs(path, std::ios::in | std::ios::binary);
+    EXPECT_TRUE(ifs.is_open()) << "Failed to open file: " << path.string();
+    std::ostringstream oss;
+    oss << ifs.rdbuf();
+    return oss.str();
+}
+
+size_t countOccurrences(const std::string& haystack, const std::string& needle) {
+    size_t count = 0;
+    size_t pos = 0;
+    while ((pos = haystack.find(needle, pos)) != std::string::npos) {
+        ++count;
+        pos += needle.size();
+    }
+    return count;
 }
 
 } // namespace
@@ -209,4 +245,119 @@ TEST(ReleaseReadinessTest, HeaderContractsAndSessionOverlayDefaultsHold) {
     EXPECT_EQ(contributor.getMaxPostBody(), 4096u);
     EXPECT_EQ(contributor.getUploadPath(), nullptr);
     EXPECT_EQ(contributor.getMaxUploadSize(), 0u);
+}
+
+// =============================================================================
+// 3. PR-25 Clean-Clone Portal Assets, mDNS, sdkconfig & D6 Token Invariants
+// =============================================================================
+
+TEST(ReleaseReadinessTest, Pr25CleanCloneAndP0InvariantsHold) {
+    namespace fs = std::filesystem;
+    const fs::path root = resolveRepoRoot();
+    ASSERT_TRUE(fs::exists(root / "platformio.ini"))
+        << "Could not locate repository root from " << __FILE__;
+
+    // 1. SessionOverlay.cpp: unconditional generated .hpp includes, no .h shims,
+    //    and exact single route registration for intervals_settings.js / wahoo_settings.js.
+    {
+        const std::string src = readTextFile(root / "src/echenon/SessionOverlay.cpp");
+        EXPECT_EQ(src.find("__has_include(\"include/portal_assets/"), std::string::npos)
+            << "SessionOverlay.cpp must not guard portal assets with __has_include";
+
+        const std::regex hShimRe(R"(include/portal_assets/[^"]+\.h")");
+        EXPECT_FALSE(std::regex_search(src, hShimRe))
+            << "SessionOverlay.cpp must not include legacy .h portal asset shims";
+
+        EXPECT_NE(src.find("#include \"include/portal_assets/session_js.hpp\""), std::string::npos);
+        EXPECT_NE(src.find("#include \"include/portal_assets/upload_settings_js.hpp\""), std::string::npos);
+        EXPECT_NE(src.find("#include \"include/portal_assets/intervals_settings_js.hpp\""), std::string::npos);
+        EXPECT_NE(src.find("#include \"include/portal_assets/wahoo_settings_js.hpp\""), std::string::npos);
+
+        EXPECT_EQ(countOccurrences(src, "server.on(\"/intervals_settings.js\""), 1u);
+        EXPECT_EQ(countOccurrences(src, "server.on(\"/wahoo_settings.js\""), 1u);
+    }
+
+    // 2. EchenonModule.cpp: no duplicate mDNS responder.
+    {
+        const std::string src = readTextFile(root / "src/echenon/EchenonModule.cpp");
+        EXPECT_EQ(src.find("<ESPmDNS.h>"), std::string::npos);
+        EXPECT_EQ(src.find("MDNS.begin("), std::string::npos);
+    }
+
+    // 3. LiveFeed.h: no #undef HEX workaround.
+    {
+        const std::string src = readTextFile(root / "src/echenon/LiveFeed.h");
+        EXPECT_EQ(src.find("#undef HEX"), std::string::npos);
+    }
+
+    // 4. platformio.ini: no global LiveFeed force-include; chains framework/sdkconfig.defaults.
+    {
+        const std::string ini = readTextFile(root / "platformio.ini");
+        EXPECT_EQ(ini.find("-include src/echenon/LiveFeed.h"), std::string::npos);
+        EXPECT_NE(ini.find("framework/sdkconfig.defaults;framework/hardware/_common/sdkconfig.ble.defaults;hardware/ex3-waveshare-nano/sdkconfig.defaults"),
+                  std::string::npos);
+    }
+
+    // 5. Shadowed root sdkconfig.defaults and orphaned web/diagnostics-events.html removed.
+    EXPECT_FALSE(fs::exists(root / "sdkconfig.defaults"));
+    EXPECT_FALSE(fs::exists(root / "web/diagnostics-events.html"));
+
+    // 6. D6 CSS token hygiene across web/*.js and web/ride.html.
+    const std::vector<std::string> forbiddenMainTokens = {
+        "--border, #e0e0e0",
+        "--text, #212121",
+        "--bg, #fafafa",
+        "--primary-alpha, rgba(33, 150, 243, 0.08)",
+        "--text-inverse",
+        "--bg-input",
+        "--danger-bg",
+        "--danger-light",
+        "--success-bg",
+        "--danger",
+    };
+
+    const std::regex varCallRe(R"(var\([^)]*\))");
+    const std::regex bareHexRe(R"(#[0-9a-fA-F]{3,8}\b)");
+
+    size_t jsFileCount = 0;
+    bool sawRideJs = false;
+    for (const auto& entry : fs::directory_iterator(root / "web")) {
+        if (!entry.is_regular_file() || entry.path().extension() != ".js") {
+            continue;
+        }
+        ++jsFileCount;
+        const std::string filename = entry.path().filename().string();
+        const std::string content = readTextFile(entry.path());
+
+        // Strip flat var(...) calls (including color-mix() nested var() fallbacks)
+        // before checking for bare #hex colors.
+        const std::string stripped = std::regex_replace(content, varCallRe, "");
+        for (std::sregex_iterator it(stripped.begin(), stripped.end(), bareHexRe), end;
+             it != end; ++it) {
+            const size_t afterPos = static_cast<size_t>(it->position() + it->length());
+            // Skip hyphenated CSS #id selectors (e.g. #fade-out) where \b stops before '-'.
+            if (afterPos < stripped.size() && stripped[afterPos] == '-') {
+                continue;
+            }
+            ADD_FAILURE() << "Bare #hex color '" << it->str() << "' found in web/" << filename;
+        }
+
+        if (filename == "ride.js") {
+            sawRideJs = true;
+            continue;
+        }
+        for (const auto& token : forbiddenMainTokens) {
+            EXPECT_EQ(content.find(token), std::string::npos)
+                << "Forbidden token/fallback '" << token << "' found in web/" << filename;
+        }
+    }
+    EXPECT_GT(jsFileCount, 0u);
+    EXPECT_TRUE(sawRideJs);
+
+    {
+        const std::string rideHtml = readTextFile(root / "web/ride.html");
+        EXPECT_EQ(rideHtml.find("--danger:"), std::string::npos);
+        EXPECT_EQ(rideHtml.find("var(--danger)"), std::string::npos);
+        EXPECT_EQ(rideHtml.find("--text-inverse"), std::string::npos);
+    }
 }
