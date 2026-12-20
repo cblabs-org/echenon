@@ -24,7 +24,7 @@ charter:
   charter_hash: ff583fa84b3891e2b2039fb7fdf808275ebb4b7f3f962ea634454f5dadbf77f8
 status: STAGED_FOR_AUDIT
 approved_at: '2026-12-20T10:23:51.991395Z'
-github_pr: null
+github_pr: 9
 work_orders:
 - id: WO-26.1
   slug: wo1-lib-power-signal-ble
