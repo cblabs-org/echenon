@@ -49,9 +49,9 @@ work_orders:
   slug: wo3-regression-tests-and-build-verify
   title: Regression Tests, Stale Artifact Cleanup & Clean 3-Env ESP32-S3 Build Verification
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 7ebf3be8b140b6a8df39e2c111adaf1ac58c3dc3
 ---
 
 # PR-25 — Clean-Clone Portal Assets, mDNS Deduplication & Config Shadowing Fixes

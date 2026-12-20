@@ -7,7 +7,7 @@ complexity: standard
 depends_on:
 - WO-25.1
 - WO-25.2
-status: PENDING
+status: COMPLETED
 allowed_files:
 - test/test_native/
 forbidden_files:
@@ -34,7 +34,19 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 4db51f9dedde9bb5e3b3a25243eb3bb5524ed6587ab2bd85aa5f2f79c97e3de9
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_49c0c51e9c6d
+  commit_sha: 7ebf3be8b140b6a8df39e2c111adaf1ac58c3dc3
+  files_modified:
+  - test/test_native/test_release_readiness.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:03.309 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-25.3 — Regression Tests, Stale Artifact Cleanup & Clean 3-Env ESP32-S3 Build Verification
