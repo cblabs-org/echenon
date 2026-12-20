@@ -19,7 +19,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -51,23 +50,21 @@ public:
     static constexpr uint32_t TOKEN_EXPIRY_MARGIN_S = 60u;     ///< Refresh 60 s before expiry
 
     /// Callback invoked to register a secret with the Redactor; returns true if protected.
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda <=16B capture) and invoked only during cold credential load/refresh, never in tick(); supports native test spies.
-    using SecretRegistrarFn = std::function<bool(const std::string& secret)>;
+    using SecretRegistrarFn = bool(*)(const std::string& secret, void* ctx);
 
     /// Optional callback invoked when non-secret token metadata (expires_at, athlete_name) changes.
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda <=16B capture) and invoked only on OAuth token refresh cold path, never in tick().
-    using MetadataSaveFn = std::function<bool(uint32_t expires_at, const std::string& athlete_name)>;
+    using MetadataSaveFn = bool(*)(uint32_t expires_at, const std::string& athlete_name, void* ctx);
 
     /// Optional injectable 32-bit random word generator for state nonces.
-    // GRAVE-05: Bound once at boot or unit-test setup (never in tick() hot path); supports deterministic RNG injection on env:native.
-    using RandomU32Fn = std::function<uint32_t()>;
+    using RandomU32Fn = uint32_t(*)(void* ctx);
 
     /// Default constructor using in-memory secret store and default Redactor registrar.
     StravaUploader();
     /// Construct StravaUploader with injectable secret store, HTTP client, and Redactor registrar.
     explicit StravaUploader(ISecretStore* secretStore,
                             IHttpClient* httpClient = nullptr,
-                            SecretRegistrarFn secretRegistrar = nullptr);
+                            SecretRegistrarFn secretRegistrar = nullptr,
+                            void* secretRegistrarCtx = nullptr);
     /// Default destructor.
     ~StravaUploader() override = default;
 
@@ -98,14 +95,20 @@ public:
     IRideFileSystem* getFileSystem() const { return _fs; }
 
     /// Override Redactor secret registration callback (bound once at boot).
-    void setSecretRegistrar(SecretRegistrarFn fn);
+    void setSecretRegistrar(SecretRegistrarFn fn, void* ctx = nullptr);
     /// Register callback invoked to persist updated OAuth token metadata (bound once at boot).
-    void setMetadataSaveCallback(MetadataSaveFn fn) { _metadataSaveFn = std::move(fn); }
+    void setMetadataSaveCallback(MetadataSaveFn fn, void* ctx = nullptr) {
+        _metadataSaveFn  = fn;
+        _metadataSaveCtx = fn ? ctx : nullptr;
+    }
     /// Override random word generator used for OAuth CSRF state nonces.
-    void setRandomGenerator(RandomU32Fn fn) { _randomU32Fn = std::move(fn); }
+    void setRandomGenerator(RandomU32Fn fn, void* ctx = nullptr) {
+        _randomU32Fn  = fn;
+        _randomU32Ctx = fn ? ctx : nullptr;
+    }
 
     /// Default Redactor registration helper wrapping Redactor::instance().registerSecret().
-    static bool defaultRegisterSecret(const std::string& secret);
+    static bool defaultRegisterSecret(const std::string& secret, void* ctx = nullptr);
 
     // --- BYOA Credentials & OAuth 2.0 Flow (SPEC.md §10.4) ---
 
@@ -256,11 +259,12 @@ private:
     IHttpClient*        _httpClient     = nullptr;
     IRideFileSystem*    _fs             = nullptr;
 
-    // GRAVE-05 deviation: DI callbacks set once at boot, never reallocated.
-    // Framework's own DataManager uses the same pattern for IDataSource injection.
-    SecretRegistrarFn   _secretRegistrar;
-    MetadataSaveFn      _metadataSaveFn;
-    RandomU32Fn         _randomU32Fn;
+    SecretRegistrarFn   _secretRegistrar    = nullptr;
+    void*               _secretRegistrarCtx = nullptr;
+    MetadataSaveFn      _metadataSaveFn     = nullptr;
+    void*               _metadataSaveCtx    = nullptr;
+    RandomU32Fn         _randomU32Fn        = nullptr;
+    void*               _randomU32Ctx       = nullptr;
 
     bool        _enabled        = true;
     std::string _clientId;

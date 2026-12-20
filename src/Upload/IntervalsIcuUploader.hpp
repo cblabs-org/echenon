@@ -19,7 +19,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -44,15 +43,15 @@ public:
     static constexpr const char* KEY_ATHLETE_ID = "intervals.athlete_id"; ///< KeyManager/ISecretStore key for athlete ID
 
     /// Callback invoked to register a secret with the Redactor; returns true if protected.
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda <=16B capture) and invoked only during cold credential load/save, never in tick(); supports native test spies.
-    using SecretRegistrarFn = std::function<bool(const std::string& secret)>;
+    using SecretRegistrarFn = bool(*)(const std::string& secret, void* ctx);
 
     /// Default constructor using in-memory secret store and default Redactor registrar.
     IntervalsIcuUploader();
     /// Construct IntervalsIcuUploader with injectable secret store, HTTP client, and Redactor registrar.
     explicit IntervalsIcuUploader(ISecretStore* secretStore,
                                   IHttpClient* httpClient = nullptr,
-                                  SecretRegistrarFn secretRegistrar = nullptr);
+                                  SecretRegistrarFn secretRegistrar = nullptr,
+                                  void* secretRegistrarCtx = nullptr);
     /// Default destructor.
     ~IntervalsIcuUploader() override = default;
 
@@ -83,10 +82,10 @@ public:
     IRideFileSystem* getFileSystem() const { return _fs; }
 
     /// Override Redactor secret registration callback (bound once at boot).
-    void setSecretRegistrar(SecretRegistrarFn fn);
+    void setSecretRegistrar(SecretRegistrarFn fn, void* ctx = nullptr);
 
     /// Default Redactor registration helper wrapping Redactor::instance().registerSecret().
-    static bool defaultRegisterSecret(const std::string& secret);
+    static bool defaultRegisterSecret(const std::string& secret, void* ctx = nullptr);
 
     // --- API Credentials (SPEC.md §10.4) ---
 
@@ -191,9 +190,8 @@ private:
     IRideFileSystem*    _fs          = nullptr;
     KeyManager*         _keyManager  = nullptr;
 
-    // GRAVE-05 deviation: DI callback set once at boot, never reallocated.
-    // Framework's own DataManager uses the same pattern for IDataSource injection.
-    SecretRegistrarFn   _secretRegistrar;
+    SecretRegistrarFn   _secretRegistrar    = nullptr;
+    void*               _secretRegistrarCtx = nullptr;
 
     bool        _enabled = true;
     std::string _apiKey;

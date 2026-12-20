@@ -74,11 +74,13 @@ IntervalsIcuUploader::IntervalsIcuUploader()
 IntervalsIcuUploader::IntervalsIcuUploader(
     ISecretStore* secretStore,
     IHttpClient* httpClient,
-    SecretRegistrarFn secretRegistrar)
+    SecretRegistrarFn secretRegistrar,
+    void* secretRegistrarCtx)
     : _secretStore(secretStore ? secretStore : &_defaultSecretStore)
     , _httpClient(httpClient)
-    , _secretRegistrar(secretRegistrar ? std::move(secretRegistrar)
-                                       : &IntervalsIcuUploader::defaultRegisterSecret) {
+    , _secretRegistrar(secretRegistrar ? secretRegistrar
+                                       : &IntervalsIcuUploader::defaultRegisterSecret)
+    , _secretRegistrarCtx(secretRegistrar ? secretRegistrarCtx : nullptr) {
 #if defined(ESP_PLATFORM)
     if (!_httpClient) {
         _httpClient = &_espHttpClient;
@@ -106,8 +108,9 @@ void IntervalsIcuUploader::setHttpClient(IHttpClient* httpClient) {
     _httpClient = httpClient;
 }
 
-void IntervalsIcuUploader::setSecretRegistrar(SecretRegistrarFn fn) {
-    _secretRegistrar = fn ? std::move(fn) : &IntervalsIcuUploader::defaultRegisterSecret;
+void IntervalsIcuUploader::setSecretRegistrar(SecretRegistrarFn fn, void* ctx) {
+    _secretRegistrar    = fn ? fn : &IntervalsIcuUploader::defaultRegisterSecret;
+    _secretRegistrarCtx = fn ? ctx : nullptr;
 }
 
 void IntervalsIcuUploader::setTransportContext(void* client_ctx) {
@@ -143,7 +146,7 @@ bool IntervalsIcuUploader::loadCredentials() {
 // Redactor Registration & Warning Handling (SPEC.md §10.4)
 // =============================================================================
 
-bool IntervalsIcuUploader::defaultRegisterSecret(const std::string& secret) {
+bool IntervalsIcuUploader::defaultRegisterSecret(const std::string& secret, void* /*ctx*/) {
     if (secret.empty()) {
         return false;
     }
@@ -160,7 +163,7 @@ bool IntervalsIcuUploader::registerSecretWithRedactor(
     }
 
     const bool ok = _secretRegistrar
-        ? _secretRegistrar(secret)
+        ? _secretRegistrar(secret, _secretRegistrarCtx)
         : defaultRegisterSecret(secret);
 
     if (!ok) {
@@ -327,6 +330,10 @@ UploadStageResult IntervalsIcuUploader::postUpload(
 
 #if defined(ESP_PLATFORM)
     // Use the shared ESP client for proper binary POST with Basic Auth
+    if (_httpClient != &_espHttpClient) {
+        err_msg = "Unsupported HTTP client injected for Intervals.icu binary upload on ESP32";
+        return UploadStageResult::PERMANENT_ERROR;
+    }
     auto* espClient = static_cast<EspUploaderHttpClient*>(_httpClient);
     const HttpResponse resp = espClient->postBinaryWithBasicAuth(
         url, auth_header, file_bytes.data(), file_bytes.size(), timeout_ms);

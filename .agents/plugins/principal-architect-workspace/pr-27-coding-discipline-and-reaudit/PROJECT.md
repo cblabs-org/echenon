@@ -35,9 +35,9 @@ work_orders:
   title: Replace all 11 stored std::function members with C function pointers + void*
     ctx and apply PR-26 minor cleanups
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: f0cc40c150627955b27cfab3ae8548311ec32b40
 - id: WO-27.2
   slug: wo2-remove-arduino-string-and-hygiene
   title: Eliminate all Arduino String usages, route facade includes via AppFoundation.h,

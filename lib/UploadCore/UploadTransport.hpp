@@ -22,10 +22,10 @@ namespace echenon {
 /**
  * @brief Interface for encrypted secret persistence (SPEC.md §10.4).
  *
- * Keys used by StravaUploader:
- * - "client_secret" ("strava.client_secret" in KeyManager)
- * - "refresh_token" ("strava.refresh_token" in KeyManager)
- * - "access_token"  ("strava.access_token" in KeyManager)
+ * Example keys (namespaced per uploader in KeyManager):
+ * - "<service>.client_secret" (or "<service>.api_key")
+ * - "<service>.refresh_token"
+ * - "<service>.access_token"
  */
 class ISecretStore {
 public:

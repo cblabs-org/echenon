@@ -276,7 +276,7 @@ void setup() {
 #endif
 #ifdef WITH_STRAVA
     stravaUploader.setKeyManager(&app.getKeyManager());
-    stravaUploader.setMetadataSaveCallback([](uint32_t, const std::string&) {
+    stravaUploader.setMetadataSaveCallback([](uint32_t, const std::string&, void*) {
         return app.getConfigManager().saveModuleConfig(&stravaUploader);
     });
     uploadQueue.setUploader(&stravaUploader);
@@ -291,7 +291,7 @@ void setup() {
 
     wahooUploader.setKeyManager(&app.getKeyManager());
     wahooUploader.setSecretRegistrar(echenon::WahooUploader::defaultRegisterSecret);
-    wahooUploader.setMetadataSaveCallback([](uint32_t, const std::string&) {
+    wahooUploader.setMetadataSaveCallback([](uint32_t, const std::string&, void*) {
         return app.getConfigManager().saveModuleConfig(&wahooUploader);
     });
     uploadQueue.registerSink(&wahooUploader);

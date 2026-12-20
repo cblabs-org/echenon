@@ -48,10 +48,12 @@ WahooUploader::WahooUploader()
 WahooUploader::WahooUploader(
     ISecretStore* secretStore,
     IHttpClient* httpClient,
-    SecretRegistrarFn secretRegistrar)
+    SecretRegistrarFn secretRegistrar,
+    void* secretRegistrarCtx)
     : _secretStore(secretStore ? secretStore : &_defaultSecretStore)
     , _httpClient(httpClient)
-    , _secretRegistrar(secretRegistrar ? std::move(secretRegistrar) : &WahooUploader::defaultRegisterSecret) {
+    , _secretRegistrar(secretRegistrar ? secretRegistrar : &WahooUploader::defaultRegisterSecret)
+    , _secretRegistrarCtx(secretRegistrar ? secretRegistrarCtx : nullptr) {
 #if defined(ESP_PLATFORM)
     if (!_httpClient) {
         _httpClient = &_espHttpClient;
@@ -79,8 +81,9 @@ void WahooUploader::setHttpClient(IHttpClient* httpClient) {
     _httpClient = httpClient;
 }
 
-void WahooUploader::setSecretRegistrar(SecretRegistrarFn fn) {
-    _secretRegistrar = fn ? std::move(fn) : &WahooUploader::defaultRegisterSecret;
+void WahooUploader::setSecretRegistrar(SecretRegistrarFn fn, void* ctx) {
+    _secretRegistrar    = fn ? fn : &WahooUploader::defaultRegisterSecret;
+    _secretRegistrarCtx = fn ? ctx : nullptr;
 }
 
 void WahooUploader::setTransportContext(void* client_ctx) {
@@ -130,7 +133,7 @@ bool WahooUploader::loadCredentials() {
 // Redactor Registration & Warning Handling (SPEC.md §10.4)
 // =============================================================================
 
-bool WahooUploader::defaultRegisterSecret(const std::string& secret) {
+bool WahooUploader::defaultRegisterSecret(const std::string& secret, void* /*ctx*/) {
     if (secret.empty()) {
         return false;
     }
@@ -147,7 +150,7 @@ bool WahooUploader::registerSecretWithRedactor(
     }
 
     const bool ok = _secretRegistrar
-        ? _secretRegistrar(secret)
+        ? _secretRegistrar(secret, _secretRegistrarCtx)
         : defaultRegisterSecret(secret);
 
     if (!ok) {
@@ -187,7 +190,7 @@ bool WahooUploader::setClientCredentials(
 
 uint32_t WahooUploader::nextRandomU32() {
     if (_randomU32Fn) {
-        return _randomU32Fn();
+        return _randomU32Fn(_randomU32Ctx);
     }
 #if defined(ESP_PLATFORM)
     return esp_random();
@@ -500,7 +503,7 @@ UploadStageResult WahooUploader::handleTokenResponse(
     }
 
     if (_metadataSaveFn) {
-        _metadataSaveFn(_tokenExpiresAt, _athleteName);
+        _metadataSaveFn(_tokenExpiresAt, _athleteName, _metadataSaveCtx);
     }
 
     registerSecretWithRedactor(_refreshToken, KEY_REFRESH_TOKEN);

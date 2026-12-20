@@ -15,16 +15,7 @@
 #include <esp_log.h>
 #define RIDE_PERSIST_HAS_COMPRESSION 1
 #else
-#include <cstdio>
-// Stub ESP_LOG macros for native test builds (provided by test stubs)
-#if __has_include(<esp_log.h>)
-#include <esp_log.h>
-#else
-#define ESP_LOGE(tag, fmt, ...) printf("E (%s): " fmt "\n", tag, ##__VA_ARGS__)
-#define ESP_LOGW(tag, fmt, ...) printf("W (%s): " fmt "\n", tag, ##__VA_ARGS__)
-#define ESP_LOGI(tag, fmt, ...) printf("I (%s): " fmt "\n", tag, ##__VA_ARGS__)
-#define ESP_LOGD(tag, fmt, ...) printf("D (%s): " fmt "\n", tag, ##__VA_ARGS__)
-#endif
+#include <esp_log.h> // Provided by framework/test/stubs/platform on env:native
 #define RIDE_PERSIST_HAS_COMPRESSION 0
 #endif
 

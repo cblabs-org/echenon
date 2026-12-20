@@ -47,10 +47,12 @@ StravaUploader::StravaUploader()
 StravaUploader::StravaUploader(
     ISecretStore* secretStore,
     IHttpClient* httpClient,
-    SecretRegistrarFn secretRegistrar)
+    SecretRegistrarFn secretRegistrar,
+    void* secretRegistrarCtx)
     : _secretStore(secretStore ? secretStore : &_defaultSecretStore)
     , _httpClient(httpClient)
-    , _secretRegistrar(secretRegistrar ? std::move(secretRegistrar) : &StravaUploader::defaultRegisterSecret) {
+    , _secretRegistrar(secretRegistrar ? secretRegistrar : &StravaUploader::defaultRegisterSecret)
+    , _secretRegistrarCtx(secretRegistrar ? secretRegistrarCtx : nullptr) {
 #if defined(ESP_PLATFORM)
     if (!_httpClient) {
         _httpClient = &_espHttpClient;
@@ -78,8 +80,9 @@ void StravaUploader::setHttpClient(IHttpClient* httpClient) {
     _httpClient = httpClient;
 }
 
-void StravaUploader::setSecretRegistrar(SecretRegistrarFn fn) {
-    _secretRegistrar = fn ? std::move(fn) : &StravaUploader::defaultRegisterSecret;
+void StravaUploader::setSecretRegistrar(SecretRegistrarFn fn, void* ctx) {
+    _secretRegistrar    = fn ? fn : &StravaUploader::defaultRegisterSecret;
+    _secretRegistrarCtx = fn ? ctx : nullptr;
 }
 
 void StravaUploader::setTransportContext(void* client_ctx) {
@@ -118,7 +121,7 @@ bool StravaUploader::loadCredentials() {
 // Redactor Registration & Warning Handling (SPEC.md §10.4)
 // =============================================================================
 
-bool StravaUploader::defaultRegisterSecret(const std::string& secret) {
+bool StravaUploader::defaultRegisterSecret(const std::string& secret, void* /*ctx*/) {
     if (secret.empty()) {
         return false;
     }
@@ -135,7 +138,7 @@ bool StravaUploader::registerSecretWithRedactor(
     }
 
     const bool ok = _secretRegistrar
-        ? _secretRegistrar(secret)
+        ? _secretRegistrar(secret, _secretRegistrarCtx)
         : defaultRegisterSecret(secret);
 
     if (!ok) {
@@ -175,7 +178,7 @@ bool StravaUploader::setClientCredentials(
 
 uint32_t StravaUploader::nextRandomU32() {
     if (_randomU32Fn) {
-        return _randomU32Fn();
+        return _randomU32Fn(_randomU32Ctx);
     }
 #if defined(ESP_PLATFORM)
     return esp_random();
@@ -419,7 +422,7 @@ UploadStageResult StravaUploader::handleTokenResponse(
     }
 
     if (_metadataSaveFn) {
-        _metadataSaveFn(_tokenExpiresAt, _athleteName);
+        _metadataSaveFn(_tokenExpiresAt, _athleteName, _metadataSaveCtx);
     }
 
     registerSecretWithRedactor(_refreshToken, KEY_REFRESH_TOKEN);

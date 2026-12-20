@@ -269,10 +269,11 @@ TEST(IntervalsIcuUploaderTest, SetApiCredentialsPersistsAndRegistersWithRedactor
     IntervalsIcuUploader uploader(
         &secretStore,
         nullptr,
-        [&](const std::string& secret) -> bool {
-            registered_secrets.push_back(secret);
+        +[](const std::string& secret, void* ctx) -> bool {
+            static_cast<std::vector<std::string>*>(ctx)->push_back(secret);
             return true;
-        });
+        },
+        &registered_secrets);
 
     ASSERT_TRUE(uploader.setApiCredentials("secret_api_key_999", "i77"));
 
@@ -420,7 +421,7 @@ TEST(IntervalsIcuUploaderTest, RedactorSaturationWarning) {
     IntervalsIcuUploader uploader(
         &secretStore,
         nullptr,
-        [](const std::string& /*secret*/) -> bool { return false; }); // Always reject
+        [](const std::string& /*secret*/, void* /*ctx*/) -> bool { return false; }); // Always reject
 
     ASSERT_TRUE(uploader.setApiCredentials("rejected_key", "i99"));
     EXPECT_EQ(uploader.getRedactorWarningCount(), 1u);

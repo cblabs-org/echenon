@@ -14,7 +14,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 
 class EventBus;
 
@@ -119,10 +118,12 @@ public:
 
     // --- Manual Session Controls ---
     /// Callback invoked when a ride session ends and is finalized.
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda capturing <=16B) and invoked only on session end, never in tick() hot path; supports native test spies.
-    using SessionCompletedCallback = std::function<void(const RideSummary&)>;
+    using SessionCompletedCallback = void(*)(const RideSummary&, void* ctx);
     /// Register callback invoked on session completion.
-    void setSessionCompletedCallback(SessionCompletedCallback cb) { _onSessionCompleted = std::move(cb); }
+    void setSessionCompletedCallback(SessionCompletedCallback cb, void* ctx = nullptr) {
+        _onSessionCompleted    = cb;
+        _onSessionCompletedCtx = cb ? ctx : nullptr;
+    }
 
     /// Transition IDLE/ENDED -> ACTIVE and start a new RideStore session.
     bool startSession(uint32_t now_epoch_s = 0, uint32_t now_ms = 0);
@@ -209,9 +210,8 @@ private:
     RideStore&               _rideStore;
     EventBus*                _eventBus = nullptr;
     bool                     _subscribedHr = false;
-    // GRAVE-05 deviation: DI callback set once at boot, never reallocated.
-    // Framework's own DataManager uses the same pattern for IDataSource injection.
-    SessionCompletedCallback _onSessionCompleted;
+    SessionCompletedCallback _onSessionCompleted    = nullptr;
+    void*                    _onSessionCompletedCtx = nullptr;
 
     // Configuration ("echenon_session")
     bool     _autoStartEnabled     = true;

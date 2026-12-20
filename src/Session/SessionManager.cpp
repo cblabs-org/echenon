@@ -330,7 +330,7 @@ bool SessionManager::endSession(uint32_t now_ms) {
 
     publishStateChange(oldState, SessionState::ENDED, effectiveMs);
     if (_onSessionCompleted) {
-        _onSessionCompleted(_lastSummary);
+        _onSessionCompleted(_lastSummary, _onSessionCompletedCtx);
     }
     return true;
 }

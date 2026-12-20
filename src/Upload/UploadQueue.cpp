@@ -576,7 +576,7 @@ UpdateStatus UploadQueue::stepQueue(
 
             if (!generated) {
                 if (_tcxGeneratorFn) {
-                    generated = _tcxGeneratorFn(readyJob->session_id, tcx_path, check_deadline);
+                    generated = _tcxGeneratorFn(readyJob->session_id, tcx_path, check_deadline, _tcxGeneratorCtx);
                 } else if (_rideStore) {
                     const std::string store_tcx_path = RideStore::getRideTcxGzPath(readyJob->session_id);
                     generated = TCXGenerator::generateTcxGzToFile(
@@ -1074,7 +1074,7 @@ void UploadQueue::resetConfig() {
 
 uint32_t UploadQueue::currentEpochS() const {
     if (_nowEpochFn) {
-        return _nowEpochFn();
+        return _nowEpochFn(_nowEpochCtx);
     }
     const std::time_t now_t = std::time(nullptr);
     return (now_t > 0) ? static_cast<uint32_t>(now_t) : 0u;
@@ -1082,10 +1082,10 @@ uint32_t UploadQueue::currentEpochS() const {
 
 bool UploadQueue::isNtpSynced() const {
     if (_ntpSyncedFn) {
-        return _ntpSyncedFn();
+        return _ntpSyncedFn(_ntpSyncedCtx);
     }
     if (_nowEpochFn) {
-        return _nowEpochFn() >= RideStore::VALID_EPOCH_THRESHOLD;
+        return _nowEpochFn(_nowEpochCtx) >= RideStore::VALID_EPOCH_THRESHOLD;
     }
     const uint32_t epoch = currentEpochS();
     return epoch >= RideStore::VALID_EPOCH_THRESHOLD;

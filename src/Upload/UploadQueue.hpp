@@ -23,7 +23,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -102,17 +101,15 @@ public:
     static constexpr const char* DEFAULT_QUEUE_FILE_PATH = "/rides/upload_queue.json"; ///< Default LittleFS path for persisted queue JSON
 
     /// Callback returning current Unix epoch in seconds (used for token expiry checks).
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda <=16B capture) and invoked only on background DataManager fetchUpdate() cold path, never in tick(); supports native test spies.
-    using NowEpochFn = std::function<uint32_t()>;
+    using NowEpochFn = uint32_t(*)(void* ctx);
     /// Callback returning true when SNTP wall-clock synchronization is valid.
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda <=16B capture) and invoked only on background DataManager fetchUpdate() cold path, never in tick(); supports native test spies.
-    using NtpSyncedFn = std::function<bool()>;
+    using NtpSyncedFn = bool(*)(void* ctx);
     /// Callback invoked to generate a `.tcx.gz` file for session_id within check_deadline.
-    // GRAVE-05: Bound once at boot (stateless/SBO-small lambda <=16B capture) and invoked only during STAGE_GENERATE_TCX_GZ cold path, never in tick(); supports native test spies.
-    using TcxGenerateFn = std::function<bool(
+    using TcxGenerateFn = bool(*)(
         uint32_t session_id,
         const std::string& out_path,
-        const DeadlineCheckFn& check_deadline)>;
+        const DeadlineCheckFn& check_deadline,
+        void* ctx);
 
     /// Default constructor.
     UploadQueue() = default;
@@ -176,11 +173,20 @@ public:
     const std::string& getQueueFilePath() const { return _queueFilePath; }
 
     /// Register callback supplying current Unix epoch seconds (bound once at boot).
-    void setNowEpochCallback(NowEpochFn fn) { _nowEpochFn = std::move(fn); }
+    void setNowEpochCallback(NowEpochFn fn, void* ctx = nullptr) {
+        _nowEpochFn  = fn;
+        _nowEpochCtx = fn ? ctx : nullptr;
+    }
     /// Register callback reporting SNTP wall-clock sync state (bound once at boot).
-    void setNtpSyncedCallback(NtpSyncedFn fn) { _ntpSyncedFn = std::move(fn); }
+    void setNtpSyncedCallback(NtpSyncedFn fn, void* ctx = nullptr) {
+        _ntpSyncedFn  = fn;
+        _ntpSyncedCtx = fn ? ctx : nullptr;
+    }
     /// Register custom `.tcx.gz` generator callback (bound once at boot).
-    void setTcxGeneratorCallback(TcxGenerateFn fn) { _tcxGeneratorFn = std::move(fn); }
+    void setTcxGeneratorCallback(TcxGenerateFn fn, void* ctx = nullptr) {
+        _tcxGeneratorFn  = fn;
+        _tcxGeneratorCtx = fn ? ctx : nullptr;
+    }
 
 #ifdef WITH_BLE
     /// Attach BLEManager so network upload stages can acquire ScanInhibit guards.
@@ -339,11 +345,12 @@ private:
     bool                   _autoUploadEnabled = true;
     uint32_t               _updateIntervalMs  = DEFAULT_UPDATE_INTERVAL_MS;
 
-    // GRAVE-05 deviation: DI callbacks set once at boot, never reallocated.
-    // Framework's own DataManager uses the same pattern for IDataSource injection.
-    NowEpochFn    _nowEpochFn;
-    NtpSyncedFn   _ntpSyncedFn;
-    TcxGenerateFn _tcxGeneratorFn;
+    NowEpochFn    _nowEpochFn      = nullptr;
+    void*         _nowEpochCtx     = nullptr;
+    NtpSyncedFn   _ntpSyncedFn     = nullptr;
+    void*         _ntpSyncedCtx    = nullptr;
+    TcxGenerateFn _tcxGeneratorFn  = nullptr;
+    void*         _tcxGeneratorCtx = nullptr;
 
     static constexpr size_t EVENT_RING_SIZE = 4;
     UploadEvent _eventRing[EVENT_RING_SIZE]{};

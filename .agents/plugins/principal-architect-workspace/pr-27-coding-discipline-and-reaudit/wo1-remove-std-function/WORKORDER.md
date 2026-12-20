@@ -6,7 +6,7 @@ title: Replace all 11 stored std::function members with C function pointers + vo
   ctx and apply PR-26 minor cleanups
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Upload/IntervalsIcuUploader.hpp
 - src/Upload/IntervalsIcuUploader.cpp
@@ -35,7 +35,35 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: e32dde66ef05f10df8681a4e1e779d0f327ad548f766e97025f1df2ab0c19df7
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_d6b7202b778a
+  commit_sha: f0cc40c150627955b27cfab3ae8548311ec32b40
+  files_modified:
+  - lib/UploadCore/UploadTransport.hpp
+  - src/Session/RidePersistence.cpp
+  - src/Session/SessionManager.cpp
+  - src/Session/SessionManager.hpp
+  - src/Upload/IntervalsIcuUploader.cpp
+  - src/Upload/IntervalsIcuUploader.hpp
+  - src/Upload/StravaUploader.cpp
+  - src/Upload/StravaUploader.hpp
+  - src/Upload/UploadQueue.cpp
+  - src/Upload/UploadQueue.hpp
+  - src/Upload/WahooUploader.cpp
+  - src/Upload/WahooUploader.hpp
+  - src/main.cpp
+  - test/test_native/test_intervals_uploader.cpp
+  - test/test_native/test_strava_uploader.cpp
+  - test/test_native/test_upload_queue.cpp
+  - test/test_native/test_wahoo_uploader.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.633 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.1 — Replace all 11 stored std::function members with C function pointers + void* ctx and apply PR-26 minor cleanups

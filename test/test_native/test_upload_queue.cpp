@@ -203,7 +203,7 @@ TEST(UploadQueueTest, FourStageProgressionRunsAtMostOneStagePerStepAndCleansUpTc
 
     UploadQueue queue(&uploader, &store, &bus);
     queue.setBaseDir("./tmp/test_upload_queue");
-    queue.setNowEpochCallback([]() -> uint32_t { return 1789680000u; });
+    queue.setNowEpochCallback([](void* /*ctx*/) -> uint32_t { return 1789680000u; });
 
     ASSERT_TRUE(queue.enqueueSession(101u, 1000u));
     ASSERT_EQ(queue.size(), 1u);
@@ -476,7 +476,9 @@ TEST(UploadQueueTest, PreconditionsAndConfigurableSettings) {
 
     bool ntp_synced = false;
     UploadQueue queue(&uploader);
-    queue.setNtpSyncedCallback([&ntp_synced]() { return ntp_synced; });
+    queue.setNtpSyncedCallback(
+        +[](void* ctx) -> bool { return *static_cast<bool*>(ctx); },
+        &ntp_synced);
 
     MockPreconditionRegistry reg;
     queue.registerPreconditions(reg);
@@ -982,7 +984,9 @@ TEST(UploadQueueTest, GenericMultiSinkPreconditionCheck) {
     ASSERT_TRUE(queue.registerSink(&sinkB));
 
     bool ntp_synced = false;
-    queue.setNtpSyncedCallback([&ntp_synced]() { return ntp_synced; });
+    queue.setNtpSyncedCallback(
+        +[](void* ctx) -> bool { return *static_cast<bool*>(ctx); },
+        &ntp_synced);
 
     MockPreconditionRegistry reg;
     queue.registerPreconditions(reg);
