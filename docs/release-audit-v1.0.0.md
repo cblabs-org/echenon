@@ -5,147 +5,161 @@
 | Field | Value |
 |---|---|
 | **Application** | Echenon (`cblabs-org/echenon`) |
-| **Target Release Tag** | `v1.0.0` *(Owner-gated per [`.agents/rules/03-versioning.md`](../.agents/rules/03-versioning.md); latest hardware-verified pre-release tag: `0.3.0-beta.5` at `WO-24.5` commit `186455eb`)* |
-| **Evaluated Tree** | `PR-24` (`WO-24.1` `333eeeca` → `WO-24.2` `8a8dbca6` → `WO-24.5` `186455eb` → `WO-24.3` `203a7e10` → `WO-24.4`) |
+| **Target Release Tag** | `v1.0.0` *(Owner-gated per [`.agents/rules/03-versioning.md`](../.agents/rules/03-versioning.md); latest hardware-verified pre-release tag: `0.3.0-beta.5` at `WO-24.5` commit `186455eb`; open beta series `v0.3.0-beta.5 -> v0.3.0-beta.6` **not yet tagged or flashed**)* |
+| **Evaluated Firmware Tree** | `PR-25` (`20009ed`) → `PR-26` (`01dec46`) → `PR-27` firmware commit **`80d7826`** (`WO-27.1` `2d8c929` → `WO-27.2` `4641a46` → `WO-27.3` `22142c3` → `WO-27.4` `d41fa04` → `WO-27.6` `80d7826`) *(note: `WO-27.5` adds docs-only commits atop `80d7826` per Rule 03)* |
 | **Framework Submodule** | [`cblabs-org/esp32-app-foundation`](https://github.com/cblabs-org/esp32-app-foundation) `@ v1.0.1-beta.11` (`d003d8d8141f308613a0b4baa3e59bb199997413`, **Public**: `isPrivate: false`; closes `#344`, `#238`, `#345`, `#346`, `#353`) |
-| **Platform Toolchain** | `pioarduino/platform-espressif32` `55.03.313` (`ESP-IDF 5.5.6`, `Arduino 3.3.13`) |
-| **Date** | `2026-12-15` |
-| **Audit Mode** | Consumer Application Compliance & Stable Release Quality Gate (`v1.0.0`) |
+| **Platform Toolchain** | `pioarduino/platform-espressif32` `55.03.313` (`ESP-IDF 5.5.6`, `Arduino 3.3.13`, `espressif/esp-dl >=3.3.12,<3.3.16` pinned in [`src/idf_component.yml`](../src/idf_component.yml)) |
+| **Date** | `2026-12-20` |
+| **Audit Mode** | Consumer Application Compliance & Stable Release Quality Gate (`v1.0.0` Re-Audit post-`PR-25` / `PR-26` / `PR-27`) |
 | **Target Hardware** | v1 Passive Tap Board / Waveshare ESP32-S3-Nano (`ex3-waveshare-nano`, `um_nanos3`, ESP32-S3R8 — 16 MB Flash, 8 MB Octal PSRAM) |
-| **Build Environments** | `ex3-waveshare-nano` (production), `ex3-waveshare-nano-diag` (signal logger + synthetic HR), `ex3-waveshare-nano-rig` (calibration rig), `native` (host unit test suite) |
-| **`WITH_OTA` Status** | **Enabled (`-D WITH_OTA`, `-DSECURITY_VERSION=1`, `BootMode::OtaMaintenance`)** — Verified end-to-end across both `PR-23` Track 3 ([`pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md)) and `WO-24.3` signed Push-OTA (`0.3.0-beta.4` `app1` → `0.3.0-beta.5` `app0`) + `#344` `POST /api/ota/check` / MCP `ota_check_now` ([`pr24-v1-release-readiness.md`](measurements/phase3/evidence/pr24-v1-release-readiness.md)) |
-| **🟢 MEASURED Evidence** | **On-device `WO-24.3` E2E verification (`0.3.0-beta.5`, `app0`, `ex3-waveshare-nano`):** signed Push-OTA (`27.98 s`, `dram=168,951 B` in `UploadWindow`), `#353` `6/6` socket burst + `/ws/echenon/live` survival (`verify_353_lru.py`), `#346` `/api/app` + `7` gzipped assets (`0` `404`s, Chromium visual check), `#344` `POST /api/ota/check` + MCP `ota_check_now` (`HTTP 200`, zero panic), `#345` offline BLE (`0x1826`/`0x180D` + GATT `2AD2`/`2A37`/`2ACC`) across `233.9 s` router outage (`15/15` scans) & cold offline boot (`uptime=118 s`, `3/3` scans), and `#238` steady DRAM `70,491–73,887 B` (`heap_min_free` `39,828–40,828 B`, NTP `SYNCED`, `0` WDT/panics/dropped BLE events) |
-| **Overall Audit Verdict** | **PASS (`v1.0.0` Stable Release Candidate Ready — All 10 Dimensions PASS, `WITH_OTA` Enabled & Verified, `280/280` Native Tests, 3-Target ESP32-S3 Builds Clean, `WO-24.3` Hardware Verified; Ready for Owner `v1.0.0` Tag Approval per `.agents/rules/03-versioning.md`)** |
+| **Build Environments** | `ex3-waveshare-nano` (production), `ex3-waveshare-nano-diag` (signal logger + synthetic HR), `ex3-waveshare-nano-rig` (calibration rig), `native` (host unit test suite). *Note: [`tools/ble-test/control-peripheral`](../tools/ble-test/control-peripheral/src/main.cpp) is NOT compiled by the 3 main ESP32-S3 envs.* |
+| **`WITH_OTA` Status** | **Enabled (`-D WITH_OTA`, `-DSECURITY_VERSION=1`, `BootMode::OtaMaintenance`)** — Verified end-to-end on `0.3.0-beta.5` in `PR-23` Track 3 ([`pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md)) and `WO-24.3` ([`pr24-v1-release-readiness.md`](measurements/phase3/evidence/pr24-v1-release-readiness.md)); **not yet re-flashed for `v0.3.0-beta.6` (`80d7826`)** |
+| **🟢 MEASURED Hardware Status (`v0.3.0-beta.6` NOT flashed)** | **Read-only live baseline from installed `ex3-waveshare-nano` (`192.168.20.186`, `0.3.0-beta.5`, `app0`, uptime `401,919 s` / 4.65 days):** `heap_free: 68,455 B`, `heap_min_free: 23,952 B`, `psram_free: 8,248,492 B`, `wifi_rssi: -49 dBm`, `chip_temp: 39.8 °C`, `storage_used: 69,632 / 2,883,584 B`. HTTP `200` on `/`, `/api/system`, `/api/app`, `/intervals_settings.js`, `/wahoo_settings.js`, `/ride`, `/session.js`, `/upload_settings.js`. `dns-sd -t 2 -G v4 echenon.local` returned no response (expected on `0.3.0-beta.5` pre-`PR-25`). **Pause reason:** `ex3-waveshare-nano` (`wifi_mac: 3C:0F:02:DE:72:24`) is NOT attached via USB on this host (attached USB JTAG/serial ESP32-S3 `80:65:99:A0:DA:70` on `/dev/cu.usbmodem1101` is a different board actively leased by another `pio-antigravity` process, `PID 83624`, since `2026-12-20T14:51:36Z`; `/dev/cu.usbserial-5AA70033491` returned `0` bytes). `deploy_release.py` is owner-gated per Rule 03. |
+| **Overall Audit Verdict** | **`CONDITIONAL PASS` (awaiting `v0.3.0-beta.6` on-device flash/soak or owner waiver before `v1.0.0` tag)** |
+
+> [!WARNING]
+> **Upstream `release-audit-checks.sh` Exclusion Defect (Line 21):**
+> [`.agents/skills/framework-expert/scripts/release-audit-checks.sh`](../.agents/skills/framework-expert/scripts/release-audit-checks.sh#L21) checks `$ROOT_DIR/esp32-app-foundation/.git` rather than Echenon's submodule path `$ROOT_DIR/framework/.git`. As a result, its raw JSON counts include upstream `framework/` hits unless manually separated. Every count below separates `framework/` from authored Echenon code (`lib/`, `src/`, `tools/`, `web/`).
 
 ---
 
-## 2. 10-Dimension Release Audit Matrix (`v1.0.0` Candidate)
+## 2. 10-Dimension Release Audit Matrix (`PR-25 -> PR-26 -> PR-27`, `80d7826`)
 
-Every dimension from the [ESP32 App Foundation Release Audit Protocol](../.agents/skills/framework-expert/guides/release-audit.md) has been evaluated against the integrated `PR-24` tree (`framework @ v1.0.1-beta.11` `d003d8d8141f308613a0b4baa3e59bb199997413`):
+Every dimension from the [ESP32 App Foundation Release Audit Protocol](../.agents/skills/framework-expert/guides/release-audit.md) was re-evaluated against commit `80d7826` (`framework @ v1.0.1-beta.11` `d003d8d814`):
 
 | Dim | Dimension Name | Status | Evidence Quality | Primary Evidence & Verification Basis |
 |---|---|---|---|---|
-| **D1** | **Documentation & House Style** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` + 🔴 `JUDGED` | All `63` C++ files in `src/` carry Apache-2.0 SPDX headers (`0` missing); `release-audit-checks.sh` `missing_file_header: PASS (0 hits)`, `tag_mismatch: PASS (0 hits)`, `directory_file_mismatch: PASS (0 hits)`; `missing_doxygen` (`34`), `undocumented_constants` (`4`), and `member_naming` (`130`) hits reside 100% inside the upstream `framework/` submodule (`0` in `src/`); all repository docs (`SPEC.md`, `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/upstream-ble-without-wifi-assessment.md`, `docs/beta-build-guide.md`, `docs/hardware_specification.md`, `docs/implementation-strategy.md`) synced to `v1.0.1-beta.11` (`d003d8d814`). |
-| **D2** | **Coding Discipline & Encapsulation** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` + 🔴 `JUDGED` | `stored_application_ptr`, `application_hpp_in_header`, `sibling_module_import`, `public_member_variables`, `law_of_demeter` all `PASS (0 hits)`; `extern_global_state`: `1` hit (`src/echenon/FTMSServer.cpp:37`, guarded `#ifdef UNIT_TEST`); `std_function_member`: `13` Echenon header hits (all annotated `// GRAVE-05:` cold-path/stack-scoped) + `1` `framework/` hit; `missing_nothrow`: `1` hit in non-production `tools/ble-test/control-peripheral/src/main.cpp:107` (`0` in `src/`); `tick_heap_allocation` `ADVISORY` (`0` heap allocations in `tick()` hot paths). |
-| **D3** | **Framework Best Practices** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` + 🟢 `MEASURED` | Single `#include "AppFoundation.h"` facade (`facade_completeness: PASS (0 hits)`); `app.setWifiPreconditionRole(PreconditionRole::Operational)` ([`src/main.cpp:232`](../src/main.cpp#L232)) and `echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager())` ([`src/main.cpp:143`](../src/main.cpp#L143)) wired prior to `app.begin(config)`; `!app.isOtaMaintenanceBoot()` consumer guard intact; `eventbus_thread_safety` `ADVISORY` (`1` `src/` hit at `EchenonModule.cpp:266` is in `tick()` on the main task, not an EventBus callback); offline BLE (`#345`) + `ota_check_now` (`#344`) verified on hardware. |
-| **D4** | **DRAM & Memory Budget** | **PASS** | 🟡 `MECHANICAL` + 🟢 `MEASURED` | Static internal DRAM (`WO-24.5` `186455eb`, `xtensa-esp32s3-elf-size -A`): `ex3-waveshare-nano` `67,704 B` (`20.66%` of `327,680 B`, `259,976 B` headroom; `-diag` `68,000 B`; `-rig` `67,784 B`); largest `.dram0` symbol is `OTAUpdateManager::fetchAndVerifyManifest_::manifestBuf` (`4,096 B`, `1.25%` of DRAM, well below `10%` ceiling); `CONFIG_SPIRAM=y` (`8 MB` Octal PSRAM); `WO-24.3` steady runtime DRAM `70,491–73,887 B` (`> 40 KB`), `heap_min_free` `39,828–40,828 B` (`2.65×` the `15 KB` floor), `psram_free` `8,248,616 B`. |
-| **D5** | **Security** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` | `committed_secrets: PASS (0 hits)`, `set_insecure_usage: PASS (0 hits)`, `key_manager_bypass: PASS (0 hits)`; `23` `AuthManager::checkPortalAuth()` guards across sensitive REST routes; `0` `/api/echenon/rig/` HTTP routes; RSA-2048 (`include/publicKey.hpp`) + SHA-256 + `SECURITY_VERSION=1` + Gate 3 `esp_app_desc_t.version` OTA verification; repository privacy grep confirms zero real SSIDs/MACs/URLs (only `<REDACTED_*>` placeholders). |
-| **D6** | **Web Portal & Design System** | **PASS** | 🟡 `MECHANICAL` + 🔴 `JUDGED` + 🟢 `MEASURED` | `0` bare `#hex` colors in `web/*.js` (all `hardcoded_hex_color` script hits in `web/*.js` are `var(--token, #fallback)` design tokens; only `web/ride.html` `:root`/`<meta>`, `web/manifest.json`, and `web/favicon.svg` hold literal hex); `missing_aria_role: PASS (0 hits)`; Concept A icons deduplicated (`WebServer.cpp.o` owns the 4 icon assets, `SessionOverlay.cpp.o` retains only `manifest_json_gz`, saving `19,668 B` flash); Chromium + `GET /api/app` + `7` gzipped assets `200 OK` (`0` `404`s). |
-| **D7** | **Build Integrity & Test Coverage** | **PASS** | 🟡 `MECHANICAL` | **`280 / 280`** native unit tests pass across all **`22`** non-dormant test suites in `test/test_native/` (adding `+4` tests in `test_release_readiness.cpp` in `WO-24.2`); all 3 ESP32-S3 targets (`ex3-waveshare-nano`, `-diag`, `-rig`) compile & link cleanly (`WO-24.5` `186455eb`, `firmware.bin` `1,919,424 B`). |
-| **D8** | **Parallel Mechanism Detection** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` | `stale_lib_deps: PASS (0 hits)`; reuses `cblabs-org/esp32-app-foundation` `@ v1.0.1-beta.11` (`d003d8d814`) `EncoderModule`, `BLEManager` (`_wifiCoexInhibit` + `ScanInhibit`), `PreconditionEngine` (`PreconditionRole::Operational`), `TimeManager`, `DataManager`, `MCPServer`, `OTAUpdateManager`, and `WebServerManager` (auto-served portal icons + `touchClientLru()`). |
-| **D9** | **Config Shadowing** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` | `platformio.ini` pins `pioarduino/platform-espressif32` `55.03.313` (`-I include`, `-include src/echenon/LiveFeed.h`, `-D WITH_OTA`); `sdkconfig.defaults` sets `CONFIG_LWIP_MAX_SOCKETS=16` (`#353`, verified `#define CONFIG_LWIP_MAX_SOCKETS 16` across all 3 generated `sdkconfig.h` headers); `hardware/ex3-waveshare-nano/board.h` sets `BOARD_HTTP_MAX_OPEN_SOCKETS 6` & `BOARD_HTTPS_MAX_OPEN_SOCKETS 4` (`#353`); `hardware/ex3-waveshare-nano/sdkconfig.defaults` PSRAM/NimBLE overrides verified intentional. |
-| **D10** | **Breaking Change & Migration** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` + 🟢 `MEASURED` | Partition table ([`hardware/ex3-waveshare-nano/partitions.csv`](../hardware/ex3-waveshare-nano/partitions.csv)) unchanged (`app0`/`app1` `6 MB` each); zero breaking public API removals; signed Push-OTA upgrade boot (`0.3.0-beta.4` `app1` → `0.3.0-beta.5` `app0`, `BootMode::OtaMaintenance` → `BootMode::Normal`) captured and verified on `ex3-waveshare-nano` in `WO-24.3` ([`pr24-v1-release-readiness.md`](measurements/phase3/evidence/pr24-v1-release-readiness.md)), complementing `PR-23` Track 3 rollback & Pull-OTA evidence. |
+| **D1** | **Documentation & House Style** | **PASS** *(minor exemptions)* | 🟡 `MECHANICAL` + 🟠 `TRACED` | All `72` authored C++ files (`19` in `lib/`, `53` in `src/`) carry Apache-2.0 SPDX headers **and** `Exported` blocks (`missing_file_header: PASS`, `tag_mismatch: PASS`). `12/12` `TAG` declarations are `static constexpr const char*` matching their class names. `missing_doxygen`: `34` `framework/` + `1` heuristic false positive (`src/Diagnostics/DiagnosticsRoutes.hpp:130`, `@brief` sits above `#ifndef UNIT_TEST`); `undocumented_constants`: `4` `framework/` + `1` (`src/Ble/FTMSServer.hpp:55` `#define FTMS_STUB_CONTROL_POINT 0`); `directory_file_mismatch`: `5` expected multi-header pure domain libraries under `lib/`; `member_naming`: `222` script hits (`framework/` + POD DTO struct `snake_case` fields vs `_camelCase` class members). |
+| **D2** | **Coding Discipline & Encapsulation** | **PASS** *(documented exemptions)* | 🟡 `MECHANICAL` + 🟠 `TRACED` | `stored_application_ptr`, `application_hpp_in_header`, `sibling_module_import`, `public_member_variables`, `missing_nothrow`, `law_of_demeter`: **all `PASS (0 hits)`**! **`0` stored `std::function` members** in `lib/`/`src/` (`WO-27.1`; `2` transient stack-scoped param aliases in `lib/RideExport/TCXGenerator.hpp:39,46` + `1` in `framework/`); **`0` Arduino `String` usages** in `lib/`/`src/` (`WO-27.2`); **`0` bare `new`** in `lib/`/`src/`/`tools/` (`tools/ble-test/control-peripheral/src/main.cpp` fixed, disclosed unbuilt by 3 main envs); **`0` `containsKey`** hits; `extern_global_state`: `1` guarded native test stub (`src/Ble/FTMSServer.cpp:52`, `#ifdef UNIT_TEST extern uint32_t millis();`). |
+| **D3** | **Framework Best Practices** | **PASS** *(1 facade note)* | 🟡 `MECHANICAL` + 🟠 `TRACED` | `facade_completeness: PASS (0 hits)` (`#include "AppFoundation.h"` in [`src/main.cpp`](../src/main.cpp) and domain headers; documented `WO-27.2` exception: `src/Ble/FTMSServer.hpp:43` includes `interfaces/ITickable.hpp` to avoid `AppFoundation.h` -> `Arduino.h` native stub clash). `app.setWifiPreconditionRole(PreconditionRole::Operational)` and `liveFeed.setWebServerManager(&app.getWebServerManager())` wired before `app.begin(config)`; `!app.isOtaMaintenanceBoot()` consumer guard intact. `eventbus_thread_safety` (`ADVISORY`, `16` hits): **100% inside `framework/` (`0` hits in `lib/`/`src/`)**. |
+| **D4** | **DRAM & Memory Budget** | **PASS** *(static; `beta.6` runtime pending)* | 🟡 `MECHANICAL` + 🟢 `MEASURED` *(baseline)* | Clean 3-env ESP32-S3 builds at `80d7826` (`xtensa-esp32s3-elf-size -A`, as `pio_size_report` returned `[ANALYSIS_ELF_MISMATCH]`): `ex3-waveshare-nano` static RAM **`67,924 B` (`20.73%` of `327,680 B`)**, `-diag` `68,196 B` (`20.81%`), `-rig` `68,124 B` (`20.79%`). Largest `.dram0` symbol: `OTAUpdateManager::fetchAndVerifyManifest_::manifestBuf` **`4,096 B` (`1.25%` < `10%`)**. Read-only `0.3.0-beta.5` baseline (`4.65 d` uptime): `heap_free: 68,455 B`, `heap_min_free: 23,952 B` (`> 15 KB` floor), `psram_free: 8,248,492 B`. |
+| **D5** | **Security** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` | `committed_secrets: PASS (0 hits)`, `set_insecure_usage: PASS (0 hits)`, `key_manager_bypass: PASS (0 hits)`. `24` `AuthManager::checkPortalAuth()` call sites across `src/` REST routes (`SessionRoutes`, `UploadRoutes`, `DiagnosticsRoutes`, `CalibrationModule`); `0` `/api/echenon/rig/` HTTP routes; RSA-2048 (`include/publicKey.hpp`) + SHA-256 + `SECURITY_VERSION=1` + Gate 3 `esp_app_desc_t.version` OTA verification intact. |
+| **D6** | **Web Portal & Design System** | **PASS** *(token fallback note)* | 🟡 `MECHANICAL` + 🟢 `MEASURED` *(baseline)* | `missing_aria_role: PASS (0 hits)`. `0` bare `#hex` colors in `web/*.js` (all `9` `web/*.js` hits reported by `release-audit-checks.sh` are `var(--token, #hex)` fallbacks; intentional literal hex only in standalone `web/ride.html` `:root`/`<meta>`, `web/manifest.json`, and `web/favicon.svg`). Read-only `0.3.0-beta.5` HTTP `200` on `/`, `/api/system`, `/api/app`, `/intervals_settings.js`, `/wahoo_settings.js`, `/ride`, `/session.js`, `/upload_settings.js`. |
+| **D7** | **Build Integrity & Test Coverage** | **PASS** *(note unbuilt tool)* | 🟡 `MECHANICAL` | **`281 / 281`** native unit tests pass across `33` test suites (`22` `test_*.cpp` files, `pio test -e native --verbose`, `test_build_src = yes`). Clean 3-env ESP32-S3 builds at `80d7826` (`ex3-waveshare-nano` `firmware.bin` `1,935,152 B`; `-diag` `1,950,176 B` after `WO-27.6` fixed `TWO_PI` -> `TWO_PI_F`; `-rig` `1,942,640 B`). Clean-clone `espressif/esp-dl >=3.3.12,<3.3.16` pinned in [`src/idf_component.yml`](../src/idf_component.yml). *Disclosed:* `tools/ble-test/control-peripheral` is outside the 3 main ESP32-S3 envs. |
+| **D8** | **Parallel Mechanism Detection** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` | `stale_lib_deps: PASS (0 hits)`; `duplicate_driver_registration` (`ADVISORY`, `3` expected per-peripheral registrations). `PR-25` removed duplicate mDNS init (`WO-25.2`) and orphaned portal assets (`WO-25.1`); `PR-26` extracted `lib/{BleCodecs,PowerModel,RideExport,SignalMath,UploadCore}/` and deduplicated uploader HTTP/secret adapters (`EspUploaderHttpClient`, `KeyManagerSecretStore`). Reuses `framework/` `EncoderModule`, `BLEManager`, `PreconditionEngine`, `TimeManager`, `DataManager`, `MCPServer`, `OTAUpdateManager`, and `WebServerManager`. |
+| **D9** | **Config Shadowing** | **PASS** | 🟡 `MECHANICAL` + 🟠 `TRACED` | `config_overrides_enumeration` (`ADVISORY`, `11` intentional overrides). Verified across all 3 generated `sdkconfig.ex3-waveshare-nano*` files: `CONFIG_SPIRAM=y`, `CONFIG_ESP_WIFI_11KV_SUPPORT=y`, `CONFIG_LWIP_MAX_SOCKETS=16`, and `CONFIG_MDNS_*` enabled. `PR-25` (`WO-25.2`) removed root `sdkconfig.defaults` shadowing and `-include src/echenon/LiveFeed.h` force-include from `platformio.ini`. |
+| **D10** | **Breaking Change & Migration** | **CONDITIONAL** *(awaiting `beta.6` flash)* | 🟡 `MECHANICAL` + 🟠 `TRACED` + 🟢 `MEASURED` *(baseline)* | Partition table ([`hardware/ex3-waveshare-nano/partitions.csv`](../hardware/ex3-waveshare-nano/partitions.csv)) unchanged (`app0`/`app1` `6 MB` each); `0.3.0-beta.4 -> 0.3.0-beta.5` signed Push-OTA verified in `WO-24.3`. However, **`v0.3.0-beta.6` (`80d7826`) has NOT yet been tagged or flashed onto `ex3-waveshare-nano`** (`3C:0F:02:DE:72:24` not USB-attached; `dns-sd` mDNS fix from `PR-25` unverified on hardware). |
 
 > [!NOTE]
-> **Evidence Grading Disclosure:** Zero dimensions are graded solely from `🔴 JUDGED` evidence. Every dimension is backed by `🟡 MECHANICAL` automated checks/builds and/or `🟠 TRACED` code-path inspection, with `🟢 MEASURED` hardware telemetry from `WO-24.3` (`0.3.0-beta.5` on installed `ex3-waveshare-nano`) and `PR-23` (`0.3.0-dev.60`/`61` Track 3 E2E OTA).
+> **Evidence Grading Disclosure:** No dimension is graded solely from `🔴 JUDGED` evidence. Static compliance, native tests (`281/281`), and 3-env ESP32-S3 builds (`80d7826`) are `🟡 MECHANICAL` / `🟠 TRACED`. Hardware telemetry is `🟢 MEASURED` **only** for the live `0.3.0-beta.5` baseline (`192.168.20.186`, uptime `401,919 s`); `v0.3.0-beta.6` (`80d7826`) on-device flash/soak validation remains pending.
 
 ---
 
 ## 3. Detailed Per-Dimension Findings & Analysis
 
-### Dimension 1 — Documentation & House Style (`PASS`)
+### Dimension 1 — Documentation & House Style (`PASS`, minor exemptions)
 
-- **Authored `src/` File Headers (`🟡 MECHANICAL`):** All `63` C++ source and header files under `src/` carry the canonical `Echenon (c) 2026 CB Labs` / `SPDX-License-Identifier: Apache-2.0` header (`find src -type f \( -name "*.cpp" -o -name "*.h" -o -name "*.hpp" \) | wc -l` = `63`; `grep -rnL "SPDX-License-Identifier: Apache-2.0" src/` returns only `src/CMakeLists.txt`).
-- **Mechanical Checks & Submodule Attribution (`🟡 MECHANICAL`):**
-  - `release-audit-checks.sh` reports `missing_file_header: PASS (0 hits)`, `tag_mismatch: PASS (0 hits)`, and `directory_file_mismatch: PASS (0 hits)`.
-  - Because `release-audit-checks.sh` excludes `esp32-app-foundation/` rather than Echenon's submodule directory `framework/`, its `missing_doxygen` (`34` hits), `undocumented_constants` (`4` hits), and `member_naming` (`130` hits) findings reside **100% inside `framework/`** (`0` hits in Echenon `src/`).
-- **Documentation Sync (`PR-24` / `WO-24.4`, `🟠 TRACED`):**
-  - [`SPEC.md`](../SPEC.md), [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CHANGELOG.md`](../CHANGELOG.md) (`## [Unreleased]` — no `## [1.0.0]` release header cut prematurely), [`docs/upstream-ble-without-wifi-assessment.md`](upstream-ble-without-wifi-assessment.md) (`#345` marked **RESOLVED**), [`docs/beta-build-guide.md`](beta-build-guide.md), [`docs/hardware_specification.md`](hardware_specification.md), and [`docs/implementation-strategy.md`](implementation-strategy.md) are synchronized with `cblabs-org/esp32-app-foundation` `@ v1.0.1-beta.11` (`d003d8d814`) and `WO-24.3` hardware measurements.
+- **Authored File Count, SPDX & `Exported` Headers (`🟡 MECHANICAL`):** All `72` authored C++ files (`19` under `lib/`, `53` under `src/`) carry both `SPDX-License-Identifier: Apache-2.0` and `Exported` header blocks (`0` missing across both greps).
+- **`TAG` Standardization (`🟡 MECHANICAL`):** All `12` `TAG` definitions (`RideStore`, `BikeSensorModule`, `HRMRepeater`, `FTMSServer`, `HRMClient`, `CalibrationModule`, `SignalLogger`, `StravaUploader`, `WahooUploader`, `IntervalsIcuUploader`, `SessionManager`, `RidePersistence`) use `static constexpr const char* TAG = "<ClassName>";`; `tag_mismatch: PASS (0 hits)`.
+- **Script Findings Separated by Scope (`🟡 MECHANICAL` + `🟠 TRACED`):**
+  - `missing_doxygen` (`35` hits): `34` in `framework/` + `1` false positive in [`src/Diagnostics/DiagnosticsRoutes.hpp:130`](../src/Diagnostics/DiagnosticsRoutes.hpp#L128-L131) (`/** @brief ... */` sits directly above `#ifndef UNIT_TEST`, tripping the script's `awk` heuristic).
+  - `undocumented_constants` (`5` hits): `4` in `framework/` + `1` in [`src/Ble/FTMSServer.hpp:55`](../src/Ble/FTMSServer.hpp#L55) (`#define FTMS_STUB_CONTROL_POINT 0`, pre-processor guard default).
+  - `directory_file_mismatch` (`5` hits): `lib/BleCodecs/`, `lib/PowerModel/`, `lib/RideExport/`, `lib/SignalMath/`, `lib/UploadCore/` — expected exemption for multi-header pure domain libraries introduced in `PR-26`.
+  - `member_naming` (`222` script hits): separated via regex audit into `139` hits across `40` `framework/` headers and `92` raw pattern hits across `14` Echenon `.hpp` files (POD DTO / wire structs such as `FTMSData`, `HREvents`, `HRParsing`, `PowerTable`, `RideStore`, `SignalLogic`, `UploadTransport`, and config/DTO structs in `RecalibrationUI`, `DiagnosticsModule`, `RidePersistence`, `SessionManager`, `SessionRoutes`, `UploadQueue`, `UploadRoutes` using spec/wire `snake_case`, while class private members use `_camelCase`).
 
-### Dimension 2 — Coding Discipline & Encapsulation (`PASS`)
+### Dimension 2 — Coding Discipline & Encapsulation (`PASS`, documented exemptions)
 
-- **Zero Global `Application` Coupling (`🟡 MECHANICAL`):** `stored_application_ptr`, `application_hpp_in_header`, `sibling_module_import`, `public_member_variables`, and `law_of_demeter` all return `PASS (0 hits)`.
-- **Guarded `extern` (`🟡 MECHANICAL` + `🟠 TRACED`):** `extern_global_state` flags `1` hit at [`src/echenon/FTMSServer.cpp:37`](../src/echenon/FTMSServer.cpp#L35-L38) (`extern uint32_t millis();`), strictly guarded by `#if !defined(ESP_PLATFORM)` / `#ifdef UNIT_TEST` for native builds.
-- **`std::function` (`GRAVE-05`) Audit (`🟡 MECHANICAL` + `🟠 TRACED`):** Of `14` hits reported by `release-audit-checks.sh`, `1` is in `framework/modules/DataManager/DataManager.hpp:333` and `13` are in Echenon headers (`UploadQueue.h`, `StravaUploader.h`, `IntervalsIcuUploader.h`, `WahooUploader.h`, `TCXGenerator.h`, `SessionManager.h`). Every Echenon alias carries a `// GRAVE-05:` comment verifying boot-bound cold-path or stack-scoped usage (zero `tick()` allocations).
-- **`nothrow` & `tick()` Heap Audit (`🟡 MECHANICAL` + `🟠 TRACED`):** `missing_nothrow` (`1` hit) is solely in the non-production bench test sketch [`tools/ble-test/control-peripheral/src/main.cpp:107`](../tools/ble-test/control-peripheral/src/main.cpp#L107) (`0` hits in `src/`). The `tick_heap_allocation` `ADVISORY` (`14` `src/` files + `1` `tools/` file + `43` `framework/` files) flags non-`tick()` cold-path `String`/`std::vector` usage in `setup()`, REST handlers, and `DataManager` background paths; `LiveFeed::touchClientsLru()` (`WO-24.5`) formats/pushes without heap allocations.
+- **Zero-Hit Hard Gates (`🟡 MECHANICAL`):** `stored_application_ptr`, `application_hpp_in_header`, `sibling_module_import`, `public_member_variables`, `missing_nothrow`, and `law_of_demeter` all report **`PASS (0 hits)`**.
+- **`std::function` (`GRAVE-05`, `🟡 MECHANICAL` + `🟠 TRACED`):** `WO-27.1` eliminated all `11` stored `std::function` class members across `IntervalsIcuUploader`, `StravaUploader`, `WahooUploader`, `UploadQueue`, and `SessionManager` (replaced with C function pointers + `void* ctx`). Remaining `3` script hits: `1` in `framework/modules/DataManager/DataManager.hpp:333` and `2` transient stack-scoped parameter aliases in [`lib/RideExport/TCXGenerator.hpp:39,46`](../lib/RideExport/TCXGenerator.hpp#L39-L46) (`WriteChunkFn`, `DeadlineCheckFn`, annotated `// GRAVE-05:`). **`0` stored `std::function` members in `lib/` or `src/`.**
+- **Arduino `String` Elimination (`🟡 MECHANICAL`):** `WO-27.2` replaced all `32` Arduino `String` usages across `src/` with `std::string` (cold paths) or fixed `char[]` + `snprintf` (hot paths). Targeted grep returns **`0` hits** in `lib/` and `src/`.
+- **Bare `new` & `containsKey` (`🟡 MECHANICAL`):** `0` bare `new` without `std::nothrow` in `lib/`, `src/`, or `tools/` (`tools/ble-test/control-peripheral/src/main.cpp` fixed in `WO-27.2`; disclosed as NOT built by the 3 main ESP32-S3 envs). `0` deprecated ArduinoJson v7 `containsKey` hits.
+- **Guarded `extern` (`🟡 MECHANICAL` + `🟠 TRACED`):** `extern_global_state` flags `1` hit at [`src/Ble/FTMSServer.cpp:52`](../src/Ble/FTMSServer.cpp#L47-L54) (`extern uint32_t millis();`), strictly guarded under `#else` / `#ifdef UNIT_TEST` for native host tests.
+- **`tick_heap_allocation` (`ADVISORY`, `🟡 MECHANICAL` + `🟠 TRACED`):** `60` total files (`42` in `framework/`, `17` in `lib/`/`src/`, `1` in `tools/ble-test/control-peripheral/src/main.cpp`) reflecting cold-path `std::string`/`std::vector`/REST/setup helpers rather than `tick()` hot paths.
+- **Pre-existing Behavioral Follow-Up (`🟠 TRACED`, carried over from `PR-26`):** [`src/Sensors/BikeSensorModule.cpp:239`](../src/Sensors/BikeSensorModule.cpp#L216-L240) passes literal `false` for `calibrated` (`posDone`) in the `#else` (`!WITH_SESSION`) branch when calling `_liveFeed->tick(...)`. Non-blocking for production builds (where `WITH_SESSION` is defined), tracked as a minor follow-up.
 
-### Dimension 3 — Framework Best Practices (`PASS`)
+### Dimension 3 — Framework Best Practices (`PASS`, 1 facade note)
 
-- **Facade & Lifecycle Ordering (`🟡 MECHANICAL` + `🟠 TRACED` + `🟢 MEASURED`):**
-  - `facade_completeness: PASS (0 hits)` (`#include "AppFoundation.h"` in `src/main.cpp` and `src/echenon/EchenonModule.h`).
-  - [`src/main.cpp:232`](../src/main.cpp#L232) calls `app.setWifiPreconditionRole(PreconditionRole::Operational);` before `app.begin(config)` (`#345`), and [`src/main.cpp:143`](../src/main.cpp#L143) wires `echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());` (`#353`).
-  - Post-`app.begin(config)` consumer initialization remains guarded by `if (!app.isOtaMaintenanceBoot())` ([`src/main.cpp:270`](../src/main.cpp#L270)) so `BootMode::OtaMaintenance` releases BT controller memory cleanly.
-- **EventBus Thread Safety (`🟡 MECHANICAL` + `🟠 TRACED`):** `release-audit-checks.sh` `eventbus_thread_safety` (`ADVISORY`) flags `1` `src/` file (`src/echenon/EchenonModule.cpp:266`), which calls `WiFi.status()` inside `EchenonModule::tick()` on the main Arduino loop task rather than inside an EventBus subscriber callback.
+- **Facade Hygiene (`🟡 MECHANICAL` + `🟠 TRACED`):** `facade_completeness: PASS (0 hits)`. `WO-27.2` routed framework interface includes through `#include "AppFoundation.h"`. Documented exception: [`src/Ble/FTMSServer.hpp:43`](../src/Ble/FTMSServer.hpp#L43) includes `interfaces/ITickable.hpp` directly (paired with the `#ifdef UNIT_TEST` `millis()` stub at `FTMSServer.cpp:52`) to avoid pulling `Arduino.h` via `AppFoundation.h` into native unit tests.
+- **Lifecycle & Maintenance Boot (`🟠 TRACED`):** `app.setWifiPreconditionRole(PreconditionRole::Operational)` and `liveFeed.setWebServerManager(&app.getWebServerManager())` remain wired prior to `app.begin(config)`; consumer post-begin initialization stays guarded by `if (!app.isOtaMaintenanceBoot())`.
+- **EventBus Thread Safety (`ADVISORY`, `🟡 MECHANICAL`):** All `16` `eventbus_thread_safety` hits are inside `framework/` (**`0` hits in `lib/` or `src/`**).
 
-### Dimension 4 — DRAM & Memory Budget (`PASS`)
+### Dimension 4 — DRAM & Memory Budget (`PASS`, static; `beta.6` runtime pending)
 
-- **3-Target Build & Memory Progression (`🟡 MECHANICAL`):**
-  - Clean `WO-24.5` (`186455eb`, `v1.0.1-beta.11` `d003d8d814`) PlatformIO builds and `xtensa-esp32s3-elf-size -A` ELF inspection across all 3 ESP32-S3 targets:
+- **Clean 3-Env ESP32-S3 Builds at `80d7826` (`🟡 MECHANICAL`):** `pio_clean` + `pio_build` via `pio-antigravity_pio` MCP (`pio_size_report` returned `[ANALYSIS_ELF_MISMATCH]`, so sections and symbols were measured directly via `xtensa-esp32s3-elf-size -A` and `xtensa-esp32s3-elf-nm`):
 
-| Environment | Static RAM (`327,680 B` max) | `.dram0.data` | `.dram0.bss` | `.iram0.text` | `.flash.text` | `.flash.rodata` | Flash Used (`app0`) |
-|---|---|---|---|---|---|---|---|
-| `ex3-waveshare-nano` | **`67,704 B`** (`20.66%`) | `20,328 B` | `47,376 B` | `118,115 B` | `1,348,620 B` | `430,936 B` | **`1,919,027 B`** (`firmware.bin` `1,919,424 B`) |
-| `ex3-waveshare-nano-diag` | **`68,000 B`** (`20.75%`) | `20,328 B` | `47,672 B` | `118,443 B` | `1,361,880 B` | `434,360 B` | **`1,936,039 B`** |
-| `ex3-waveshare-nano-rig` | **`67,784 B`** (`20.69%`) | `20,328 B` | `47,456 B` | `118,115 B` | `1,353,096 B` | `431,992 B` | **`1,924,559 B`** |
+| Environment | Static RAM (`327,680 B` max) | `.dram0.data` | `.dram0.bss` | `.iram0.text` | `.flash.text` | `.flash.rodata` | Flash Reported | `firmware.bin` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ex3-waveshare-nano` | **`67,924 B`** (`20.73%`) | `20,460 B` | `47,464 B` | `118,115 B` | `1,363,500 B` | `431,652 B` | **`1,934,755 B`** | **`1,935,152 B`** |
+| `ex3-waveshare-nano-diag` | **`68,196 B`** (`20.81%`) | — | — | — | — | — | **`1,949,779 B`** | **`1,950,176 B`** |
+| `ex3-waveshare-nano-rig` | **`68,124 B`** (`20.79%`) | — | — | — | — | — | **`1,942,243 B`** | **`1,942,640 B`** |
 
-- **Top 5 `.dram0` Symbols (`ex3-waveshare-nano`, `xtensa-esp32s3-elf-nm`, `🟡 MECHANICAL`):**
+- **Top `.dram0` Symbols (`ex3-waveshare-nano`, `xtensa-esp32s3-elf-nm`, `🟡 MECHANICAL`):**
 
 | Rank | Symbol Name | Size (Bytes) | % of `327,680 B` DRAM | Threshold (`< 10%`) |
 |---|---|---:|---:|:---:|
 | 1 | `OTAUpdateManager::fetchAndVerifyManifest_::manifestBuf` | `4,096 B` | `1.25%` | PASS |
 | 2 | `g_cnxMgr` | `4,040 B` | `1.23%` | PASS |
-| 3 | `app` (`Application`) | `3,604 B` | `1.10%` | PASS |
-| 4 | `Redactor::_instance` | `3,172 B` | `0.97%` | PASS |
+| 3 | `app` | `3,604 B` | `1.10%` | PASS |
+| 4 | `Redactor::instance()::_instance` | `3,172 B` | `0.97%` | PASS |
 | 5 | `port_IntStack` | `3,072 B` | `0.94%` | PASS |
+| 6 | `bikeSensorModule` | `2,144 B` | `0.65%` | PASS |
+| 7 | `otaManager` | `1,728 B` | `0.53%` | PASS |
 
-- **PSRAM & Runtime Hardware Telemetry (`🟢 MEASURED`, `WO-24.3` `0.3.0-beta.5`):**
-  - Steady internal DRAM: `70,491–73,887 B` (well above the `> 40 KB` SPEC target); `heap_min_free`: `39,828–40,828 B` (`2.65×` the `15 KB` framework guidance floor); PSRAM free: `8,248,616 B` (`~8,248 KB`); `BootMode::OtaMaintenance` `UploadWindow` `dram_free_bytes`: `168,951 B` (`dram_max_alloc_bytes`: `94,208 B`); chip temperature `38.8–41.8 °C`; `0` WDT resets / panics.
+- **Live Baseline Telemetry (`0.3.0-beta.5` pre-`PR-25`/`PR-26`/`PR-27`, `192.168.20.186`, `🟢 MEASURED`):**
+  - `app0`, uptime `401,919 s` (4.65 days): `heap_free: 68,455 B`, `heap_min_free: 23,952 B`, `psram_free: 8,248,492 B`, `wifi_rssi: -49 dBm`, `chip_temp: 39.8 °C`, `storage_used: 69,632 / 2,883,584 B`.
+  - Delta note vs `WO-24.5` (`186455eb`): `ex3-waveshare-nano` static RAM increased `+220 B` (`67,704 -> 67,924 B`) and `firmware.bin` increased `+15,728 B` (`1,919,424 -> 1,935,152 B`). On-device `heap_min_free` for `80d7826` (`v0.3.0-beta.6`) remains unmeasured pending USB access.
 
 ### Dimension 5 — Security (`PASS`)
 
-- **Static Security Checks (`🟡 MECHANICAL` + `🟠 TRACED`):** `committed_secrets: PASS (0 hits)`, `set_insecure_usage: PASS (0 hits)`, `key_manager_bypass: PASS (0 hits)`.
-- **Authentication & Secret Protection (`🟡 MECHANICAL` + `🟠 TRACED`):** `23` `AuthManager::checkPortalAuth()` call sites guard `/api/echenon/*`, `/api/session/*`, `/api/upload/*`, `/api/strava/*`, `/api/intervals/*`, and `/api/wahoo/*`; `0` `/api/echenon/rig/` routes remain; `SECURITY_VERSION=1`, RSA-2048 signature verification (`include/publicKey.hpp`), SHA-256 digest verification, and Gate 3 `esp_app_desc_t.version` checks are active (`#344` MCP `ota_check_now` verified on `0.3.0-beta.5` with `MCP readOnly: true` immediately restored).
-- **Repository Privacy (`🟡 MECHANICAL`):** `git grep -n -E "<REDACTED_SSID>|<REDACTED_OUI>|<REDACTED_SESSION_URL>|<REDACTED_" -- ":!.agents"` confirms only literal `<REDACTED_*>` placeholders exist in committed logs/reports.
+- `committed_secrets: PASS (0 hits)`, `set_insecure_usage: PASS (0 hits)`, `key_manager_bypass: PASS (0 hits)`.
+- `24` `AuthManager::checkPortalAuth()` call sites guard REST routes in `src/`. `0` `/api/echenon/rig/` HTTP routes. RSA-2048 (`include/publicKey.hpp`) + SHA-256 + `SECURITY_VERSION=1` + Gate 3 `esp_app_desc_t.version` OTA verification remain active.
 
-### Dimension 6 — Web Portal & Design System (`PASS`)
+### Dimension 6 — Web Portal & Design System (`PASS`, token fallback note)
 
-- **Design Tokens & Accessibility (`🟡 MECHANICAL`):**
-  - `grep -rn -E "#[0-9a-fA-F]{3,8}" web/ | grep -v "var(--"` confirms `0` bare `#hex` colors across all `web/*.js` files (`release-audit-checks.sh` `hardcoded_hex_color` flags `var(--token, #fallback)` strings in `9` `web/*.js` files and upstream `9` `framework/` files; literal hex exists only in `web/ride.html` `:root`/`<meta>`, `web/manifest.json`, and `web/favicon.svg`).
-  - `missing_aria_role: PASS (0 hits)`.
-- **Icon Asset Deduplication (`🟡 MECHANICAL` + `🟢 MEASURED`):**
-  - `xtensa-esp32s3-elf-nm` on `WebServer.cpp.o` and `SessionOverlay.cpp.o` confirms `WebServer.cpp.o` owns `favicon_svg_gz`, `favicon_ico_gz`, `icon_192_png_gz`, `icon_512_png_gz`, and `WebServerManager::resolveBrandIcon`, while `SessionOverlay.cpp.o` retains only `manifest_json_gz` (`19,668 B` flash saved in `WO-24.2`).
-  - `WO-24.3` verified `GET /api/app` (`brand_icon: "/favicon.svg"`) and all `7` gzipped routes (`/`, `/favicon.svg`, `/favicon.ico`, `/icon-192.png`, `/icon-512.png`, `/manifest.json`, `/ride`) returning `200 OK` (`Content-Encoding: gzip`, deterministic `ETag`, `0` `404`s), plus Chromium visual inspection on `/` (light & dark themes) and `/ride` `<header>`.
+- `missing_aria_role: PASS (0 hits)`.
+- `grep -rnE "#[0-9a-fA-F]{3,8}" web/ | grep -v "var(--"` confirms **`0` bare `#hex` colors** in `web/*.js`; literal hex exists only in standalone `web/ride.html` (`:root`/`<meta>`), `web/manifest.json`, and `web/favicon.svg`. All `9` `web/*.js` files flagged by `release-audit-checks.sh` (`hardcoded_hex_color: 244` total including `9` `framework/` files) use `var(--token, #hex)` fallbacks.
+- Read-only `0.3.0-beta.5` HTTP `200` verified on `/`, `/api/system`, `/api/app`, `/intervals_settings.js`, `/wahoo_settings.js`, `/ride`, `/session.js`, and `/upload_settings.js`.
 
-### Dimension 7 — Build Integrity & Test Coverage (`PASS`)
+### Dimension 7 — Build Integrity & Test Coverage (`PASS`, unbuilt bench tool noted)
 
-- **Native Unit Test Suite (`🟡 MECHANICAL`):** `pio test -e native --verbose` executes **`280 / 280`** tests across all **`22`** non-dormant suites in `test/test_native/` (adding `+4` tests in `test/test_native/test_release_readiness.cpp` covering `PreconditionRole::Operational` vs `Both`/`Startup` and `SessionOverlay` defaults).
-- **Multi-Target Firmware Builds (`🟡 MECHANICAL`):** All 3 hardware environments (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, `ex3-waveshare-nano-rig`) build and link cleanly at `WO-24.5` (`186455eb`, `v1.0.1-beta.11` `d003d8d814`).
+- **Native Unit Tests (`🟡 MECHANICAL`):** **`281 / 281 PASSED`** across `33` test suites (`22` `test_*.cpp` files under `test/test_native/`, `pio test -e native --verbose`, with `test_build_src = yes` enabled in `PR-26` `WO-26.6`).
+- **Clean-Clone Build Pin (`PR-25`, `WO-25.4`/`WO-25.5`):** [`src/idf_component.yml`](../src/idf_component.yml) pins `espressif/esp-dl: ">=3.3.12,<3.3.16"` for `esp32s3`/`esp32p4` to prevent clean-clone IDF Component Manager breakage.
+- **3-Env Build Macro Collision Fixed (`WO-27.6`):** Renamed `TWO_PI` -> `TWO_PI_F` in `src/Ble/HRSynthetic.cpp` (`80d7826`) so `ex3-waveshare-nano-diag` builds cleanly alongside Arduino `Arduino.h`.
+- **Unbuilt Tool Disclosure:** [`tools/ble-test/control-peripheral`](../tools/ble-test/control-peripheral/src/main.cpp) is NOT built by the 3 main ESP32-S3 envs; its `new (std::nothrow)` fix (`WO-27.2`) is statically inspected only.
 
 ### Dimension 8 — Parallel Mechanism Detection (`PASS`)
 
-- **Framework Reuse (`🟡 MECHANICAL` + `🟠 TRACED`):** `stale_lib_deps: PASS (0 hits)`; `duplicate_driver_registration` (`ADVISORY`, `3` expected per-peripheral framework registrations). Echenon reuses `EncoderModule` (`PCNT`), `BLEManager` (`_wifiCoexInhibit` + `ScanInhibit`), `PreconditionEngine` (`PreconditionRole::Operational`), `TimeManager`, `DataManager`, `MCPServer`, `OTAUpdateManager`, and `WebServerManager` (auto-served portal icons + `touchClientLru()`).
+- `stale_lib_deps: PASS (0 hits)`; `duplicate_driver_registration` (`ADVISORY`, `3` expected per-peripheral registrations).
+- `PR-25` deduplicated mDNS initialization (`WO-25.2`) and removed orphaned portal assets (`WO-25.1`). `PR-26` extracted pure host-testable domain libraries into `lib/{BleCodecs,PowerModel,RideExport,SignalMath,UploadCore}/`, split `SessionOverlay` into `src/Session/SessionRoutes.{hpp,cpp}` and `src/Upload/UploadRoutes.{hpp,cpp}`, decomposed `EchenonModule` into `src/Sensors/BikeSensorModule.{hpp,cpp}` and `src/Calibration/CalibrationModule.{hpp,cpp}`, and deduplicated uploader HTTP/secret plumbing into `EspUploaderHttpClient` and `KeyManagerSecretStore`.
 
 ### Dimension 9 — Config Shadowing (`PASS`)
 
-- **Build & SDKCONFIG Audit (`🟡 MECHANICAL` + `🟠 TRACED`):** `config_overrides_enumeration` (`ADVISORY`, `11` intentional board/app overrides).
-  - [`platformio.ini`](../platformio.ini) pins `pioarduino/platform-espressif32` `55.03.313`, adds `-I include` (`#346`), `-include src/echenon/LiveFeed.h`, and `-D WITH_OTA`.
-  - [`sdkconfig.defaults`](../sdkconfig.defaults) sets `CONFIG_LWIP_MAX_SOCKETS=16` (`#353`), verified present as `#define CONFIG_LWIP_MAX_SOCKETS 16` in all 3 generated `.pio/build/*/config/sdkconfig.h` files.
-  - [`hardware/ex3-waveshare-nano/board.h`](../hardware/ex3-waveshare-nano/board.h) sets `BOARD_HTTP_MAX_OPEN_SOCKETS 6` and `BOARD_HTTPS_MAX_OPEN_SOCKETS 4` (`#353`).
-  - [`hardware/ex3-waveshare-nano/sdkconfig.defaults`](../hardware/ex3-waveshare-nano/sdkconfig.defaults) configures `16 MB` Flash, `8 MB` Octal PSRAM (`CONFIG_SPIRAM=y`, `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y`, `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y`), `CONFIG_BT_NIMBLE_MAX_CONNECTIONS=4`, and `CONFIG_BT_CTRL_BLE_MAX_ACT=6`.
+- `config_overrides_enumeration` (`ADVISORY`, `11` intentional overrides).
+- `PR-25` (`WO-25.2`) removed root `sdkconfig.defaults` shadowing and removed the `-include src/echenon/LiveFeed.h` force-include from [`platformio.ini`](../platformio.ini).
+- All 3 generated `sdkconfig.ex3-waveshare-nano*` files confirm `CONFIG_SPIRAM=y`, `CONFIG_ESP_WIFI_11KV_SUPPORT=y`, `CONFIG_LWIP_MAX_SOCKETS=16`, and `CONFIG_MDNS_*` enabled.
 
-### Dimension 10 — Breaking Change & Migration (`PASS`)
+### Dimension 10 — Breaking Change & Migration (`CONDITIONAL`)
 
-- **Partition Stability & Upgrade Verification (`🟡 MECHANICAL` + `🟢 MEASURED`):**
-  - [`hardware/ex3-waveshare-nano/partitions.csv`](../hardware/ex3-waveshare-nano/partitions.csv) is unchanged (`app0`/`app1` `6 MB` each, `config` `1 MB`, `storage` `2.75 MB`, `coredump` `64 KB`).
-  - Signed Push-OTA upgrade boot verified on `ex3-waveshare-nano` in `WO-24.3`: `0.3.0-beta.4` (`app1`) → `BootMode::OtaMaintenance` → RSA-2048 signed upload (`1,919,424 B` `.bin` + `256 B` `.sig`, `27.98 s`) → `0.3.0-beta.5` (`app0`, `uptime=29 s`, `BootMode::Normal`, `BLE Active`), complementing `PR-23` Track 3 rollback & Pull-OTA verification ([`pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md)).
+- [`hardware/ex3-waveshare-nano/partitions.csv`](../hardware/ex3-waveshare-nano/partitions.csv) unchanged (`app0`/`app1` `6 MB` each).
+- Prior `0.3.0-beta.4 -> 0.3.0-beta.5` signed Push-OTA upgrade boot verified on hardware (`WO-24.3`).
+- **Pending gate:** `v0.3.0-beta.6` (`80d7826`) has **NOT** been tagged or flashed onto `ex3-waveshare-nano` (`wifi_mac: 3C:0F:02:DE:72:24`) because the board is not USB-attached on this host (attached `/dev/cu.usbmodem1101` `80:65:99:A0:DA:70` is a different ESP32-S3 leased by another `pio-antigravity` process, `PID 83624`, since `2026-12-20T14:51:36Z`; `/dev/cu.usbserial-5AA70033491` returned `0` bytes). `dns-sd -t 2 -G v4 echenon.local` did not respond on `0.3.0-beta.5` (expected pre-`PR-25`); confirming mDNS, portal routes, WebSocket `/ws/echenon/live`, BLE (`0x1826`/`0x180D`), `heap_min_free`, and OTA check on `v0.3.0-beta.6` remains required before `v1.0.0` tagging (unless explicitly waived by the owner).
 
 ---
 
-## 4. `release-audit-checks.sh` Execution Summary
+## 4. `release-audit-checks.sh` Execution Summary (`80d7826`)
 
-Command: `bash .agents/skills/framework-expert/scripts/release-audit-checks.sh .` (`25` total checks: `18` `PASS`, `7` `FAIL` / `ADVISORY` buckets — attributable as follows):
+Command: `bash .agents/skills/framework-expert/scripts/release-audit-checks.sh .` (`25` total checks: `18` `PASS`, `7` `FAIL` / `ADVISORY` buckets; line 21 checks `esp32-app-foundation/.git` instead of `framework/.git`, so hits are separated manually):
 
 | Check | Script Status | Hits | Attribution (`framework/` vs Echenon) | Audit Disposition |
 |---|---|---:|---|---|
-| `missing_doxygen`, `undocumented_constants`, `member_naming` | `FAIL` | `34` / `4` / `130` | **100% `framework/` submodule** (`0` hits in Echenon `src/`) | Non-blocking (upstream submodule) |
-| `extern_global_state` | `FAIL` | `1` | `src/echenon/FTMSServer.cpp:37` (`#ifdef UNIT_TEST` guard) | Intentional native test stub |
-| `std_function_member` | `FAIL` | `14` | `1` `framework/` + `13` `src/echenon/*.h` (all `// GRAVE-05:` cold-path/stack-scoped) | Compliant (`0` in `tick()`) |
-| `missing_nothrow` | `FAIL` | `1` | `tools/ble-test/control-peripheral/src/main.cpp:107` (`0` in `src/`) | Non-production bench tool |
-| `hardcoded_hex_color` | `FAIL` | `243` | `9` `framework/` files + `9` `web/*.js` files (`var(--token, #fallback)`) | `0` bare `#hex` in `web/*.js` |
-| `tick_heap_allocation`, `eventbus_thread_safety`, `duplicate_driver_registration`, `config_overrides_enumeration` | `ADVISORY` | `58` / `17` / `3` / `11` | `framework/` + non-`tick()` cold paths / `EchenonModule.cpp:266` / intentional board config | Reviewed & cleared (`0` defects) |
+| `missing_file_header`, `tag_mismatch`, `stored_application_ptr`, `application_hpp_in_header`, `sibling_module_import`, `public_member_variables`, `missing_nothrow`, `law_of_demeter`, `facade_completeness`, `committed_secrets`, `set_insecure_usage`, `key_manager_bypass`, `missing_aria_role`, `stale_lib_deps` | `PASS` | `0` | Clean across both `framework/` and Echenon | **PASS** |
+| `missing_doxygen` | `FAIL` | `35` | `34` `framework/` + `1` false positive in `src/Diagnostics/DiagnosticsRoutes.hpp:130` (`@brief` precedes `#ifndef UNIT_TEST`) | Non-blocking (upstream + script heuristic) |
+| `undocumented_constants` | `FAIL` | `5` | `4` `framework/` + `1` `src/Ble/FTMSServer.hpp:55` (`#define FTMS_STUB_CONTROL_POINT 0`) | Minor exemption |
+| `directory_file_mismatch` | `FAIL` | `5` | `lib/{BleCodecs,PowerModel,RideExport,SignalMath,UploadCore}/` | Expected multi-header pure domain libraries |
+| `member_naming` | `FAIL` | `222` | `139` `framework/` + `92` raw regex matches across `14` `lib/`/`src/` `.hpp` files (POD DTO / wire structs) | Expected POD DTO `snake_case`; class privates use `_camelCase` |
+| `extern_global_state` | `FAIL` | `1` | `src/Ble/FTMSServer.cpp:52` (`#ifdef UNIT_TEST extern uint32_t millis();`) | Intentional native test stub |
+| `std_function_member` | `FAIL` | `3` | `1` `framework/modules/DataManager/DataManager.hpp:333` + `2` transient aliases in `lib/RideExport/TCXGenerator.hpp:39,46` | **`0` stored `std::function` members in `lib/`/`src/`** |
+| `hardcoded_hex_color` | `FAIL` | `244` | `9` `framework/` files + `9` `web/*.js` files (`var(--token, #hex)` fallbacks) | `0` bare `#hex` in `web/*.js` |
+| `tick_heap_allocation` | `ADVISORY` | `60` | `42` `framework/` + `17` `lib/`/`src/` + `1` `tools/` | Cold-path helpers (`0` defects identified) |
+| `eventbus_thread_safety` | `ADVISORY` | `16` | **100% `framework/`** (`0` hits in `lib/`/`src/`) | Non-blocking (upstream submodule) |
+| `duplicate_driver_registration` | `ADVISORY` | `3` | Expected per-peripheral registrations | Reviewed & cleared |
+| `config_overrides_enumeration` | `ADVISORY` | `11` | Intentional board/app overrides | Reviewed & cleared |
 
 ---
 
-## 5. Readiness for Owner `v1.0.0` Stable Release Gate
+## 5. Verdict & Remaining Gate Before `v1.0.0` Tag
 
-All `PR-24` deliverables (`WO-24.1`–`WO-24.5`), native regression tests (`280/280`), 3-target ESP32-S3 builds (`CONFIG_LWIP_MAX_SOCKETS=16`), on-device `ex3-waveshare-nano` verification (`#353`, `#346`, `#344`, `#345`, `#238`, signed Push-OTA), and 10-dimension compliance checks have **PASSED**. Per [`.agents/rules/03-versioning.md`](../.agents/rules/03-versioning.md), cutting the annotated `v1.0.0` stable tag, running `deploy_release.py`, and publishing the GitHub Release remain owner-executed steps after `PR-24` merges to `main`.
+**Verdict: `CONDITIONAL PASS` — awaiting `v0.3.0-beta.6` on-device flash/soak or explicit owner waiver before cutting the `v1.0.0` stable tag.**
+
+- **Ready:** `PR-25 -> PR-26 -> PR-27` code tree (`80d7826`), `281/281` native tests (`33` suites, `test_build_src = yes`), clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `-diag`, `-rig`), static DRAM budget (`20.73%`), `0` stored `std::function` members, `0` Arduino `String`, `0` bare `new`, `0` `containsKey`, `72/72` SPDX + `Exported` headers, `12/12` `TAG` standardization, and clean `sdkconfig` verification.
+- **Pending before owner-gated `v1.0.0` tag / `deploy_release.py`:** Attach `ex3-waveshare-nano` (`3C:0F:02:DE:72:24`) or grant explicit owner waiver, tag/build/flash `v0.3.0-beta.6` (`80d7826`), and verify live boot, `echenon.local` mDNS, portal routes, `/ws/echenon/live`, BLE (`0x1826`/`0x180D`), `heap_min_free`, and OTA check on hardware. Follow-up backlog (non-blocking): `src/Sensors/BikeSensorModule.cpp:239` `!WITH_SESSION` literal `false`, `src/Ble/FTMSServer.hpp:55` inline comment, and upstream `framework/` `release-audit-checks.sh` line 21 (`framework/.git`).

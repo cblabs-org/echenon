@@ -395,36 +395,31 @@ phase and are never driver outputs; the driver uses GPIO 10 and 17.
 
 ### 3.4 Module Decomposition
 
-**Echenon application modules:**
+**Echenon application modules (`PR-26` `lib/` + `src/` layout):**
 
-| Module | Responsibility | Foundation interface | First PR |
-|---|---|---|---|
-| `EchenonModule` | Composition root; owns all sub-components, exposes providers through accessors, and registers JSON-RPC MCP tools (`POST /api/mcp`: telemetry, calibration, recalibration, power table, FTMS smoothing, and `CalibrationRig` control) | `ITickable`, `IConfigurable`, `IWebContributor`, `IMCPContributor` | PR-01 / PR-09 |
-| `CalibrationRig` (`WITH_CALIBRATION_RIG`) | Synthesizes quadrature encoder and cadence pulses for automated bench sweeps; controlled via `IMCPContributor` (`POST /api/mcp`: `echenon_rig_status`, `echenon_rig_command`) rather than raw HTTP endpoints | — (via `EchenonModule` `IMCPContributor`) | PR-02 / PR-09 |
-| `SignalLogger` | Phase 0 capture: ride log and burst capture on all ten ADC1 channels, CSV export | — | PR-01 |
-| `CadenceSensor` | Interrupt-driven reed switch, RPM calculation | — | PR-02 |
-| `ResistanceSensor` | Wiper ADC fast and display paths, cam-angle and half-revolution tracking, display-level mapping | — | PR-02 |
-| `PowerEngine` | Watts from cadence and cam angle; calibration tiers | — | PR-02 |
-| `CalibrationWizard` | Portal page for passive (PR-02) and motor-driven (PR-07) calibration | — | PR-02 |
-| `HRMClient` | BLE Central to the HR strap; parses 0x2A37; publishes HR on the EventBus | `IBLEClientProvider` | PR-03 |
-| `HRMRepeater` | Re-broadcasts HR as the BLE Heart Rate Service; subscribes to HR events | `IBLEServiceProvider` | PR-03 |
-| `FTMSServer` | FTMS GATT service: Indoor Bike Data, Feature, ranges (v1, read-only); Control Point and Status (**v2**, PR-08) | `IBLEServiceProvider`, `ITickable` | PR-05 / PR-08 |
-| `SessionManager` | Auto/manual start-stop, ride buffering, checkpoints | — | PR-06 |
-| `RideStore` | PSRAM buffer for data points | — | PR-06 |
-| `TCXGenerator` | Streams 1 Hz TCX to a gzip file on LittleFS | — | PR-06 |
-| `UploadQueue` | The only upload execution path: runs one pipeline stage per `fetchUpdate()` | `IDataSource` | PR-06 |
-| `StravaUploader` | Describes the Strava service: BYOA OAuth, request building, response parsing | `IUploader` (Echenon), `IWebContributor` | PR-06 |
-| `IntervalsIcuUploader` | Describes the Intervals.icu service: API-key auth, request building, response parsing | `IUploader` (Echenon), `IConfigurable` | PR-19 |
-| `WahooUploader` | Describes the Wahoo Cloud service: BYOA OAuth 2.0, token refresh, multipart TCX upload | `IUploader` (Echenon), `IConfigurable` | PR-21 |
-| `SessionOverlay` | REST API overlay for multi-sink upload management: `/api/upload/sinks`, `/api/upload/status`, `/api/intervals/*`, `/api/wahoo/*`, per-sink force-push/retry, session history with sync status | `IWebContributor` | PR-19 / PR-21 |
-| `StoredRides` | Portal pill in the Echenon tab showing ride history with per-sink sync badges, TCX download, delete, and force-push/retry actions | — | PR-19 |
-| `SessionUI` | Session REST API, authenticated TCX download and Session History tab (PR-06); standalone `/ride` page and `/ws/session` WebSocket push (PR-09) | `IWebContributor` | PR-06 / PR-09 |
-| `DiagnosticsModule` | PSRAM-backed bounded event log with ring-buffer semantics; records boot, session, runaway, calibration and firmware-change events (§13) | `ITickable` | PR-14 |
-| `RidePersistence` | Saves completed rides as gzip-compressed `.ride.gz` binary files to LittleFS with configurable cap and oldest-first eviction (§14) | — | PR-14 |
-| `DiagnosticsRoutes` | REST API for event log queries, stored ride listing, CSV download and ride deletion (§13.4) | — | PR-14 |
-| `InterceptController` (**v2**) | Mode manager (Intercept ↔ Override), console-drive relay, command source arbitration | — | PR-07 / PR-10 |
-| `ResistanceMotor` (**v2**) | Motor driver (`[DR-2]`), cam-angle position controller, safety limits | — | PR-07 |
-| `ERGController` (**v2**) | Control Point target handling, ERG state machine, Fitness Machine Status | — | PR-08 |
+| Module | Path | Responsibility | Foundation interface | First PR |
+|---|---|---|---|---|
+| `BleCodecs` | `lib/BleCodecs/` | Pure FTMS (`0x2AD2`) & HR (`0x2A37`) codecs and EventBus HR payload definitions | — (pure lib) | PR-03 / PR-26 |
+| `PowerModel` | `lib/PowerModel/` | Pure `Physics P3r` power model, level mapping, and `PowerTable` lookup math | — (pure lib) | PR-02 / PR-26 |
+| `RideExport` | `lib/RideExport/` | Pure PSRAM `RideStore` buffer and streaming RFC 1952 `.tcx.gz` `TCXGenerator` (transient `WriteChunkFn`/`DeadlineCheckFn` aliases only) | — (pure lib) | PR-06 / PR-26 |
+| `SignalMath` | `lib/SignalMath/` | Pure cadence/wiper `SignalLogic` and `RunawayDetector` state math | — (pure lib) | PR-02 / PR-26 |
+| `UploadCore` | `lib/UploadCore/` | Pure `IUploader` contract and `UploadTransport` HTTP/secret abstractions | — (pure lib) | PR-06 / PR-26 |
+| `BikeSensorModule` | `src/Sensors/` | Primary bike sensor peer module (`CadenceSensor`, `ResistanceSensor`, `PowerEngine`, `RunawayDetector`); exposes live telemetry and OTA deferral check | `ITickable`, `IMCPContributor` | PR-01 / PR-26 |
+| `CalibrationModule` | `src/Calibration/` | Passive OLS `CalibrationWizard`, live `RecalibrationUI`, and calibration config/REST/MCP handlers | `IConfigurable`, `IWebContributor` | PR-02 / PR-26 |
+| `LiveFeed` | `src/Telemetry/` | 2 Hz `/ws/echenon/live` WebSocket broadcaster with rate-limited `touchClientLru()` socket protection (`#353`) | — | PR-09 / PR-26 |
+| `CalibrationRig` (`WITH_CALIBRATION_RIG`) | `src/Diagnostics/` | Synthesizes quadrature encoder and cadence pulses (`QuadratureGenerator`) for automated bench sweeps via MCP | — (via `IMCPContributor`) | PR-02 / PR-09 |
+| `SignalLogger` | `src/Diagnostics/` | Phase 0 capture: ride log and burst capture on ADC1 channels, CSV export (`WITH_SIGNAL_LOGGER`) | — | PR-01 |
+| `DiagnosticsModule` / `DiagnosticsRoutes` | `src/Diagnostics/` | PSRAM-backed bounded event log ring buffer and REST routes for event log queries and stored ride CSV export (§13) | — | PR-14 / PR-26 |
+| `HRMClient` / `HRMRepeater` | `src/Ble/` | BLE Central HR strap client (`0x2A37` → EventBus) and peripheral `0x180D` repeater | `IBLEClientProvider` / `IBLEServiceProvider` | PR-03 |
+| `FTMSServer` | `src/Ble/` | Read-only FTMS GATT service (`0x1826`: Indoor Bike Data, Feature, ranges); Control Point in **v2** (PR-08) | `IBLEServiceProvider`, `ITickable` | PR-05 / PR-08 |
+| `HRSynthetic` (`WITH_HR_SYNTHETIC`) | `src/Ble/` | Diagnostic synthetic heart-rate generator (`TWO_PI_F` constant, `WO-27.6`) | — | PR-03 / PR-27 |
+| `SessionManager` / `SessionRoutes` | `src/Session/` | Auto/manual start-stop, ride buffering, checkpoints, standalone `/ride` page, and `/api/session/*` REST routes | `IWebContributor` | PR-06 / PR-26 |
+| `RidePersistence` | `src/Session/` | Saves completed rides as gzip-compressed `.ride.gz` binary files to LittleFS with oldest-first eviction (§14) | — | PR-14 |
+| `UploadQueue` / `UploadRoutes` | `src/Upload/` | Sequential `IDataSource` upload pipeline (C function-pointer callbacks + `void* ctx`, zero stored `std::function`) and `/api/upload/*`, `/api/intervals/*`, `/api/wahoo/*` routes | `IDataSource`, `IWebContributor` | PR-06 / PR-26 / PR-27 |
+| `StravaUploader` / `IntervalsIcuUploader` / `WahooUploader` | `src/Upload/` | Cloud sink adapters sharing `EspUploaderHttpClient` and `KeyManagerSecretStore` | `IUploader`, `IWebContributor` / `IConfigurable` | PR-06 / PR-19 / PR-21 |
+| `InterceptController` (**v2**) | planned | Mode manager (Intercept ↔ Override), console-drive relay, command source arbitration | — | PR-07 / PR-10 |
+| `ResistanceMotor` (**v2**) | planned | Motor driver (`[DR-2]`), cam-angle position controller, safety limits | — | PR-07 |
+| `ERGController` (**v2**) | planned | Control Point target handling, ERG state machine, Fitness Machine Status | — | PR-08 |
 
 `HRMClient` has no reference to `HRMRepeater`; heart rate flows only through
 the EventBus (§8.2).
@@ -453,6 +448,7 @@ the EventBus (§8.2).
 | No sibling concrete references between sub-components | HR and session events travel on the EventBus |
 | Orchestration stays upstream | `EchenonModule` is the composition root; sub-components are services |
 | Blocking work stays off `tick()` | TCX generation and HTTPS run inside `UploadQueue::fetchUpdate()` on the DataManager task |
+| Coding discipline (`PR-27`) | Zero stored `std::function` class members (C function pointers + `void* ctx`; `2` transient stack-scoped aliases only in `lib/RideExport/TCXGenerator.hpp:39,46`), zero Arduino `String` usages (`std::string` cold paths / fixed `char[]` hot paths), zero bare `new` without `std::nothrow`, and `#include "AppFoundation.h"` facade (documented exception: `src/Ble/FTMSServer.hpp:43` includes `interfaces/ITickable.hpp` for native test compatibility) |
 
 ### 3.5 Foundation Integration
 
@@ -3111,31 +3107,25 @@ Echenon/
 │       ├── board.h                      Pin map, HAS_* bike signals, identity
 │       ├── partitions.csv               Flash partition table
 │       └── sdkconfig.defaults           Target SDK overrides
+├── lib/                                 pure host-testable domain libraries (PR-26)
+│   ├── BleCodecs/                       FTMSData, HREncoding, HREvents, HRParsing (.hpp)
+│   ├── PowerModel/                      LevelMapping, PowerEngine, PowerTable, PowerTableDefault
+│   ├── RideExport/                      RideStore, TCXGenerator
+│   ├── SignalMath/                      RunawayDetector, SignalLogic
+│   └── UploadCore/                      IUploader, UploadTransport (.hpp)
 ├── src/
-│   ├── main.cpp
-│   └── echenon/
-│       ├── EchenonModule.h / .cpp
-│       ├── SignalLogger.h / .cpp        PR-01
-│       ├── CadenceSensor.h / .cpp       PR-02
-│       ├── ResistanceSensor.h / .cpp    PR-02
-│       ├── PowerEngine.h / .cpp         PR-02
-│       ├── CalibrationWizard.h / .cpp   PR-02 (motor sweep added in PR-07)
-│       ├── HRMClient.h / .cpp           PR-03
-│       ├── HRMRepeater.h / .cpp         PR-03
-│       ├── FTMSServer.h / .cpp          PR-05 (targets in PR-08)
-│       ├── SessionManager.h / .cpp      PR-06
-│       ├── RideStore.h / .cpp           PR-06
-│       ├── TCXGenerator.h / .cpp        PR-06
-│       ├── IUploader.h                  PR-06
-│       ├── UploadQueue.h / .cpp         PR-06
-│       ├── StravaUploader.h / .cpp      PR-06
-│       ├── SessionUI.h / .cpp          PR-06 / PR-09
-│       ├── DiagnosticsModule.h / .cpp  PR-14
-│       ├── RidePersistence.h / .cpp    PR-14
-│       ├── DiagnosticsRoutes.h / .cpp  PR-14
-│       ├── InterceptController.h / .cpp PR-07
-│       ├── ResistanceMotor.h / .cpp     PR-07
-│       └── ERGController.h / .cpp       PR-08
+│   ├── idf_component.yml                pins espressif/esp-dl >=3.3.12,<3.3.16 (PR-25)
+│   ├── main.cpp                         peer-module composition root
+│   ├── Ble/                             FTMSServer, HRMClient, HRMRepeater, HRSynthetic
+│   ├── Calibration/                     CalibrationModule, CalibrationWizard, RecalibrationUI
+│   ├── Diagnostics/                     CalibrationRig, DiagnosticsModule, DiagnosticsRoutes,
+│   │                                    QuadratureGenerator, SignalLogger
+│   ├── Sensors/                         BikeSensorModule, CadenceSensor, ResistanceSensor
+│   ├── Session/                         RidePersistence, SessionManager, SessionRoutes
+│   ├── Telemetry/                       LiveFeed
+│   └── Upload/                          EspUploaderHttpClient, IntervalsIcuUploader,
+│                                        KeyManagerSecretStore, StravaUploader,
+│                                        UploadQueue, UploadRoutes, WahooUploader
 ├── test/
 │   └── test_native/                     googletest suites for pure-logic modules (§15.1)
 ├── web/                                 gzip + PROGMEM pipeline sources
@@ -3188,9 +3178,8 @@ build_flags =
     -I framework/hardware/_common
     -I framework/modules
     -I framework
+    -I lib
     -I .
-build_src_flags =
-    -include src/echenon/LiveFeed.h
 build_unflags = -std=gnu++11
 lib_ldf_mode = deep+
 lib_compat_mode = off
@@ -3224,7 +3213,7 @@ board_build.filesystem = littlefs
 board_build.arduino.memory_type = qio_opi
 board_upload.flash_size = 16MB
 board_build.cmake_extra_args =
-    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;framework/hardware/_common/sdkconfig.ble.defaults;hardware/ex3-waveshare-nano/sdkconfig.defaults"
+    -DSDKCONFIG_DEFAULTS="framework/sdkconfig.defaults;framework/hardware/_common/sdkconfig.ble.defaults;hardware/ex3-waveshare-nano/sdkconfig.defaults"
 build_flags =
     ${env:echenon_base.build_flags}
     ${ble.build_flags}
@@ -3417,7 +3406,7 @@ required.
 
 ### 13.1 DiagnosticsModule Overview
 
-`DiagnosticsModule` (`src/echenon/DiagnosticsModule.h/.cpp`) implements
+`DiagnosticsModule` (`src/Diagnostics/DiagnosticsModule.hpp/.cpp`) implements
 `ITickable` and records structured diagnostic events in a fixed-capacity PSRAM
 ring buffer. Its purpose is to provide a lightweight, always-on audit trail for
 production devices: boot events, session lifecycle, safety alerts,
@@ -3548,7 +3537,7 @@ Response: `{"ok": true}` on success; `404` if the ride is not found.
 
 ## 14. Run-Data Persistence
 
-`RidePersistence` (`src/echenon/RidePersistence.h/.cpp`) provides optional
+`RidePersistence` (`src/Session/RidePersistence.hpp/.cpp`) provides optional
 persistent storage of completed rides to LittleFS. When enabled, it saves
 each completed ride as a compressed binary file and manages storage within a
 configurable capacity budget with oldest-first eviction.
@@ -3814,6 +3803,7 @@ fitted.
 | 7.8 | UC1–UC3 end-to-end runs from [`docs/use_case_analysis.md`](docs/use_case_analysis.md). | Each use case passes on the installed passive tap board. |
 | 7.9 | **P12 Split-Screen Acceptance**: Open `/ride` on the Lenovo Tab P12 in Android split-screen with the Echelon app. | Metrics update at 2 Hz; session start/stop works from the ride page; PWA "Add to Home Screen" installs and launches in standalone mode. |
 | 7.10 | **`PR-24` (`v1.0.0` Release Readiness & `v1.0.1-beta.11` Integration):** Offline-capable BLE (`#345`), silent link-loss watchdog (`#238`), `ota_check_now` (`#344`), portal/`/ride` branding (`#346`), and HTTP/HTTPS socket LRU hardening (`#353`). | ✅ **Verified (`WO-24.1`–`WO-24.5`, [`pr24-v1-release-readiness.md`](docs/measurements/phase3/evidence/pr24-v1-release-readiness.md)):** `280/280` native tests pass; 3-target ESP32-S3 builds clean (`CONFIG_LWIP_MAX_SOCKETS=16`, `-19,668 B` flash dedup); signed `0.3.0-beta.4 -> 0.3.0-beta.5` Push-OTA (`BootMode::OtaMaintenance`) succeeded on `ex3-waveshare-nano`; `5 HTTP + 1 WS` (`6/6`) steady & burst requests returned `200 OK` with `/ws/echenon/live` protected by `LiveFeed::touchClientsLru()` (`#353`); `/api/app` & `7` gzipped portal/`/ride` assets returned `200 OK` with Concept A icon rendered on `/` and `/ride` (`#346`); `POST /api/ota/check` + MCP `ota_check_now` returned `HTTP 200` with zero panic (`#344`); offline BLE (`0x1826`/`0x180D` + active `2AD2`/`2A37`/`2ACC` GATT) verified across both a `233.9 s` router outage (`15/15` scans) and cold offline boot (`3/3` scans, `uptime=118 s`, `#345`); steady DRAM `70,491–73,887 B`, NTP `SYNCED`, `0` WDT/panics/dropped BLE events (`#238`). |
+| 7.11 | **`PR-25`–`PR-27` (Clean-Clone Fixes, Module Restructure, Coding Discipline & Re-Audit):** Clean-clone `esp-dl` pin + mDNS/asset/CSS hygiene (`PR-25`), `lib/` + `src/` restructure & `test_build_src = yes` (`PR-26`), zero stored `std::function` / zero Arduino `String` / `AppFoundation.h` facade / house-style sweep (`PR-27`, `80d7826`). | 🟡 **`CONDITIONAL PASS` ([`release-audit-v1.0.0.md`](docs/release-audit-v1.0.0.md)):** `281/281` native tests pass (`33` suites); 3-env ESP32-S3 builds clean (`ex3-waveshare-nano` `firmware.bin` `1,935,152 B`, RAM `67,924 B` / `20.73%`; `-diag` fixed via `WO-27.6`); `72/72` SPDX + `Exported` headers; awaiting `v0.3.0-beta.6` on-device flash/soak or owner waiver before `v1.0.0` tag. |
 
 Test 7.2 (mode switching) moved to §15.12 (v2).
 

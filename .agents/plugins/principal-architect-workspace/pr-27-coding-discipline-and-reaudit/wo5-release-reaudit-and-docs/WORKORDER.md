@@ -8,7 +8,7 @@ complexity: standard
 depends_on:
 - WO-27.3
 - WO-27.4
-status: PENDING
+status: COMPLETED
 allowed_files:
 - docs/release-audit-v1.0.0.md
 - SPEC.md
@@ -30,7 +30,22 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: e7ad21cf3098b1f6f40cf55b3de994c0c8fdb07e1303e45926ebe8df3d6920b5
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_825879e74735
+  commit_sha: 80d7826d3326743b5b39fd85769aa325c98120a0
+  files_modified:
+  - CHANGELOG.md
+  - README.md
+  - SPEC.md
+  - docs/release-audit-v1.0.0.md
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.719 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.5 — Run 10-dimension release audit and update release-audit-v1.0.0.md, SPEC.md, README.md, and CHANGELOG.md
@@ -82,4 +97,18 @@ Re-run the `framework-expert` 10-dimension Release Audit against the completed `
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Outcome:** Re-ran `release-audit-checks.sh` plus targeted `.hpp`/`.cpp` scans against firmware commit `80d7826` (`PR-25 -> PR-26 -> PR-27`), separated upstream `framework/` hits (disclosing line 21 `esp32-app-foundation/.git` vs `framework/.git`), integrated PA-measured 3-env ESP32-S3 build/ELF metrics and read-only `0.3.0-beta.5` live baseline telemetry, and updated `docs/release-audit-v1.0.0.md`, `SPEC.md`, `README.md`, and `CHANGELOG.md` (`## [Unreleased]` only; no `## [1.0.0]` header).
+- **Verdict:** **`CONDITIONAL PASS` (awaiting `v0.3.0-beta.6` on-device flash/soak or owner waiver before `v1.0.0` tag)**.
+- **Files Modified:**
+  - `docs/release-audit-v1.0.0.md`
+  - `SPEC.md`
+  - `README.md`
+  - `CHANGELOG.md`
+- **Verification Summary:** `pio test -e native --verbose` → **`281 / 281 PASSED`** across `33` test suites (`22` `test_*.cpp` files, `0.982 s`).
+- **Key Audit Findings (`80d7826`):**
+  - `0` stored `std::function` members in `lib/`/`src/` (`2` transient stack-scoped param aliases in `lib/RideExport/TCXGenerator.hpp:39,46`).
+  - `0` Arduino `String` usages in `lib/`/`src/`; `0` bare `new` in `lib/`/`src/`/`tools/` (`tools/ble-test/control-peripheral` disclosed unbuilt by 3 main envs); `0` `containsKey` hits.
+  - `72/72` authored C++ files (`19` `lib/`, `53` `src/`) carry SPDX Apache-2.0 and `Exported` headers; `12/12` `TAG` definitions standardized.
+  - `24` `checkPortalAuth()` call sites in `src/`; `0` bare `#hex` in `web/*.js`; `CONFIG_SPIRAM=y`, `CONFIG_ESP_WIFI_11KV_SUPPORT=y`, `CONFIG_LWIP_MAX_SOCKETS=16`, `CONFIG_MDNS_*` verified across all 3 `sdkconfig.ex3-waveshare-nano*` files.
+  - Minor exemptions disclosed: `src/Diagnostics/DiagnosticsRoutes.hpp:130` (`@brief` heuristic false positive), `src/Ble/FTMSServer.hpp:43` (`ITickable.hpp` include) & `:55` (`FTMS_STUB_CONTROL_POINT`), `src/Ble/FTMSServer.cpp:52` (`#ifdef UNIT_TEST extern uint32_t millis();`), `lib/` multi-header `directory_file_mismatch` (`5`), POD DTO `snake_case` in `member_naming`, and pre-existing `src/Sensors/BikeSensorModule.cpp:239` `!WITH_SESSION` literal `false`.
+  - Hardware pause reason disclosed: `ex3-waveshare-nano` (`3C:0F:02:DE:72:24`) is not USB-attached on this host (attached `/dev/cu.usbmodem1101` `80:65:99:A0:DA:70` is a different board leased by `PID 83624`).
