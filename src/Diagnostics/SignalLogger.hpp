@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/SignalLogger.h
+ * Module: src/Diagnostics/SignalLogger.hpp
  * Description: High-rate continuous ADC signal logger with decimated ride logging, edge capture, and burst export.
  */
 
@@ -26,6 +26,8 @@ typedef void* adc_cali_handle_t;
 class PsychicHttpServer;
 class EventBus;
 class AuthManager;
+
+namespace echenon {
 
 /**
  * @brief Continuous 8-channel DMA ADC signal logger for bench characterization
@@ -68,6 +70,20 @@ public:
     void serializeConfig(JsonObject& config) const;
     /// Restore signal logger configuration parameters to compiled-in defaults.
     void resetConfig();
+
+    // Read-only buffer accessors for live telemetry snapshots
+    /// Return the fixed capacity of the decimated ride log ring buffer.
+    static constexpr size_t rideLogCapacity() { return kRideLogMaxRows; }
+    /// Return read-only pointer to the decimated ride log ring buffer.
+    const DecimationRow* getRideLogBuffer() const { return _rideLogBuffer; }
+    /// Return the number of rows currently stored in the ride log ring buffer.
+    size_t getRideLogCount() const { return _rideLogCount; }
+    /// Return the next write index in the ride log ring buffer.
+    size_t getRideLogHead() const { return _rideLogHead; }
+    /// Return read-only reference to the active decimation window accumulator row.
+    const DecimationRow& getCurrentRow() const { return _currentRow; }
+    /// Return the number of edge events currently stored in the event ring buffer.
+    size_t getEventLogCount() const { return _eventLogCount; }
 
 private:
     static constexpr size_t kNumChannels = 8;               ///< Number of scanned ADC channels
@@ -118,13 +134,8 @@ private:
     // Helper functions
     void processAdcFrame(uint8_t* buf, uint32_t length);
     void handleSoftwareThresholds(uint8_t channel, uint16_t mv, uint32_t ts_us);
-
-    // Friend classes/structs for member access if needed
-    friend struct SignalLogger_rideLogBuffer;
-    friend struct SignalLogger_rideLogCount;
-    friend struct SignalLogger_rideLogHead;
-    friend struct SignalLogger_currentRow;
-    friend struct SignalLogger_eventLogCount;
 };
+
+} // namespace echenon
 
 #endif // WITH_SIGNAL_LOGGER || UNIT_TEST

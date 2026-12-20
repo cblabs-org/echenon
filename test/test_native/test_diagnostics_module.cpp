@@ -10,9 +10,8 @@
 ///        and query functionality.
 
 #include <gtest/gtest.h>
-#include "interfaces/ITickable.hpp"
-#include "echenon/DiagnosticsModule.h"
-#include "echenon/DiagnosticsModule.cpp"
+#include "Diagnostics/DiagnosticsModule.hpp"
+#include "Diagnostics/DiagnosticsModule.cpp"
 
 using namespace echenon;
 

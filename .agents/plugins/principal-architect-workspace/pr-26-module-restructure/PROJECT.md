@@ -45,9 +45,9 @@ work_orders:
   title: Organize src/Ble/ and src/Diagnostics/, unify namespaces, drop dead DiagnosticsModule::tick(),
     and remove Rob<>
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 042d9f04b2ab18f7ffde35eef672d8de5236d65e
 - id: WO-26.4
   slug: wo4-src-upload-and-session-split
   title: Split SessionOverlay, deduplicate uploader adapters, and organize Session/Upload/Telemetry

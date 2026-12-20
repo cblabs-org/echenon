@@ -1,7 +1,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/DiagnosticsRoutes.cpp
+ * Module: src/Diagnostics/DiagnosticsRoutes.cpp
  * Description: Diagnostics and run-data query REST API route handlers and JSON payload formatters.
  *
  * Route registration is guarded with `#ifndef UNIT_TEST`. Helper functions
@@ -9,7 +9,7 @@
  * for native testing.
  */
 
-#include "echenon/DiagnosticsRoutes.h"
+#include "Diagnostics/DiagnosticsRoutes.hpp"
 #include "echenon/RidePersistence.h"
 #include "RideExport/RideStore.hpp"
 

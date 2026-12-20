@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HRMRepeater.cpp
+ * Module: src/Ble/HRMRepeater.cpp
  * Description: Implementation of the BLE peripheral-role Heart Rate Service (0x180D) repeater.
  */
 
-#include "echenon/HRMRepeater.h"
+#include "Ble/HRMRepeater.hpp"
 
 #ifdef WITH_BLE
 
@@ -20,6 +20,8 @@
 #endif
 
 static const char* TAG = "HRMRepeater";
+
+namespace echenon {
 
 bool HRMRepeater::registerServices(NimBLEServer& server) {
 #if defined(ESP_PLATFORM)
@@ -120,5 +122,7 @@ void HRMRepeater::setBodySensorLocation(uint8_t loc) {
     }
 #endif
 }
+
+} // namespace echenon
 
 #endif // WITH_BLE

@@ -11,7 +11,7 @@
 #include <sstream>
 #include <cstdint>
 #include "SignalMath/SignalLogic.hpp"
-#include "echenon/SignalLogger.h"
+#include "Diagnostics/SignalLogger.hpp"
 
 using namespace echenon;
 

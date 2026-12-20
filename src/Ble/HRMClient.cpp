@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HRMClient.cpp
+ * Module: src/Ble/HRMClient.cpp
  * Description: Implementation of BLE central-role Heart Rate Monitor client provider and EventBus publisher.
  */
 
-#include "echenon/HRMClient.h"
+#include "Ble/HRMClient.hpp"
 
 #ifdef WITH_BLE
 
@@ -38,6 +38,8 @@ static const char* disconnectReasonToString(BLEDisconnectReason reason) {
         default:                                      return "Unknown";
     }
 }
+
+namespace echenon {
 
 size_t HRMClient::getTargetServiceUUIDs(uint16_t* out, size_t max) const {
     if (max == 0 || !out) return 0;
@@ -142,5 +144,7 @@ void HRMClient::publishHr(uint8_t bpm, echenon::HRContactState state, uint32_t r
         _bus->publish(echenon::HR_TOPIC, &slot);
     }
 }
+
+} // namespace echenon
 
 #endif // WITH_BLE

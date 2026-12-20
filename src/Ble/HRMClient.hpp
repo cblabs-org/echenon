@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HRMClient.h
+ * Module: src/Ble/HRMClient.hpp
  * Description: BLE central-role Heart Rate Monitor client provider (0x180D/0x2A37/0x2A38/0x2A19) publishing to EventBus.
  */
 
@@ -18,6 +18,8 @@
 
 class EventBus;
 class NimBLEClient;
+
+namespace echenon {
 
 /**
  * @brief Central-role client provider for Bluetooth Low Energy Heart Rate straps.
@@ -87,5 +89,7 @@ private:
     echenon::HrSample       _sampleRing[kRingSize] = {};
     size_t                  _ringHead = 0;
 };
+
+} // namespace echenon
 
 #endif // WITH_BLE

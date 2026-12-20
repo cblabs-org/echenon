@@ -6,8 +6,8 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/QuadratureGenerator.h"
-#include "echenon/QuadratureGenerator.cpp"
+#include "Diagnostics/QuadratureGenerator.hpp"
+#include "Diagnostics/QuadratureGenerator.cpp"
 
 using namespace echenon;
 

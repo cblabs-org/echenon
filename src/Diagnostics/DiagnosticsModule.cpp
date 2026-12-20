@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/DiagnosticsModule.cpp
+ * Module: src/Diagnostics/DiagnosticsModule.cpp
  * Description: PSRAM-backed bounded event log implementation for production diagnostics.
  */
 
-#include "echenon/DiagnosticsModule.h"
+#include "Diagnostics/DiagnosticsModule.hpp"
 
 #include <esp_heap_caps.h>
 
@@ -189,14 +189,6 @@ size_t DiagnosticsModule::queryEvents(const EventQuery& query,
     }
 
     return copied;
-}
-
-// =============================================================================
-// ITickable (stub — wiring deferred to WO-14.4)
-// =============================================================================
-
-void DiagnosticsModule::tick(uint32_t currentMillis) {
-    (void)currentMillis;
 }
 
 } // namespace echenon

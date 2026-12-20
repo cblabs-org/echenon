@@ -23,44 +23,6 @@
 
 static const char* TAG = "EchenonModule";
 
-#ifdef WITH_SIGNAL_LOGGER
-// Standard C++ member-pointer thief to access SignalLogger capture buffers
-template <typename Tag, typename Tag::type M>
-struct Rob {
-    friend typename Tag::type get(Tag) { return M; }
-};
-
-struct SignalLogger_rideLogBuffer {
-    typedef DecimationRow* SignalLogger::*type;
-    friend type get(SignalLogger_rideLogBuffer);
-};
-template struct Rob<SignalLogger_rideLogBuffer, &SignalLogger::_rideLogBuffer>;
-
-struct SignalLogger_rideLogCount {
-    typedef size_t SignalLogger::*type;
-    friend type get(SignalLogger_rideLogCount);
-};
-template struct Rob<SignalLogger_rideLogCount, &SignalLogger::_rideLogCount>;
-
-struct SignalLogger_rideLogHead {
-    typedef size_t SignalLogger::*type;
-    friend type get(SignalLogger_rideLogHead);
-};
-template struct Rob<SignalLogger_rideLogHead, &SignalLogger::_rideLogHead>;
-
-struct SignalLogger_currentRow {
-    typedef DecimationRow SignalLogger::*type;
-    friend type get(SignalLogger_currentRow);
-};
-template struct Rob<SignalLogger_currentRow, &SignalLogger::_currentRow>;
-
-struct SignalLogger_eventLogCount {
-    typedef size_t SignalLogger::*type;
-    friend type get(SignalLogger_eventLogCount);
-};
-template struct Rob<SignalLogger_eventLogCount, &SignalLogger::_eventLogCount>;
-#endif
-
 using namespace echenon;
 
 // =============================================================================
@@ -686,18 +648,18 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
         doc["runaway"] = _runawayDetector.isRunaway();
 
 #ifdef WITH_SIGNAL_LOGGER
-        DecimationRow* buf = _signalLogger.*get(SignalLogger_rideLogBuffer());
-        size_t count = _signalLogger.*get(SignalLogger_rideLogCount());
-        size_t head = _signalLogger.*get(SignalLogger_rideLogHead());
-        size_t events = _signalLogger.*get(SignalLogger_eventLogCount());
+        const DecimationRow* buf = _signalLogger.getRideLogBuffer();
+        size_t count = _signalLogger.getRideLogCount();
+        size_t head = _signalLogger.getRideLogHead();
+        size_t events = _signalLogger.getEventLogCount();
 
         DecimationRow row;
         if (count > 0 && buf != nullptr) {
-            constexpr size_t kRideLogMax = 36000;
+            constexpr size_t kRideLogMax = echenon::SignalLogger::rideLogCapacity();
             size_t lastIdx = (head + kRideLogMax - 1) % kRideLogMax;
             row = buf[lastIdx];
         } else {
-            row = _signalLogger.*get(SignalLogger_currentRow());
+            row = _signalLogger.getCurrentRow();
         }
 
         doc["event_count"] = events;

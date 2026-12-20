@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HRMRepeater.h
+ * Module: src/Ble/HRMRepeater.hpp
  * Description: BLE peripheral-role Heart Rate Service (0x180D) repeater relaying EventBus HR samples to centrals.
  */
 
@@ -15,6 +15,8 @@
 
 class EventBus;
 class NimBLECharacteristic;
+
+namespace echenon {
 
 /**
  * @brief Peripheral-role BLE Heart Rate Service (0x180D) repeater.
@@ -41,12 +43,12 @@ public:
     /// Encode a 0x2A37 Heart Rate Measurement payload with Body Sensor Location (public for native testing).
     static size_t encode0x2A37(uint8_t bpm, uint8_t bodySensorLocation,
                                uint8_t* out, size_t outLen) {
-        return echenon::encode0x2A37(bpm, bodySensorLocation, out, outLen);
+        return ::echenon::encode0x2A37(bpm, bodySensorLocation, out, outLen);
     }
 
     /// Encode a 0x2A37 Heart Rate Measurement payload with default location 0x00 (public for native testing).
     static size_t encode0x2A37(uint8_t bpm, uint8_t* out, size_t outLen) {
-        return echenon::encode0x2A37(bpm, 0x00, out, outLen);
+        return ::echenon::encode0x2A37(bpm, 0x00, out, outLen);
     }
 
     /// Update the advertised Body Sensor Location byte (0x2A38).
@@ -66,5 +68,7 @@ private:
     static void onHrEvent(const char* topic, const void* payload, void* ctx);
     void notifyHr(uint8_t bpm);
 };
+
+} // namespace echenon
 
 #endif // WITH_BLE

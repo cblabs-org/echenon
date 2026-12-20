@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/DiagnosticsRoutes.h
+ * Module: src/Diagnostics/DiagnosticsRoutes.hpp
  * Description: Diagnostics and run-data query REST API route registration plus native-testable event payload decoders.
  *
  * Standalone class that registers `/api/echenon/events`, `/api/echenon/runs`,
@@ -21,7 +21,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "echenon/DiagnosticsModule.h"
+#include "Diagnostics/DiagnosticsModule.hpp"
 
 namespace echenon {
 

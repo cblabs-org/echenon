@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/CalibrationRig.h
+ * Module: src/Diagnostics/CalibrationRig.hpp
  * Description: Automated hardware test rig driving quadrature resistance steps and simulated cadence pulses.
  */
 
@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <Arduino.h>
-#include "echenon/QuadratureGenerator.h"
+#include "Diagnostics/QuadratureGenerator.hpp"
 
 namespace echenon {
 

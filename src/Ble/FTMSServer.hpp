@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/FTMSServer.h
+ * Module: src/Ble/FTMSServer.hpp
  * Description: FTMS v1.0 read-only BLE GATT service provider (0x1826, 0x2ACC, 0x2AD2) with 2 Hz notifications and EMA power smoothing.
  * Reference: BLE FTMS GATT service structure references MIT-licensed prior art
  *            (jamesjmtaylor/esp32-ftms-server, dbsqp/bluetooth-reebok-57e, lefty01/ESP32_TTGO_FTMS; see SPEC.md §2.3).

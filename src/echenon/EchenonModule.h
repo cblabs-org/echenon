@@ -17,32 +17,32 @@
 #include "echenon/CalibrationWizard.h"
 #include "echenon/RecalibrationUI.h"
 #include "SignalMath/RunawayDetector.hpp"
-#include "echenon/DiagnosticsModule.h"
+#include "Diagnostics/DiagnosticsModule.hpp"
 #include "echenon/RidePersistence.h"
 #ifdef WITH_SIGNAL_LOGGER
-#include "echenon/SignalLogger.h"
+#include "Diagnostics/SignalLogger.hpp"
 #endif
 
 #ifndef UNIT_TEST
 #include "echenon/LiveFeed.h"
-#include "echenon/DiagnosticsRoutes.h"
+#include "Diagnostics/DiagnosticsRoutes.hpp"
 #endif
 
 #ifdef WITH_BLE
-#include "echenon/HRMRepeater.h"
-#include "echenon/HRMClient.h"
+#include "Ble/HRMRepeater.hpp"
+#include "Ble/HRMClient.hpp"
 #endif
 
 #ifdef WITH_FTMS
-#include "echenon/FTMSServer.h"
+#include "Ble/FTMSServer.hpp"
 #endif
 
 #ifdef WITH_HR_SYNTHETIC
-#include "echenon/HRSynthetic.h"
+#include "Ble/HRSynthetic.hpp"
 #endif
 
 #ifdef WITH_CALIBRATION_RIG
-#include "echenon/CalibrationRig.h"
+#include "Diagnostics/CalibrationRig.hpp"
 #endif
 
 #ifdef WITH_SESSION
@@ -203,9 +203,9 @@ public:
 
 #ifdef WITH_BLE
     /// Return mutable reference to the BLE HRMRepeater service provider.
-    HRMRepeater& hrmRepeater() { return _hrmRepeater; }
+    echenon::HRMRepeater& hrmRepeater() { return _hrmRepeater; }
     /// Return mutable reference to the BLE HRMClient central provider.
-    HRMClient& hrmClient() { return _hrmClient; }
+    echenon::HRMClient& hrmClient() { return _hrmClient; }
 #endif
 
 #ifdef WITH_FTMS
@@ -263,12 +263,12 @@ private:
 #endif
 
 #ifdef WITH_SIGNAL_LOGGER
-    SignalLogger _signalLogger;
+    echenon::SignalLogger _signalLogger;
 #endif
 
 #ifdef WITH_BLE
-    HRMRepeater _hrmRepeater;
-    HRMClient   _hrmClient;
+    echenon::HRMRepeater _hrmRepeater;
+    echenon::HRMClient   _hrmClient;
 #endif
 
 #ifdef WITH_FTMS

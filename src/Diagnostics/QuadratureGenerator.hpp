@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/QuadratureGenerator.h
+ * Module: src/Diagnostics/QuadratureGenerator.hpp
  * Description: Two-channel Gray-code quadrature encoder waveform generator for the calibration rig.
  */
 

@@ -7,7 +7,7 @@ title: Organize src/Ble/ and src/Diagnostics/, unify namespaces, drop dead Diagn
 complexity: standard
 depends_on:
 - WO-26.2
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Ble/**
 - src/Diagnostics/**
@@ -52,7 +52,61 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 1f8a9a467cfb2c2c29b6771bc7ad48fb26a120d4c31ca1df6929a6025485ab9a
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_d759967e8c56
+  commit_sha: 042d9f04b2ab18f7ffde35eef672d8de5236d65e
+  files_modified:
+  - src/Ble/FTMSServer.cpp
+  - src/Ble/FTMSServer.hpp
+  - src/Ble/HRMClient.cpp
+  - src/Ble/HRMClient.hpp
+  - src/Ble/HRMRepeater.cpp
+  - src/Ble/HRMRepeater.hpp
+  - src/Ble/HRSynthetic.cpp
+  - src/Ble/HRSynthetic.hpp
+  - src/Diagnostics/CalibrationRig.cpp
+  - src/Diagnostics/CalibrationRig.hpp
+  - src/Diagnostics/DiagnosticsModule.cpp
+  - src/Diagnostics/DiagnosticsModule.hpp
+  - src/Diagnostics/DiagnosticsRoutes.cpp
+  - src/Diagnostics/DiagnosticsRoutes.hpp
+  - src/Diagnostics/QuadratureGenerator.cpp
+  - src/Diagnostics/QuadratureGenerator.hpp
+  - src/Diagnostics/SignalLogger.cpp
+  - src/Diagnostics/SignalLogger.hpp
+  - src/echenon/CalibrationRig.cpp
+  - src/echenon/CalibrationRig.h
+  - src/echenon/DiagnosticsModule.cpp
+  - src/echenon/DiagnosticsModule.h
+  - src/echenon/DiagnosticsRoutes.cpp
+  - src/echenon/DiagnosticsRoutes.h
+  - src/echenon/EchenonModule.cpp
+  - src/echenon/EchenonModule.h
+  - src/echenon/FTMSServer.cpp
+  - src/echenon/FTMSServer.h
+  - src/echenon/HRMClient.cpp
+  - src/echenon/HRMClient.h
+  - src/echenon/HRMRepeater.cpp
+  - src/echenon/HRMRepeater.h
+  - src/echenon/HRSynthetic.cpp
+  - src/echenon/HRSynthetic.h
+  - src/echenon/QuadratureGenerator.cpp
+  - src/echenon/QuadratureGenerator.h
+  - src/echenon/SignalLogger.cpp
+  - src/echenon/SignalLogger.h
+  - test/test_native/test_diagnostics_module.cpp
+  - test/test_native/test_diagnostics_routes.cpp
+  - test/test_native/test_ftms_server.cpp
+  - test/test_native/test_quadrature_generator.cpp
+  - test/test_native/test_signal_logger.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.647 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-26.3 — Organize src/Ble/ and src/Diagnostics/, unify namespaces, drop dead DiagnosticsModule::tick(), and remove Rob<>

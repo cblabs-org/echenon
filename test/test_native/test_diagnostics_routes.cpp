@@ -10,14 +10,13 @@
 ///        diagEventTypeToString(), payload decode helpers, and formatPayloadJson().
 
 #include <gtest/gtest.h>
-#include "interfaces/ITickable.hpp"
-#include "echenon/DiagnosticsModule.h"
+#include "Diagnostics/DiagnosticsModule.hpp"
 // NOTE: DiagnosticsModule.cpp is unity-included by test_diagnostics_module.cpp
 #include "RideExport/RideStore.hpp"
 #include "echenon/RidePersistence.h"
 // NOTE: RidePersistence.cpp is unity-included by test_ride_persistence.cpp
-#include "echenon/DiagnosticsRoutes.h"
-#include "echenon/DiagnosticsRoutes.cpp"
+#include "Diagnostics/DiagnosticsRoutes.hpp"
+#include "Diagnostics/DiagnosticsRoutes.cpp"
 
 #include <cstring>
 

@@ -3,14 +3,13 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/DiagnosticsModule.h
+ * Module: src/Diagnostics/DiagnosticsModule.hpp
  * Description: Production diagnostics module with a PSRAM-backed bounded 8-byte event ring buffer.
  */
 
 #include <cstddef>
 #include <cstdint>
 #include <climits>
-#include "interfaces/ITickable.hpp"
 
 namespace echenon {
 
@@ -61,7 +60,7 @@ struct EventQuery {
  * Records structured 8-byte events (boot, session, runaway, calibration,
  * firmware change) and supports time-windowed queries.
  */
-class DiagnosticsModule : public ITickable {
+class DiagnosticsModule {
 public:
     static constexpr size_t EVENT_LOG_CAPACITY = 100; ///< Maximum retained events in the ring buffer
 
@@ -110,10 +109,6 @@ public:
     /// Copy matching events in chronological order into out; return count written.
     size_t queryEvents(const EventQuery& query,
                        DiagnosticEvent* out, size_t out_capacity) const;
-
-    // --- ITickable (stub for now) ---
-    /// Periodic tick hook (no-op for ring-buffer logger).
-    void tick(uint32_t currentMillis) override;
 
 private:
     DiagnosticEvent* _buffer = nullptr;

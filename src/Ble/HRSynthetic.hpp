@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/HRSynthetic.h
+ * Module: src/Ble/HRSynthetic.hpp
  * Description: Synthetic 1 Hz sine-wave heart rate generator (60-120 BPM) for diagnostic builds without a BLE strap.
  */
 

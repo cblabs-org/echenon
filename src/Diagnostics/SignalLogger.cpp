@@ -1,13 +1,13 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/SignalLogger.cpp
+ * Module: src/Diagnostics/SignalLogger.cpp
  * Description: Implementation of continuous DMA ADC signal capture, software edge detection, and CSV/burst routes.
  */
 
 #ifdef WITH_SIGNAL_LOGGER
 
-#include "SignalLogger.h"
+#include "Diagnostics/SignalLogger.hpp"
 #include "EventBus.hpp"
 #include "EncoderModule/EncoderConfig.h"
 #include <PsychicHttp.h>
@@ -22,6 +22,8 @@
 #include <freertos/task.h>
 #include <cstring>
 #include <memory>
+
+namespace echenon {
 
 static const char* TAG = "SignalLogger";
 static SignalLogger* s_instance = nullptr;
@@ -553,5 +555,7 @@ void SignalLogger::registerRoutes(PsychicHttpServer& server, AuthManager* authMa
         return err;
     });
 }
+
+} // namespace echenon
 
 #endif // WITH_SIGNAL_LOGGER
