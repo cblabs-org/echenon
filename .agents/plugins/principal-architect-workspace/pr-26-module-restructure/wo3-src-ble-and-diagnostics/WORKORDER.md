@@ -187,4 +187,24 @@ Move all BLE domain files to `src/Ble/` and all Diagnostics/Rig domain files to 
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Implementation Commit SHA:** `6fc8cd40680dee6eb3abbbf8c2a765ddd578c743`
+- **Receipt ID:** `rcpt_d759967e8c56`
+- **Verified Tree Hash:** `d759967e8c56c558b9482c125a8b48b7f270175aaa396776092ad698062774a6`
+- **Native Verification:** `pio test -e native --verbose` — **281 passed, 0 failed, 0 errors** (32 test suites)
+
+### Summary of Changes
+1. Moved 8 BLE files from `src/echenon/` to `src/Ble/` with `.hpp` headers using plain `mv` (`FTMSServer`, `HRMClient`, `HRMRepeater`, `HRSynthetic`), updated `#include` paths and SPDX `Module:` headers.
+2. Wrapped `HRMClient` and `HRMRepeater` declarations and implementations in `namespace echenon` while keeping global forward declarations (`EventBus`, `NimBLEClient`, `NimBLECharacteristic`) outside `namespace echenon`. Qualified `HRMRepeater::encode0x2A37` wrappers with `::echenon::encode0x2A37` and updated `EchenonModule.h` return/member types to `echenon::HRMRepeater` / `echenon::HRMClient`.
+3. Moved 10 Diagnostics files from `src/echenon/` to `src/Diagnostics/` with `.hpp` headers using plain `mv` (`DiagnosticsModule`, `DiagnosticsRoutes`, `SignalLogger`, `CalibrationRig`, `QuadratureGenerator`), updated `#include` paths and SPDX `Module:` headers.
+4. Dropped dead `ITickable` inheritance, `#include "interfaces/ITickable.hpp"`, and no-op `tick()` from `DiagnosticsModule.hpp/.cpp`, and removed unused `ITickable.hpp` includes from `test_diagnostics_module.cpp` and `test_diagnostics_routes.cpp`.
+5. Wrapped `SignalLogger` declaration and implementation in `namespace echenon` while keeping global forward declarations (`PsychicHttpServer`, `EventBus`, `AuthManager`) outside `namespace echenon`, changed `#include "SignalLogger.h"` to `#include "Diagnostics/SignalLogger.hpp"`, ensured `s_instance`, `s_on_pool_ovf`, and `onEncoderRotateCallback` resolve `SignalLogger*` inside `namespace echenon`, removed the 5 `friend struct SignalLogger_*` declarations, and added the 6 `const`/`constexpr` read-only accessors.
+6. Deleted the `Rob<>` template and `SignalLogger_*` friend-injection block from `src/echenon/EchenonModule.cpp`, migrated `/api/echenon/live` to the read-only accessors and `echenon::SignalLogger::rideLogCapacity()`, and updated `EchenonModule.h` member type to `echenon::SignalLogger`.
+7. Updated `#include` paths in the 5 listed native test files (`test_diagnostics_module.cpp`, `test_diagnostics_routes.cpp`, `test_ftms_server.cpp`, `test_quadrature_generator.cpp`, `test_signal_logger.cpp`).
+
+### Invariant Checks
+- `git grep -n "Rob<" -- ':!docs/' ':!.agents/' ':!framework/'`: empty (0 matches)
+- `git grep -n 'echenon/\(FTMSServer\|HRMClient\|HRMRepeater\|HRSynthetic\|DiagnosticsModule\|DiagnosticsRoutes\|SignalLogger\|CalibrationRig\|QuadratureGenerator\)' src/ test/ lib/`: empty (0 matches)
+- `git grep -n '"SignalLogger\.h"' src/ test/ lib/`: empty (0 matches)
+- `git ls-files | sort -f | uniq -di | wc -l`: `0`
+- Forbidden paths untouched (`src/idf_component.yml`, `framework/**`, `hardware/**`, `web/**`, `tools/**`, `docs/**`, `platformio.ini`, `CMakeLists.txt`, `lib/**`).
