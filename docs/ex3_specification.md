@@ -88,7 +88,7 @@ up to the console motherboard via the 9-pin loom (white and brown wires).
 | **PCB date code** | 2020/05/06 |
 | **UL file** | E156176 |
 | **Substrate** | 94V0GW808 (FR-4) |
-| **Serial number (unit)** | 2021031226 (manufactured 2021-04-16) |
+| **Serial number (unit)** | [REDACTED] |
 
 ### 3.2 Key Components (Front)
 
