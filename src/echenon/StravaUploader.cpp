@@ -386,7 +386,7 @@ std::string StravaUploader::generateRandomStateHex() {
 std::string StravaUploader::urlEncode(const std::string& value) {
     std::string encoded;
     encoded.reserve(value.size() + 16u);
-    static constexpr const char* HEX = "0123456789ABCDEF";
+    static constexpr const char* HEX_DIGITS = "0123456789ABCDEF";
     for (unsigned char c : value) {
         if ((c >= 'A' && c <= 'Z') ||
             (c >= 'a' && c <= 'z') ||
@@ -395,8 +395,8 @@ std::string StravaUploader::urlEncode(const std::string& value) {
             encoded.push_back(static_cast<char>(c));
         } else {
             encoded.push_back('%');
-            encoded.push_back(HEX[(c >> 4) & 0x0Fu]);
-            encoded.push_back(HEX[c & 0x0Fu]);
+            encoded.push_back(HEX_DIGITS[(c >> 4) & 0x0Fu]);
+            encoded.push_back(HEX_DIGITS[c & 0x0Fu]);
         }
     }
     return encoded;

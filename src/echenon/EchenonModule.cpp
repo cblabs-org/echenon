@@ -8,8 +8,6 @@
 #include "echenon/EchenonModule.h"
 #include "ConfigManager.hpp"
 #include <PsychicHttp.h>
-#include <WiFi.h>
-#include <ESPmDNS.h>
 #include <esp_log.h>
 #if !defined(UNIT_TEST) && defined(BOARD_HEADER)
 #include <cstddef>
@@ -260,16 +258,6 @@ void EchenonModule::tick(uint32_t currentMillis) {
     }
     _calibrationRig.tick(currentMillis, _resistanceSensor.getFilteredWiper());
 #endif
-
-    // Initialize mDNS responder so echenon.local resolves
-    static bool s_mdnsStarted = false;
-    if (!s_mdnsStarted && (WiFi.status() == WL_CONNECTED || (WiFi.getMode() & WIFI_AP))) {
-        if (MDNS.begin("echenon")) {
-            MDNS.addService("http", "tcp", 80);
-            s_mdnsStarted = true;
-            ESP_LOGI(TAG, "mDNS responder started: http://echenon.local");
-        }
-    }
 }
 
 // =============================================================================

@@ -42,9 +42,9 @@ work_orders:
   title: mDNS Deduplication, sdkconfig.defaults Unshadowing & LiveFeed Force-Include
     Removal
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 67a1838c979c26dfd8c89c9707e8eeea2344b7ac
 - id: WO-25.3
   slug: wo3-regression-tests-and-build-verify
   title: Regression Tests, Stale Artifact Cleanup & Clean 3-Env ESP32-S3 Build Verification

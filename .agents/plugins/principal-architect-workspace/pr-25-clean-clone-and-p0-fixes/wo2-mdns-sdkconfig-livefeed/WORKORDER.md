@@ -6,7 +6,7 @@ title: mDNS Deduplication, sdkconfig.defaults Unshadowing & LiveFeed Force-Inclu
   Removal
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/echenon/EchenonModule.cpp
 - src/echenon/LiveFeed.h
@@ -37,7 +37,24 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 15fc6cb650501a2f3e6c672a456b3cc9d52947ec6db68a516bfa534cca84ffcb
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_30b28b606d9b
+  commit_sha: 67a1838c979c26dfd8c89c9707e8eeea2344b7ac
+  files_modified:
+  - platformio.ini
+  - sdkconfig.defaults
+  - src/echenon/EchenonModule.cpp
+  - src/echenon/LiveFeed.h
+  - src/echenon/StravaUploader.cpp
+  - src/echenon/WahooUploader.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 280 test cases:
+    280 succeeded in 00:00:04.901 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-25.2 — mDNS Deduplication, `sdkconfig.defaults` Unshadowing & `LiveFeed` Force-Include Removal
