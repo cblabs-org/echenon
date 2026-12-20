@@ -8,16 +8,15 @@
 /// @file test_intervals_uploader.cpp
 /// @brief Native unit tests for IntervalsIcuUploader API-key auth, upload, and config.
 ///
-/// IntervalsIcuUploader.cpp symbols are provided via test_session_manager.o
-/// (SessionOverlay.cpp → #ifdef UNIT_TEST → IntervalsIcuUploader.cpp).
+/// IntervalsIcuUploader.cpp symbols are provided via test_session_manager.o.
 /// Redactor.cpp symbols are provided via test_strava_uploader.o.
 /// We only include headers here to avoid duplicate symbol errors.
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
-#include "echenon/StravaUploader.h"       // ISecretStore, IHttpClient, HttpResponse, InMemorySecretStore
-#include "echenon/IntervalsIcuUploader.h"
+#include "UploadCore/IUploader.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "Upload/IntervalsIcuUploader.hpp"
 
 #include <string>
 #include <vector>

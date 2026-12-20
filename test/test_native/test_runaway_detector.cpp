@@ -6,8 +6,7 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/RunawayDetector.h"
-#include "echenon/RunawayDetector.cpp"
+#include "SignalMath/RunawayDetector.hpp"
 
 using echenon::RunawayDetector;
 

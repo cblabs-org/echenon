@@ -10,11 +10,10 @@
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/TCXGenerator.h"
-#include "echenon/UploadQueue.h"
-#include "echenon/UploadQueue.cpp"
+#include "UploadCore/IUploader.hpp"
+#include "RideExport/RideStore.hpp"
+#include "RideExport/TCXGenerator.hpp"
+#include "Upload/UploadQueue.hpp"
 #include "modules/EventBus/EventBus.hpp"
 
 #include <cstdio>

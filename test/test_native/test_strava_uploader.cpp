@@ -11,9 +11,8 @@
 #include <gtest/gtest.h>
 
 #include "lib/Redactor/Redactor.cpp"
-#include "echenon/IUploader.h"
-#include "echenon/StravaUploader.h"
-#include "echenon/StravaUploader.cpp"
+#include "UploadCore/IUploader.hpp"
+#include "Upload/StravaUploader.hpp"
 
 #include <string>
 #include <utility>

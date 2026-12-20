@@ -10,11 +10,10 @@
 
 #include <gtest/gtest.h>
 
-#include "echenon/PowerEngine.h"
-#include "echenon/RideStore.h"
-#include "echenon/SessionManager.h"
-#include "echenon/TCXGenerator.h"
-#include "echenon/TCXGenerator.cpp"
+#include "PowerModel/PowerEngine.hpp"
+#include "RideExport/RideStore.hpp"
+#include "Session/SessionManager.hpp"
+#include "RideExport/TCXGenerator.hpp"
 
 #include <cmath>
 #include <cstdio>

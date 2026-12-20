@@ -8,25 +8,22 @@
 /// @file test_wahoo_uploader.cpp
 /// @brief Native unit tests for WahooUploader OAuth flows, token rotation, and UploadQueue progression.
 ///
-/// WahooUploader.cpp symbols are provided via test_session_manager.o
-/// (SessionOverlay.cpp -> #ifdef UNIT_TEST -> WahooUploader.cpp).
+/// WahooUploader.cpp symbols are provided via test_session_manager.o.
 /// IntervalsIcuUploader.cpp symbols are provided via test_session_manager.o.
 /// StravaUploader.cpp symbols are provided via test_strava_uploader.o.
 /// UploadQueue.cpp symbols are provided via test_upload_queue.o.
 /// Redactor.cpp symbols are provided via test_strava_uploader.o.
-/// RideStore.cpp symbols are provided via test_ride_persistence.o.
-/// TCXGenerator.cpp symbols are provided via test_tcx_generator.o.
 /// We ONLY include headers here to prevent duplicate symbol linker errors.
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
-#include "echenon/IntervalsIcuUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/StravaUploader.h"
-#include "echenon/TCXGenerator.h"
-#include "echenon/UploadQueue.h"
-#include "echenon/WahooUploader.h"
+#include "UploadCore/IUploader.hpp"
+#include "Upload/IntervalsIcuUploader.hpp"
+#include "RideExport/RideStore.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "RideExport/TCXGenerator.hpp"
+#include "Upload/UploadQueue.hpp"
+#include "Upload/WahooUploader.hpp"
 #include "lib/Redactor/Redactor.h"
 
 #include <algorithm>

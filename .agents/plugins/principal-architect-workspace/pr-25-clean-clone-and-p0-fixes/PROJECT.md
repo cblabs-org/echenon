@@ -27,7 +27,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 020a12bea3d19cfdc73846daf3366954019d4af76a4695fc800c744a39161119
-status: STAGED_FOR_AUDIT
+status: GRADUATED
 approved_at: '2026-12-20T09:37:38.678090Z'
 github_pr: 8
 work_orders:
@@ -201,3 +201,19 @@ All Wave 1 Work Orders have strictly disjoint `allowed_files`, and Wave 2 depend
 - **Scope:** Add clean-clone-safe `PR-25` invariant regression checks in `test/test_native/test_release_readiness.cpp` (without touching gitignored `include/portal_assets/` or `.pio/`); remove stale local gitignored `include/portal_assets/*.h`, `include/portal_assets/diagnostics-events_html.hpp`, and `sdkconfig.ex3-waveshare-nano*` (required because `framework/sdkconfig.defaults` mtime is older than pre-existing generated `sdkconfig.ex3-waveshare-nano*`, so `sync_sdkconfig.py` would skip regeneration); run `pio_test` (`native`, verbose, `>= 280` passing), clean 3-env ESP32-S3 builds (`pio_clean` + `pio_build` via `pio-antigravity` MCP for `ex3-waveshare-nano`, `-diag`, `-rig`), `pio_size_report` on `ex3-waveshare-nano` before building `-diag`/`-rig`, verify all 3 `sdkconfig.h` files define `CONFIG_ESP_WIFI_11KV_SUPPORT 1` and `CONFIG_LWIP_MAX_SOCKETS 16`, verify `include/portal_assets/` contains only regenerated `.hpp` headers, and verify `SessionOverlay.cpp.o` / `EchenonModule.cpp.o` symbols.
 
 ## 4. Outcome & Session Log
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-25` / `pr-25-clean-clone-and-p0-fixes` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-20
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 1 — `APPROVED` (`1dd5f69b6b24`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-25.1 | COMPLETED | 1 | `f61eea9c420c` |
+| WO-25.2 | COMPLETED | 1 | `67a1838c979c` |
+| WO-25.3 | COMPLETED | 1 | `7ebf3be8b140` |
+| WO-25.4 | COMPLETED | 1 | `7b4f0ba18648` |
+| WO-25.5 | COMPLETED | 1 | `21cb007c779c` |
+<!-- pa:graduation-summary end -->
