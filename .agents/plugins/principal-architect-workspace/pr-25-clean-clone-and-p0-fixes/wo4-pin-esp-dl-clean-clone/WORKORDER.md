@@ -6,7 +6,7 @@ title: Pin espressif/esp-dl <3.3.17 via src/idf_component.yml for Clean-Clone Bu
 complexity: standard
 depends_on:
 - WO-25.3
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/idf_component.yml
 forbidden_files:
@@ -27,7 +27,19 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: cede18a0adbe46d827915837d15c45d4088612f85125d13bfd3e0d15335dc10a
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_e02fb1ab88ed
+  commit_sha: 7b4f0ba186486d8435bbc4e393ff072907d8cfac
+  files_modified:
+  - src/idf_component.yml
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.956 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-25.4 — Pin `espressif/esp-dl <3.3.17` via `src/idf_component.yml` for Clean-Clone Builds

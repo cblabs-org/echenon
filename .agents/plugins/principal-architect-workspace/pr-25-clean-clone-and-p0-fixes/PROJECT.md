@@ -57,9 +57,9 @@ work_orders:
   slug: wo4-pin-esp-dl-clean-clone
   title: Pin espressif/esp-dl <3.3.17 via src/idf_component.yml for Clean-Clone Builds
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 7b4f0ba186486d8435bbc4e393ff072907d8cfac
 ---
 
 # PR-25 — Clean-Clone Portal Assets, mDNS Deduplication & Config Shadowing Fixes
