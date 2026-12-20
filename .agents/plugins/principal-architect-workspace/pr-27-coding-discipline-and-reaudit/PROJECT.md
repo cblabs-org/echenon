@@ -83,9 +83,9 @@ work_orders:
   title: Record v0.3.0-beta.6 bench Nano 60s soak evidence and close Audit Round 1
     docs notes
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: e56addf41de8cad56932fd99c2618e9a1d784686
 ---
 
 # PR-27 — Coding Discipline Sweep, House Style & v1.0.0 Release Re-Audit

@@ -443,10 +443,10 @@ the EventBus (§8.2).
 
 | Rule | Echenon compliance |
 |---|---|
-| No stored `Application*` member | `EchenonModule` receives narrow references (`ConfigManager&`, `EventBus&`, `KeyManager&`) through setters before registration, as the framework's template app does |
+| No stored `Application*` member | `BikeSensorModule`, `CalibrationModule`, and `LiveFeed` receive narrow references/pointers (`ConfigManager&`, `AuthManager*`, `WebServerManager*`, etc.) through setters before registration, as the framework's template app does |
 | No polling of application state in `tick()` | The sensor loop is service-intrinsic |
 | No sibling concrete references between sub-components | HR and session events travel on the EventBus |
-| Orchestration stays upstream | `EchenonModule` is the composition root; sub-components are services |
+| Orchestration stays upstream | `src/main.cpp` wires `BikeSensorModule`, `CalibrationModule`, `LiveFeed`, and `FTMSServer` as peer modules; sub-components are services |
 | Blocking work stays off `tick()` | TCX generation and HTTPS run inside `UploadQueue::fetchUpdate()` on the DataManager task |
 | Coding discipline (`PR-27`) | Zero stored `std::function` class members (C function pointers + `void* ctx`; `2` transient stack-scoped aliases only in `lib/RideExport/TCXGenerator.hpp:39,46`), zero Arduino `String` usages (`std::string` cold paths / fixed `char[]` hot paths), zero bare `new` without `std::nothrow`, and `#include "AppFoundation.h"` facade (documented exception: `src/Ble/FTMSServer.hpp:43` includes `interfaces/ITickable.hpp` for native test compatibility) |
 
@@ -460,10 +460,10 @@ framework (pinned in `PR-24` / `WO-24.5` to `cblabs-org/esp32-app-foundation`
 `app.setWifiPreconditionRole(PreconditionRole::Operational);` (`#345`) so
 `Application` enters `AppState::Running` immediately at boot even without WiFi
 STA and never regresses to `Configuring` during router outages, and wires
-`echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());`
+`liveFeed.setWebServerManager(&app.getWebServerManager());`
 (`#353`) so active `/ws/echenon/live` server-push clients refresh httpd LRU
-recency. BLE providers are owned by `EchenonModule` and exposed through
-accessors. They are registered with `BLEManager` before `app.begin(config)`, and
+recency. BLE providers (`FTMSServer`, `HRMRepeater`, `HRMClient`) are wired in
+`src/main.cpp` and injected into peer modules via setters. They are registered with `BLEManager` before `app.begin(config)`, and
 `bleManager.begin(app)` follows it. After `bleManager.begin(app)` provider
 registration is locked and further `registerServiceProvider()` /
 `registerClientProvider()` calls return `false`.
@@ -484,7 +484,8 @@ storage/uploader/EventBus block) in `if (!app.isOtaMaintenanceBoot())`.
 ```cpp
 // src/main.cpp (excerpt — OTA & maintenance-boot wiring)
 #include "AppFoundation.h"
-#include "echenon/EchenonModule.h"
+#include "Sensors/BikeSensorModule.hpp"
+#include "Calibration/CalibrationModule.hpp"
 #include "MCPServer.hpp"
 
 #ifdef WITH_BLE
@@ -498,9 +499,10 @@ static BLEManager bleManager;
 static OTAUpdateManager otaManager;
 #endif
 
-static Application   app;
-static EchenonModule echenonModule;
-static MCPServer     mcpServer;
+static Application                app;
+static echenon::BikeSensorModule  bikeSensorModule;
+static echenon::CalibrationModule calibrationModule;
+static MCPServer                  mcpServer;
 
 #ifdef WITH_OTA
 // Zero-heap GRAVE-05 deferral veto (#226): defers auto-OTA during ACTIVE/PAUSED
@@ -508,8 +510,8 @@ static MCPServer     mcpServer;
 static bool isRideActiveForOta(void*) {
     const bool sessionBusy = (sessionManager.getState() == echenon::SessionState::ACTIVE ||
                               sessionManager.getState() == echenon::SessionState::PAUSED);
-    return EchenonModule::shouldDeferOta(
-        sessionBusy, echenonModule.getCadenceRPM(), uploadQueue.getPendingCount());
+    return echenon::SessionManager::shouldDeferOta(
+        sessionBusy, bikeSensorModule.getCadenceRPM(), uploadQueue.getPendingCount());
 }
 
 // Zero-heap GRAVE-05 pre-reboot hook: flushes active ride checkpoint and serial log.
@@ -526,11 +528,11 @@ void setup() {
     app.getWifiManager().setDefaultHostname("echenon");
 
     // Narrow references only (ADR-39); no Application* is stored.
-    echenonModule.setConfigManager(&app.getConfigManager());
-    echenonModule.setAuthManager(&app.getAuthManager());
-    echenonModule.setEventBus(&app.getEventBus());
-    echenonModule.liveFeed().setWebServerManager(&app.getWebServerManager());
-    app.registerModule(&echenonModule);
+    calibrationModule.setConfigManager(&app.getConfigManager());
+    calibrationModule.setAuthManager(&app.getAuthManager());
+    liveFeed.setWebServerManager(&app.getWebServerManager());
+    app.registerModule(&bikeSensorModule);
+    app.registerModule(&calibrationModule);
     app.registerModule(&mcpServer);
     // ... register EncoderModule, BLEManager + providers, Session/UploadQueue/Uploaders, TimeManager ...
 
@@ -559,7 +561,7 @@ void setup() {
 
     // Consumer runtime services skipped during BootMode::OtaMaintenance (#341):
     if (!app.isOtaMaintenanceBoot()) {
-        echenonModule.diagnostics().begin();
+        diagnosticsModule.begin();
         // BLE slowRetryMs = 15000, hrmClient, hrmRepeater, ftmsServer,
         // rideStore, ridePersistence, sessionManager, uploaders, uploadQueue, EventBus subscriptions
     }
@@ -574,7 +576,7 @@ void setup() {
 
 void loop() {
     app.tick();
-    echenonModule.updateEpoch(getValidEpoch());
+    diagnosticsModule.updateEpoch(getValidEpoch());
     delay(1);   // yield to the idle task, which feeds the TWDT
 }
 ```
@@ -688,13 +690,14 @@ hardware/
 Firmware guards signal-dependent code with `HAS_*`:
 
 ```cpp
-void EchenonModule::beginSensors() {
+void BikeSensorModule::begin() {
 #if HAS_CADENCE
-    _cadence.begin(PIN_CADENCE);
+    _cadenceSensor.begin();
 #endif
-#if HAS_MOTOR_SENSE
-    _intercept.beginSense(PIN_MOTOR_SENSE_P, PIN_MOTOR_SENSE_N);
+#if HAS_RESISTANCE_POT
+    _resistanceSensor.begin();
 #endif
+    _powerEngine.loadDefault();
 }
 ```
 
@@ -1394,7 +1397,7 @@ Runtime evaluation rules:
 - When Tier 3 (`RECALIBRATED`) is active (`RecalibrationUI`), Echenon fits the
   physical eddy-current gain $A$ (`params.a_scale`) via least-squares regression
   (`RecalibrationUI::applyToPhysicsParams`, synced via
-  `EchenonModule::syncPhysicsCalibration()`) across the recorded reference points,
+  `CalibrationModule::syncPhysicsCalibration()`) across the recorded reference points,
   preserving the smooth continuous `Physics P3r` curve while also keeping the
   **32 levels × 31 cadence bins** ($0\text{–}150\text{ RPM}$ in $5\text{ RPM}$
   steps) table updated for REST `/api/power-table` inspection and Tier 2 custom
@@ -1514,7 +1517,7 @@ The **recalibration UI** (PR-02 / PR-05) is the primary acquisition path:
    - **Parametric Physics Model (`RecalibrationUI::applyToPhysicsParams`):** Solves
      a closed-form least-squares linear regression for the multiplicative
      eddy-current gain $A$ (`PowerPhysicsParams::a_scale`, clamped to
-     $[0.25\,A_0, 4.0\,A_0]$) across all stored points (`EchenonModule::syncPhysicsCalibration()`),
+     $[0.25\,A_0, 4.0\,A_0]$) across all stored points (`CalibrationModule::syncPhysicsCalibration()`),
      recalibrating the smooth continuous `Physics P3r` surface globally without
      kinks.
    - **Discrete $32 \times 31$ Table (`RecalibrationUI::applyToPowerTable`):** Updates
@@ -1530,7 +1533,7 @@ reset the recalibrated table to the default.
 ### 6.4 Persisted Settings
 
 Calibration and mode settings are fields of the `echenon` configuration
-namespace (`EchenonModule` implements `IConfigurable`); `ConfigManager`
+namespace (`CalibrationModule` implements `IConfigurable`); `ConfigManager`
 persists them. PR-02 may refine key names and sizes; the semantics of the v1
 keys are frozen at DR-1.
 
@@ -1573,8 +1576,9 @@ GATT structure references.
 ### 7.2 Foundation BLE Integration
 
 `FTMSServer` implements `IBLEServiceProvider` from the framework's BLEManager
-module and `ITickable` for its 2 Hz notification timer. It is owned by
-`EchenonModule` and registered in `main.cpp` as shown in §3.5.
+module and `ITickable` for its 2 Hz notification timer. It is constructed with
+`app.getEventBus()` in `src/main.cpp`, injected into `BikeSensorModule` and
+`CalibrationModule`, and registered with `BLEManager` as shown in §3.5.
 
 BLEManager behaviour relied on (from the `v0.0.12-dev.82` headers):
 
@@ -2128,11 +2132,11 @@ measures Echenon's figure with the 4-connection override.
     flashes when the bike powers on and joins Wi-Fi before a ride.
   - **Active-ride deferral veto (`isRideActiveForOta`):** Registered via
     `otaManager.setDeferralCheck(isRideActiveForOta, nullptr)` (zero-heap static
-    free function, GRAVE-05 compliant, calling `EchenonModule::shouldDeferOta()`).
+    free function, GRAVE-05 compliant, calling `SessionManager::shouldDeferOta()`).
     Returns `true` (defer, `HTTP 409` `code: "ota_deferred"` for `prepareUpload`
     and unattended auto-installs) whenever:
     1. `sessionManager.getState()` is `SessionState::ACTIVE` or `SessionState::PAUSED`, **or**
-    2. `echenonModule.getCadenceRPM() > 0.0f` (finite positive RPM — catches
+    2. `bikeSensorModule.getCadenceRPM() > 0.0f` (finite positive RPM — catches
        pedalling during the 5 s auto-start delay or with auto-start disabled), **or**
     3. `uploadQueue.getPendingCount() > 0` (ride cloud upload in flight).
     Manual `POST /api/ota/check` bypasses deferral so riders/admins can inspect
@@ -3044,7 +3048,7 @@ Because `platformio.ini` passes `-I include` on `[env:echenon_base]`, framework 
 | `/manifest.json` | `SessionOverlay` | `manifest_json.hpp` | `application/manifest+json` | Standalone `/ride` PWA manifest (`display: standalone`) |
 | `/ride`, `/ride.js` | `SessionOverlay` | `ride_html.hpp`, `ride_js.hpp` | `text/html`, `application/javascript` | Standalone `/ride` cockpit UI and 2 Hz WebSocket client |
 
-**Real-time data & `#353` WebSocket LRU protection.** WebSocket push runs at 2 Hz on `/ws/echenon/live` (`LiveFeed` / `EchenonModule`); the ride page script opens the socket on page load and sends `"ping"` keep-alives. To prevent HTTP/HTTPS socket exhaustion (`#353`), `WebServerManager` enables `lru_purge_enable = true` on both HTTP and HTTPS servers and clamps open socket budgets via `resolveSocketBudgets()` against `CONFIG_LWIP_MAX_SOCKETS=16` (`BOARD_HTTP_MAX_OPEN_SOCKETS 6`, `BOARD_HTTPS_MAX_OPEN_SOCKETS 4`). `LiveFeed::touchClientsLru()` invokes `_webServer->touchClientLru(client->socket())` (rate-limited `>= 1000 ms`) on 2 Hz pushes so active `/ws/echenon/live` connections refresh their httpd LRU recency and survive concurrent HTTP keep-alive bursts.
+**Real-time data & `#353` WebSocket LRU protection.** WebSocket push runs at 2 Hz on `/ws/echenon/live` (`LiveFeed`); the ride page script opens the socket on page load and sends `"ping"` keep-alives. To prevent HTTP/HTTPS socket exhaustion (`#353`), `WebServerManager` enables `lru_purge_enable = true` on both HTTP and HTTPS servers and clamps open socket budgets via `resolveSocketBudgets()` against `CONFIG_LWIP_MAX_SOCKETS=16` (`BOARD_HTTP_MAX_OPEN_SOCKETS 6`, `BOARD_HTTPS_MAX_OPEN_SOCKETS 4`). `LiveFeed::touchClientsLru()` invokes `_webServer->touchClientLru(client->socket())` (rate-limited `>= 1000 ms`) on 2 Hz pushes so active `/ws/echenon/live` connections refresh their httpd LRU recency and survive concurrent HTTP keep-alive bursts.
 
 **Charts.** Lightweight `<canvas>` drawing, with no Chart.js or similar
 library, so the ride page loads quickly in a small window.

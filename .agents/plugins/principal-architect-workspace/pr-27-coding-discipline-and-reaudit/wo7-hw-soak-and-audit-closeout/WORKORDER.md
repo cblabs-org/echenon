@@ -7,7 +7,7 @@ title: Record v0.3.0-beta.6 bench Nano 60s soak evidence and close Audit Round 1
 complexity: standard
 depends_on:
 - WO-27.5
-status: PENDING
+status: COMPLETED
 allowed_files:
 - docs/measurements/phase3/evidence/pr27-hw-soak-v0.3.0-beta.6.md
 - docs/release-audit-v1.0.0.md
@@ -30,7 +30,21 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: a5e1d88f890214789086b26ea3e868609ed5c4f14867351bc992398f136e2a8d
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_87af992bce37
+  commit_sha: e56addf41de8cad56932fd99c2618e9a1d784686
+  files_modified:
+  - SPEC.md
+  - docs/measurements/phase3/evidence/pr27-hw-soak-v0.3.0-beta.6.md
+  - docs/release-audit-v1.0.0.md
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.849 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.7 — Record `v0.3.0-beta.6` Bench Nano 60 s Soak Evidence & Close Audit Round 1 Docs Notes
