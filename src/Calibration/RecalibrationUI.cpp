@@ -1,13 +1,13 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RecalibrationUI.cpp
+ * Module: src/Calibration/RecalibrationUI.cpp
  * Description: Implementation of rider power-point storage, least-squares Physics P3r scale fitting, and table updates.
  */
 
-#include "echenon/RecalibrationUI.h"
-#include "echenon/ResistanceSensor.h"
-#include "echenon/CadenceSensor.h"
+#include "Calibration/RecalibrationUI.hpp"
+#include "Sensors/ResistanceSensor.hpp"
+#include "Sensors/CadenceSensor.hpp"
 #include "PowerModel/LevelMapping.hpp"
 #include <cmath>
 #include <algorithm>

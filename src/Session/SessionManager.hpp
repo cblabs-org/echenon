@@ -11,6 +11,8 @@
 #include "interfaces/IConfigurable.hpp"
 #include "interfaces/ITickable.hpp"
 
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 
@@ -162,6 +164,14 @@ public:
     void setInactivityTimeoutSec(uint16_t timeoutSec);
     /// Return zero-cadence inactivity timeout in milliseconds.
     uint32_t getInactivityTimeoutMs() const { return static_cast<uint32_t>(_inactivityTimeoutSec) * 1000u; }
+
+    // --- OTA Safety Deferral ---
+    /// Return true when automatic OTA checks/installs must defer for rider safety (#226).
+    static bool shouldDeferOta(bool sessionActiveOrPaused, float cadenceRpm, size_t pendingUploads) {
+        return sessionActiveOrPaused
+            || (std::isfinite(cadenceRpm) && cadenceRpm > 0.0f)
+            || (pendingUploads > 0u);
+    }
 
     // --- State & Live Metrics Accessors ---
     /// Return current SessionState.

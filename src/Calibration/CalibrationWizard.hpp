@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/CalibrationWizard.h
+ * Module: src/Calibration/CalibrationWizard.hpp
  * Description: 32-level passive resistance potentiometer calibration wizard and linear endpoint fitter.
  */
 

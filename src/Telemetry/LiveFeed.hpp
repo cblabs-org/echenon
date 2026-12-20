@@ -17,8 +17,24 @@ class PsychicHttpServer;
 class ITabRegistry;
 class PsychicWebSocketHandler;
 class WebServerManager;
+class AuthManager;
 
 namespace echenon {
+
+class BikeSensorModule;
+class DiagnosticsModule;
+
+#ifdef WITH_SESSION
+class SessionManager;
+#endif
+
+#ifdef WITH_BLE
+class HRMClient;
+#endif
+
+#ifdef WITH_SIGNAL_LOGGER
+class SignalLogger;
+#endif
 
 /**
  * @brief Rate-limited WebSocket broadcaster pushing live bike telemetry
@@ -67,6 +83,28 @@ public:
 
     /// Set the WebServerManager used to refresh client LRU recency on active WS push.
     void setWebServerManager(WebServerManager* webServer);
+
+    /// Inject the AuthManager for portal auth checks on GET /api/echenon/live.
+    void setAuthManager(AuthManager* authManager) { _authManager = authManager; }
+    /// Inject the BikeSensorModule providing live cadence, power, resistance, and runaway status.
+    void setBikeSensorModule(BikeSensorModule* bikeSensors) { _bikeSensors = bikeSensors; }
+    /// Inject the optional DiagnosticsModule pointer.
+    void setDiagnosticsModule(DiagnosticsModule* diagnostics) { _diagnostics = diagnostics; }
+
+#ifdef WITH_SESSION
+    /// Inject the optional SessionManager for session state and HR fallback.
+    void setSessionManager(SessionManager* sessionManager) { _sessionManager = sessionManager; }
+#endif
+
+#ifdef WITH_BLE
+    /// Inject the optional HRMClient for live heart-rate BPM.
+    void setHRMClient(HRMClient* hrmClient) { _hrmClient = hrmClient; }
+#endif
+
+#ifdef WITH_SIGNAL_LOGGER
+    /// Inject the optional SignalLogger for decimated ADC channel snapshots.
+    void setSignalLogger(SignalLogger* signalLogger) { _signalLogger = signalLogger; }
+#endif
 
     /// Seed the last-broadcast timestamp for phase-offset interleaving.
     void seedBroadcastTime(uint32_t ms) { _lastBroadcast = ms; }
@@ -151,6 +189,18 @@ private:
 
     PsychicWebSocketHandler* _handler = nullptr;
     WebServerManager* _webServer = nullptr;
+    AuthManager* _authManager = nullptr;
+    BikeSensorModule* _bikeSensors = nullptr;
+    DiagnosticsModule* _diagnostics = nullptr;
+#ifdef WITH_SESSION
+    SessionManager* _sessionManager = nullptr;
+#endif
+#ifdef WITH_BLE
+    HRMClient* _hrmClient = nullptr;
+#endif
+#ifdef WITH_SIGNAL_LOGGER
+    SignalLogger* _signalLogger = nullptr;
+#endif
     uint32_t _lastBroadcast = 0;
     uint32_t _lastLruTouchMs = 0;
 #endif

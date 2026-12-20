@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RecalibrationUI.h
+ * Module: src/Calibration/RecalibrationUI.hpp
  * Description: Rider-reported power recalibration store for Physics P3r scale fitting and power table overrides.
  */
 

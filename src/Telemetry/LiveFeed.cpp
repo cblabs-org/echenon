@@ -11,7 +11,21 @@
 #include <cstdio>
 
 #ifndef UNIT_TEST
+#include "AuthManager.hpp"
 #include "WebServer.hpp"
+#include "Sensors/BikeSensorModule.hpp"
+#include "PowerModel/PowerEngine.hpp"
+#include "Diagnostics/DiagnosticsModule.hpp"
+#ifdef WITH_SESSION
+#include "Session/SessionManager.hpp"
+#endif
+#ifdef WITH_BLE
+#include "Ble/HRMClient.hpp"
+#endif
+#ifdef WITH_SIGNAL_LOGGER
+#include "Diagnostics/SignalLogger.hpp"
+#endif
+#include <ArduinoJson.h>
 #include <PsychicClient.h>
 #include <PsychicHttp.h>
 #include <PsychicWebSocket.h>
@@ -105,6 +119,85 @@ void LiveFeed::registerRoutes(PsychicHttpServer& server) {
                               echenon_dashboard_js_gz_len,
                               echenon_dashboard_js_gz_etag,
                               "application/javascript");
+    });
+
+    // Live ride telemetry + optional signal logger stats
+    server.on("/api/echenon/live", HTTP_GET, [this](PsychicRequest* request, PsychicResponse* response) -> esp_err_t {
+        if (_authManager && !_authManager->checkPortalAuth(request, response)) {
+            return ESP_OK;
+        }
+        JsonDocument doc;
+        doc["timestamp_ms"] = millis();
+
+        const float cadence = _bikeSensors ? _bikeSensors->getCadenceRPM() : 0.0f;
+        const float power = _bikeSensors ? _bikeSensors->getPowerWatts() : 0.0f;
+        float speedKph = 0.0f;
+        if (cadence > 0.0f && power > 0.0f) {
+            speedKph = PowerEngine::computeVirtualSpeedKph(power);
+        }
+        doc["cadence_rpm"] = cadence;
+        doc["power_watts"] = power;
+        doc["speed_kph"] = speedKph;
+
+        uint8_t liveHr = 0;
+#ifdef WITH_BLE
+        if (_hrmClient) {
+            liveHr = _hrmClient->getHeartRateBpm();
+        }
+#endif
+#ifdef WITH_SESSION
+        if (liveHr == 0 && _sessionManager != nullptr) {
+            liveHr = _sessionManager->getHeartRateBpm();
+        }
+        if (_sessionManager != nullptr) {
+            doc["session_state"] = sessionStateToString(_sessionManager->getState());
+            doc["session_elapsed_s"] = _sessionManager->getElapsedSec();
+        } else {
+            doc["session_state"] = "IDLE";
+            doc["session_elapsed_s"] = 0;
+        }
+#else
+        doc["session_state"] = "IDLE";
+        doc["session_elapsed_s"] = 0;
+#endif
+        doc["hr"] = liveHr;
+        doc["level_echelon"] = _bikeSensors ? _bikeSensors->getEchelonLevel() : 1;
+        doc["level_i"] = _bikeSensors ? _bikeSensors->getInternalLevel() : 0;
+        doc["runaway"] = _bikeSensors ? _bikeSensors->runawayDetector().isRunaway() : false;
+
+#ifdef WITH_SIGNAL_LOGGER
+        if (_signalLogger) {
+            const DecimationRow* buf = _signalLogger->getRideLogBuffer();
+            const size_t count = _signalLogger->getRideLogCount();
+            const size_t head = _signalLogger->getRideLogHead();
+            const size_t events = _signalLogger->getEventLogCount();
+
+            DecimationRow row;
+            if (count > 0 && buf != nullptr) {
+                constexpr size_t kRideLogMax = SignalLogger::rideLogCapacity();
+                const size_t lastIdx = (head + kRideLogMax - 1) % kRideLogMax;
+                row = buf[lastIdx];
+            } else {
+                row = _signalLogger->getCurrentRow();
+            }
+
+            doc["event_count"] = events;
+            JsonArray channels = doc["channels"].to<JsonArray>();
+            static const int live_adc_channels[] = {0, 1, 2, 3, 4, 5, 6, 9};
+            for (int s = 0; s < 8; s++) {
+                JsonObject chObj = channels.add<JsonObject>();
+                chObj["ch"] = live_adc_channels[s];
+                chObj["min"] = (row.channels[s].min_val == 0xFFFF) ? 0 : row.channels[s].min_val;
+                const uint32_t mean = (row.channels[s].count > 0) ? (row.channels[s].sum / row.channels[s].count) : 0;
+                chObj["mean"] = mean;
+                chObj["max"] = row.channels[s].max_val;
+            }
+        }
+#endif
+
+        String res;
+        serializeJson(doc, res);
+        return response->send(200, "application/json", res.c_str());
     });
 }
 

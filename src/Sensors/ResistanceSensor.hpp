@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/ResistanceSensor.h
+ * Module: src/Sensors/ResistanceSensor.hpp
  * Description: Potentiometer wiper ADC reader with exponential moving average (EMA) filtering.
  */
 

@@ -78,6 +78,12 @@ public:
     /// Free ring buffer and reset ring indices.
     void end();
 
+    // --- Epoch Propagation ---
+    /// Update the cached SNTP wall-clock epoch in seconds for diagnostic timestamps.
+    void updateEpoch(uint32_t epoch_s) { _currentEpoch = epoch_s; }
+    /// Return the most recently propagated wall-clock epoch in seconds.
+    uint32_t getCurrentEpoch() const { return _currentEpoch; }
+
     // --- Core Event Recording ---
     /// Append a raw diagnostic event with 3-byte payload to the ring buffer.
     void recordEvent(DiagEventType type, uint32_t epoch_s,
@@ -114,6 +120,7 @@ private:
     DiagnosticEvent* _buffer = nullptr;
     size_t _head  = 0;   // Next write position
     size_t _count = 0;   // Number of events stored
+    uint32_t _currentEpoch = 0;
 };
 
 } // namespace echenon

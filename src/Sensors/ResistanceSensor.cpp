@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/ResistanceSensor.cpp
+ * Module: src/Sensors/ResistanceSensor.cpp
  * Description: Implementation of the potentiometer ADC resistance sensor and EMA filter.
  */
 
-#include "echenon/ResistanceSensor.h"
+#include "Sensors/ResistanceSensor.hpp"
 #include "PowerModel/LevelMapping.hpp"
 #include <cmath>
 

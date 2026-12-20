@@ -7,7 +7,7 @@ title: Decompose EchenonModule into Sensors/Calibration, move lazy inits to begi
 complexity: architect
 depends_on:
 - WO-26.4
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Sensors/**
 - src/Calibration/**
@@ -39,7 +39,50 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: deacd661a637b6c001a4b151438bd1ba6e37459efa8c0d76c8928e150298981f
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_48d55141a7d0
+  commit_sha: e026cb86162818f851f01746b2f0ea9c9c105b69
+  files_modified:
+  - src/CMakeLists.txt
+  - src/Calibration/CalibrationModule.cpp
+  - src/Calibration/CalibrationModule.hpp
+  - src/Calibration/CalibrationWizard.cpp
+  - src/Calibration/CalibrationWizard.hpp
+  - src/Calibration/RecalibrationUI.cpp
+  - src/Calibration/RecalibrationUI.hpp
+  - src/Diagnostics/DiagnosticsModule.hpp
+  - src/Sensors/BikeSensorModule.cpp
+  - src/Sensors/BikeSensorModule.hpp
+  - src/Sensors/CadenceSensor.cpp
+  - src/Sensors/CadenceSensor.hpp
+  - src/Sensors/ResistanceSensor.cpp
+  - src/Sensors/ResistanceSensor.hpp
+  - src/Session/SessionManager.hpp
+  - src/Telemetry/LiveFeed.cpp
+  - src/Telemetry/LiveFeed.hpp
+  - src/echenon/CadenceSensor.cpp
+  - src/echenon/CadenceSensor.h
+  - src/echenon/CalibrationWizard.cpp
+  - src/echenon/CalibrationWizard.h
+  - src/echenon/EchenonModule.cpp
+  - src/echenon/EchenonModule.h
+  - src/echenon/RecalibrationUI.cpp
+  - src/echenon/RecalibrationUI.h
+  - src/echenon/ResistanceSensor.cpp
+  - src/echenon/ResistanceSensor.h
+  - src/main.cpp
+  - test/test_native/test_cadence_sensor.cpp
+  - test/test_native/test_ota_deferral_and_mcp.cpp
+  - test/test_native/test_recalibration.cpp
+  - test/test_native/test_release_readiness.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.541 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-26.5 — Decompose EchenonModule into Sensors/Calibration/Telemetry, move all 6 lazy inits to begin(), wire peer modules symmetrically in main.cpp, and remove src/echenon/

@@ -6,11 +6,11 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/CadenceSensor.h"
-#include "echenon/ResistanceSensor.h"
+#include "Sensors/CadenceSensor.hpp"
+#include "Sensors/ResistanceSensor.hpp"
 #include "PowerModel/LevelMapping.hpp"
-#include "echenon/CadenceSensor.cpp"
-#include "echenon/ResistanceSensor.cpp"
+#include "Sensors/CadenceSensor.cpp"
+#include "Sensors/ResistanceSensor.cpp"
 
 using namespace echenon;
 

@@ -1,15 +1,49 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/EchenonModule.cpp
- * Description: Echenon application module implementation (tick loop, NVS config, REST API routes, and MCP tools).
+ * Module: src/Calibration/CalibrationModule.cpp
+ * Description: Implementation of CalibrationModule NVS config, REST API routes, portal tabs, and MCP tools.
  */
 
-#include "echenon/EchenonModule.h"
+#include "Calibration/CalibrationModule.hpp"
+#include "Sensors/BikeSensorModule.hpp"
+#include "Diagnostics/DiagnosticsModule.hpp"
+#include "PowerModel/LevelMapping.hpp"
+#include "PowerModel/PowerEngine.hpp"
+#include "PowerModel/PowerTable.hpp"
+#include "SignalMath/RunawayDetector.hpp"
+#include "interfaces/ITabRegistry.hpp"
+
+#include <cstring>
+
+#ifdef WITH_FTMS
+#include "Ble/FTMSServer.hpp"
+#endif
+
+#ifdef WITH_SIGNAL_LOGGER
+#include "Diagnostics/SignalLogger.hpp"
+#endif
+
+#ifdef WITH_CALIBRATION_RIG
+#include "Diagnostics/CalibrationRig.hpp"
+#endif
+
+#ifdef WITH_SESSION
+#include "Session/SessionManager.hpp"
+#endif
+
+#ifdef WITH_BLE
+#include "Ble/HRMClient.hpp"
+#endif
+
+#ifndef UNIT_TEST
 #include "ConfigManager.hpp"
+#include "AuthManager.hpp"
+#include "Diagnostics/DiagnosticsRoutes.hpp"
+#include "MCPServer/MCPToolRegistry.hpp"
 #include <PsychicHttp.h>
 #include <esp_log.h>
-#if !defined(UNIT_TEST) && defined(BOARD_HEADER)
+#ifdef BOARD_HEADER
 #include <cstddef>
 #include BOARD_HEADER
 #endif
@@ -17,233 +51,51 @@
 #include "include/portal_assets/calibration-wizard_js.hpp"
 #include "include/portal_assets/recalibration_js.hpp"
 #include "include/portal_assets/diagnostics_js.hpp"
-#include "AuthManager.hpp"
-#include "MCPServer/MCPToolRegistry.hpp"
 
-static const char* TAG = "EchenonModule";
+static const char* TAG = "CalibrationModule";
+#endif // !UNIT_TEST
 
-using namespace echenon;
+namespace echenon {
 
 // =============================================================================
-// ITickable
+// Lifecycle
 // =============================================================================
 
-void EchenonModule::tick(uint32_t currentMillis) {
-    (void)currentMillis;
-
-    static bool s_sensorsStarted = false;
-    if (!s_sensorsStarted) {
-        _cadenceSensor.begin();
-        _resistanceSensor.begin();
-        _calibrationWizard.setResistanceSensor(&_resistanceSensor);
-        _recalibrationUI.setSensors(&_resistanceSensor, &_cadenceSensor);
-        s_sensorsStarted = true;
+void CalibrationModule::begin() {
+    if (_bikeSensors) {
+        _calibrationWizard.setResistanceSensor(&_bikeSensors->resistanceSensor());
+        _recalibrationUI.setSensors(&_bikeSensors->resistanceSensor(), &_bikeSensors->cadenceSensor());
     }
-    _cadenceSensor.tick(currentMillis);
-    _resistanceSensor.tick(currentMillis);
+    syncPhysicsCalibration();
+}
 
-    static bool s_powerStarted = false;
-    if (!s_powerStarted) {
-        _powerEngine.loadDefault();
-        syncPhysicsCalibration();
-        s_powerStarted = true;
+void CalibrationModule::syncPhysicsCalibration() {
+    if (!_bikeSensors) {
+        return;
     }
-    const float wiperFloat = _resistanceSensor.getFilteredWiperFloat();
-    const float pTilde = _calibrationWizard.wiperToNormalized(wiperFloat);
-    const float cadenceRpm = _cadenceSensor.getRPM();
-    _powerEngine.tickFromNormalized(pTilde, cadenceRpm);
-
-    // Runaway detection
-    if (_runawayDetector.tick(currentMillis, _resistanceSensor.getFilteredWiper())) {
-        ESP_LOGW(TAG, "Runaway detected: wiper %u outside [%u, %u] for %u s",
-                 _resistanceSensor.getFilteredWiper(),
-                 RunawayDetector::RANGE_MIN,
-                 RunawayDetector::RANGE_MAX,
-                 _runawayDetector.getTimeoutSeconds());
-        _diagnostics.recordRunawayAlert(_currentEpoch, _runawayDetector.getRunawayDurationMs());
-    }
-
-    // Compute Peloton resistance and virtual speed
-    uint8_t pelotonRes = _calibrationWizard.isPosDone()
-        ? echenon::PowerEngine::computePelotonResistanceFromNormalized(
-              pTilde, _powerEngine.getPhysicsParams())
-        : 0;
-    float speedKph = echenon::PowerEngine::computeVirtualSpeedKph(_powerEngine.getLastPower());
-
-#ifdef WITH_FTMS
-    // Phase-offset LiveFeed: seed 250 ms after FTMS epoch so BLE (t=500,1000,...)
-    // and WebSocket (t=750,1250,...) interleave every 250 ms.
-    static bool s_ftmsPhaseSeeded = false;
-    if (!s_ftmsPhaseSeeded && _ftmsServer) {
-#ifndef UNIT_TEST
-        _liveFeed.seedBroadcastTime(250);  // first LiveFeed fires at t=750 (250+500)
-#endif
-        s_ftmsPhaseSeeded = true;
-    }
-    if (_ftmsServer) {
-        uint8_t ftmsInternalRes = _calibrationWizard.isPosDone()
-            ? LevelMapping::normalizedToInternal(pTilde)
-            : LevelMapping::INTERNAL_RESISTANCE_UNCALIBRATED;
-        int16_t ftmsPowerWatts = static_cast<int16_t>(std::round(_powerEngine.getLastPower()));
-        _ftmsServer->updateTelemetry(speedKph, cadenceRpm,
-                                      ftmsInternalRes,
-                                      ftmsPowerWatts);
-    }
-#endif
-
-#ifdef WITH_SESSION
-    const char* sessionStateStr = "IDLE";
-    uint32_t sessionElapsedS = 0;
-    if (_sessionManager != nullptr) {
-        if (_sessionManager->getState() == SessionState::ENDED && cadenceRpm > 0.0f) {
-            _sessionManager->resetToIdle(currentMillis);
-        }
-        uint8_t sessInternalRes = _calibrationWizard.isPosDone()
-            ? LevelMapping::normalizedToInternal(pTilde)
-            : LevelMapping::INTERNAL_RESISTANCE_UNCALIBRATED;
-        _sessionManager->updateTelemetry(
-            _powerEngine.getLastPower(),
-            cadenceRpm,
-            sessInternalRes,
-            _calibrationWizard.isPosDone());
-        sessionStateStr = echenon::sessionStateToString(_sessionManager->getState());
-        sessionElapsedS = _sessionManager->getElapsedSec();
-    }
-#endif
-
-#ifndef UNIT_TEST
-    uint8_t liveHrBpm = 0;
-#ifdef WITH_BLE
-    liveHrBpm = _hrmClient.getHeartRateBpm();
-#endif
-#ifdef WITH_SESSION
-    if (liveHrBpm == 0 && _sessionManager != nullptr) {
-        liveHrBpm = _sessionManager->getHeartRateBpm();
-    }
-#endif
-
-    // Gather diagnostic sensor readings
-    uint16_t livePotRaw = _resistanceSensor.getRawWiper();
-    uint32_t liveCadIntervalUs = _cadenceSensor.getLastPulseInterval();
-
-#if !defined(UNIT_TEST)
-    bool liveCadPin = digitalRead(PIN_CADENCE);
-    uint16_t liveEncVcc = analogRead(PIN_KNOB_ENC_VCC);
-    uint16_t liveMotP = analogRead(PIN_MOTOR_SENSE_P);
-    uint16_t liveMotN = analogRead(PIN_MOTOR_SENSE_N);
-#else
-    bool liveCadPin = false;
-    uint16_t liveEncVcc = 0;
-    uint16_t liveMotP = 0;
-    uint16_t liveMotN = 0;
-#endif
-
-    bool liveBleConn = false;
-#ifdef WITH_BLE
-    liveBleConn = (_hrmClient.getContactState() == echenon::HRContactState::ACTIVE);
-#endif
-
-#ifdef WITH_SESSION
-    _liveFeed.tick(currentMillis,
-                   cadenceRpm,
-                   getEchelonLevel(),
-                   getInternalLevel(),
-                   _powerEngine.getLastPower(),
-                   _resistanceSensor.getFilteredWiper(),
-                   0,
-                   0,
-                   _runawayDetector.isRunaway(),
-                   pelotonRes,
-                   speedKph,
-                   sessionStateStr,
-                   sessionElapsedS,
-                   liveHrBpm,
-                   livePotRaw,
-                   wiperFloat,
-                   pTilde,
-                   liveCadIntervalUs,
-                   liveCadPin,
-                   liveEncVcc,
-                   liveMotP,
-                   liveMotN,
-                   liveBleConn,
-                   _calibrationWizard.isPosDone());
-#else
-    _liveFeed.tick(currentMillis,
-                   cadenceRpm,
-                   getEchelonLevel(),
-                   getInternalLevel(),
-                   _powerEngine.getLastPower(),
-                   _resistanceSensor.getFilteredWiper(),
-                   0,
-                   0,
-                   _runawayDetector.isRunaway(),
-                   pelotonRes,
-                   speedKph,
-                   "IDLE",
-                   0,
-                   liveHrBpm,
-                   livePotRaw,
-                   wiperFloat,
-                   pTilde,
-                   liveCadIntervalUs,
-                   liveCadPin,
-                   liveEncVcc,
-                   liveMotP,
-                   liveMotN,
-                   liveBleConn,
-                   false);
-#endif
-#endif
-#ifdef WITH_SIGNAL_LOGGER
-    static bool s_eventBusWired = false;
-    if (!s_eventBusWired) {
-        if (_eventBus) {
-            _signalLogger.setEventBus(_eventBus);
-        }
-        s_eventBusWired = true;
-    }
-    _signalLogger.begin();
-    _signalLogger.tick(currentMillis);
-#endif
-
-#ifdef WITH_CALIBRATION_RIG
-    static bool s_rigStarted = false;
-    if (!s_rigStarted) {
-#if defined(PIN_RIG_ENC_A) && defined(PIN_RIG_ENC_B) && defined(PIN_RIG_CADENCE)
-        _calibrationRig.begin(PIN_RIG_ENC_A, PIN_RIG_ENC_B, PIN_RIG_CADENCE);
-#else
-        _calibrationRig.begin(17, 18, 11);
-#endif
-        s_rigStarted = true;
-    }
-    _calibrationRig.tick(currentMillis, _resistanceSensor.getFilteredWiper());
-#endif
+    PowerEngine& engine = _bikeSensors->powerEngine();
+    PowerPhysicsParams params = engine.getPhysicsParams();
+    params.pot_min = _calibrationWizard.getPotMin();
+    params.pot_max = _calibrationWizard.getPotMax();
+    _recalibrationUI.applyToPhysicsParams(params);
+    engine.setPhysicsParams(params);
 }
 
 // =============================================================================
 // IConfigurable
 // =============================================================================
 
-const char* EchenonModule::getConfigNamespace() const {
+const char* CalibrationModule::getConfigNamespace() const {
     return "echenon";
 }
 
-int EchenonModule::getSchemaVersion() const {
+int CalibrationModule::getSchemaVersion() const {
     return 1;
 }
 
-void EchenonModule::syncPhysicsCalibration() {
-    PowerPhysicsParams params = _powerEngine.getPhysicsParams();
-    params.pot_min = _calibrationWizard.getPotMin();
-    params.pot_max = _calibrationWizard.getPotMax();
-    _recalibrationUI.applyToPhysicsParams(params);
-    _powerEngine.setPhysicsParams(params);
-}
-
-void EchenonModule::applyConfig(const JsonObject& config) {
-    if (config["runaway_timeout_s"].is<int>()) {
-        _runawayDetector.setTimeoutSeconds(config["runaway_timeout_s"].as<uint16_t>());
+void CalibrationModule::applyConfig(const JsonObject& config) {
+    if (_bikeSensors && config["runaway_timeout_s"].is<int>()) {
+        _bikeSensors->runawayDetector().setTimeoutSeconds(config["runaway_timeout_s"].as<uint16_t>());
     }
     if (config["cal_level_table"].is<JsonArrayConst>()) {
         JsonArrayConst tableArr = config["cal_level_table"].as<JsonArrayConst>();
@@ -275,8 +127,8 @@ void EchenonModule::applyConfig(const JsonObject& config) {
     }
     if (config["diag_ride_cap_kb"].is<int>()) {
         uint32_t cap = config["diag_ride_cap_kb"].as<uint32_t>();
-        if (cap < echenon::RidePersistence::MIN_CAP_KB) cap = echenon::RidePersistence::MIN_CAP_KB;
-        if (cap > echenon::RidePersistence::MAX_CAP_KB) cap = echenon::RidePersistence::MAX_CAP_KB;
+        if (cap < RidePersistence::MIN_CAP_KB) cap = RidePersistence::MIN_CAP_KB;
+        if (cap > RidePersistence::MAX_CAP_KB) cap = RidePersistence::MAX_CAP_KB;
         _diagRideCapKb = cap;
     }
     if (_ridePersistence) {
@@ -296,12 +148,18 @@ void EchenonModule::applyConfig(const JsonObject& config) {
 #endif
 
 #ifdef WITH_SIGNAL_LOGGER
-    _signalLogger.applyConfig(config);
+    if (_signalLogger) {
+        _signalLogger->applyConfig(config);
+    }
 #endif
 }
 
-void EchenonModule::serializeConfig(JsonObject& config) const {
-    config["runaway_timeout_s"] = _runawayDetector.getTimeoutSeconds();
+void CalibrationModule::serializeConfig(JsonObject& config) const {
+    if (_bikeSensors) {
+        config["runaway_timeout_s"] = _bikeSensors->runawayDetector().getTimeoutSeconds();
+    } else {
+        config["runaway_timeout_s"] = RunawayDetector::DEFAULT_TIMEOUT_S;
+    }
     JsonArray tableArr = config["cal_level_table"].to<JsonArray>();
     for (uint8_t l = 1; l <= 32; ++l) {
         tableArr.add(_calibrationWizard.getTableEntry(l));
@@ -322,20 +180,24 @@ void EchenonModule::serializeConfig(JsonObject& config) const {
     config["ftms_power_smooth_s"] = _ftmsPowerSmoothS;
 #endif
 #ifdef WITH_SIGNAL_LOGGER
-    _signalLogger.serializeConfig(config);
+    if (_signalLogger) {
+        _signalLogger->serializeConfig(config);
+    }
 #endif
 }
 
-void EchenonModule::resetConfig() {
+void CalibrationModule::resetConfig() {
     _calibrationWizard.reset();
     _recalibrationUI.reset();
     syncPhysicsCalibration();
-    _runawayDetector.setTimeoutSeconds(RunawayDetector::DEFAULT_TIMEOUT_S);
+    if (_bikeSensors) {
+        _bikeSensors->runawayDetector().setTimeoutSeconds(RunawayDetector::DEFAULT_TIMEOUT_S);
+    }
     _saveRidesToFlash = false;
-    _diagRideCapKb = echenon::RidePersistence::DEFAULT_CAP_KB;
+    _diagRideCapKb = RidePersistence::DEFAULT_CAP_KB;
     if (_ridePersistence) {
         _ridePersistence->setEnabled(false);
-        _ridePersistence->setCapKb(echenon::RidePersistence::DEFAULT_CAP_KB);
+        _ridePersistence->setCapKb(RidePersistence::DEFAULT_CAP_KB);
     }
 #ifdef WITH_FTMS
     _ftmsPowerSmoothS = 0.0f;
@@ -344,7 +206,9 @@ void EchenonModule::resetConfig() {
     }
 #endif
 #ifdef WITH_SIGNAL_LOGGER
-    _signalLogger.resetConfig();
+    if (_signalLogger) {
+        _signalLogger->resetConfig();
+    }
 #endif
 }
 
@@ -352,14 +216,58 @@ void EchenonModule::resetConfig() {
 // IWebContributor
 // =============================================================================
 
-void EchenonModule::registerRoutes(PsychicHttpServer& server) {
-#ifndef UNIT_TEST
-    // Register /ws/echenon/live and /echenon-dashboard.js via LiveFeed
-    _liveFeed.registerRoutes(server);
-#endif
+void CalibrationModule::registerTabs(ITabRegistry& registry) {
+    // Top-level "Echenon" tab — no script on parent (framework shows pills)
+    registry.addTab(
+        "Echenon",
+        nullptr,
+        50,
+        "<polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"></polyline>",
+        nullptr
+    );
 
+    // Child pills under Echenon
+    registry.addTab("Dashboard",     "Echenon", 10, nullptr, "/echenon-dashboard.js");
+    registry.addTab("Stored Rides",  "Echenon", 30, nullptr, "/stored_rides.js");
+
+    // Apps tab (order 60) with Feather "grid" icon
+    registry.addTab(
+        "Apps",
+        nullptr,
+        60,
+        "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"></rect>"
+        "<rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"></rect>"
+        "<rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"></rect>"
+        "<rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"></rect>",
+        nullptr
+    );
+
+    // Sub-pills under Apps and System
+    registry.addTab("Strava",         "Apps",    10, nullptr, "/upload_settings.js");
+    registry.addTab("Intervals.icu",  "Apps",    20, nullptr, "/intervals_settings.js");
+    registry.addTab("Wahoo Cloud",    "Apps",    30, nullptr, "/wahoo_settings.js");
+    registry.addTab("Level Mapping", "System",  25, nullptr, "/calibration-wizard.js");
+    registry.addTab("Power Tuning",  "System",  30, nullptr, "/recalibration.js");
+    registry.addTab("Diagnostics",   "System",  35, nullptr, "/diagnostics.js");
+}
+
+#ifdef UNIT_TEST
+
+void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
+    (void)server;
+}
+
+void CalibrationModule::registerMCPTools(MCPToolRegistry& registry) {
+    (void)registry;
+}
+
+#else // !UNIT_TEST
+
+void CalibrationModule::registerRoutes(PsychicHttpServer& server) {
 #ifdef WITH_SIGNAL_LOGGER
-    _signalLogger.registerRoutes(server, _authManager);
+    if (_signalLogger) {
+        _signalLogger->registerRoutes(server, _authManager);
+    }
 #endif
 
     // Serve calibration wizard JavaScript
@@ -390,8 +298,8 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
     });
 
     // Register diagnostics API routes (events + stored rides)
-    if (_ridePersistence && _authManager) {
-        static echenon::DiagnosticsRoutes diagRoutes(_diagnostics, *_ridePersistence);
+    if (_diagnostics && _ridePersistence && _authManager) {
+        static DiagnosticsRoutes diagRoutes(*_diagnostics, *_ridePersistence);
         _diagRoutes = &diagRoutes;
         diagRoutes.registerRoutes(server, *_authManager);
     }
@@ -555,6 +463,9 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
         if (_authManager && !_authManager->checkPortalAuth(request, response)) {
             return ESP_OK;
         }
+        if (!_bikeSensors) {
+            return response->send(503, "application/json", "{\"success\":false,\"error\":\"Sensor module unavailable\"}");
+        }
         const char* body = request->bodyCStr();
         size_t len = request->contentLength();
         if (!body || len == 0) {
@@ -565,7 +476,7 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
         if (!ok) {
             return response->send(400, "application/json", "{\"success\":false,\"error\":\"Failed to parse CSV power table\"}");
         }
-        _powerEngine.setTable(newTable);
+        _bikeSensors->powerEngine().setTable(newTable);
         return response->send(200, "application/json", "{\"success\":true,\"message\":\"Power table loaded\"}");
     });
 
@@ -573,7 +484,10 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
         if (_authManager && !_authManager->checkPortalAuth(request, response)) {
             return ESP_OK;
         }
-        const PowerTable& tbl = _powerEngine.getTable();
+        if (!_bikeSensors) {
+            return response->send(503, "application/json", "{\"success\":false,\"error\":\"Sensor module unavailable\"}");
+        }
+        const PowerTable& tbl = _bikeSensors->powerEngine().getTable();
         JsonDocument doc;
         doc["tier"] = static_cast<uint8_t>(tbl.tier);
         doc["id"] = tbl.id;
@@ -591,81 +505,6 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
         String out;
         serializeJson(doc, out);
         return response->send(200, "application/json", out.c_str());
-    });
-
-    // Live ride telemetry + optional signal logger stats
-    server.on("/api/echenon/live", HTTP_GET, [this](PsychicRequest* request, PsychicResponse* response) -> esp_err_t {
-        if (_authManager && !_authManager->checkPortalAuth(request, response)) {
-            return ESP_OK;
-        }
-        JsonDocument doc;
-        doc["timestamp_ms"] = millis();
-
-        float cadence = _cadenceSensor.getRPM();
-        float power = _powerEngine.getLastPower();
-        float speedKph = 0.0f;
-        if (cadence > 0.0f && power > 0.0f) {
-            speedKph = PowerEngine::computeVirtualSpeedKph(power);
-        }
-        doc["cadence_rpm"] = cadence;
-        doc["power_watts"] = power;
-        doc["speed_kph"] = speedKph;
-
-        uint8_t liveHr = 0;
-#ifdef WITH_BLE
-        liveHr = _hrmClient.getHeartRateBpm();
-#endif
-#ifdef WITH_SESSION
-        if (liveHr == 0 && _sessionManager != nullptr) {
-            liveHr = _sessionManager->getHeartRateBpm();
-        }
-        if (_sessionManager != nullptr) {
-            doc["session_state"] = sessionStateToString(_sessionManager->getState());
-            doc["session_elapsed_s"] = _sessionManager->getElapsedSec();
-        } else {
-            doc["session_state"] = "IDLE";
-            doc["session_elapsed_s"] = 0;
-        }
-#else
-        doc["session_state"] = "IDLE";
-        doc["session_elapsed_s"] = 0;
-#endif
-        doc["hr"] = liveHr;
-        doc["level_echelon"] = getEchelonLevel();
-        doc["level_i"] = getInternalLevel();
-        doc["runaway"] = _runawayDetector.isRunaway();
-
-#ifdef WITH_SIGNAL_LOGGER
-        const DecimationRow* buf = _signalLogger.getRideLogBuffer();
-        size_t count = _signalLogger.getRideLogCount();
-        size_t head = _signalLogger.getRideLogHead();
-        size_t events = _signalLogger.getEventLogCount();
-
-        DecimationRow row;
-        if (count > 0 && buf != nullptr) {
-            constexpr size_t kRideLogMax = echenon::SignalLogger::rideLogCapacity();
-            size_t lastIdx = (head + kRideLogMax - 1) % kRideLogMax;
-            row = buf[lastIdx];
-        } else {
-            row = _signalLogger.getCurrentRow();
-        }
-
-        doc["event_count"] = events;
-        JsonArray channels = doc["channels"].to<JsonArray>();
-        static const int live_adc_channels[] = {0, 1, 2, 3, 4, 5, 6, 9};
-        for (int s = 0; s < 8; s++) {
-            JsonObject chObj = channels.add<JsonObject>();
-            chObj["ch"] = live_adc_channels[s];
-            chObj["min"] = (row.channels[s].min_val == 0xFFFF) ? 0 : row.channels[s].min_val;
-            uint32_t mean = (row.channels[s].count > 0) ? (row.channels[s].sum / row.channels[s].count) : 0;
-            chObj["mean"] = mean;
-            chObj["max"] = row.channels[s].max_val;
-        }
-#endif
-
-        String res;
-        serializeJson(doc, res);
-        return response->send(200, "application/json", res.c_str());
     });
 
 #ifdef WITH_FTMS
@@ -717,22 +556,24 @@ void EchenonModule::registerRoutes(PsychicHttpServer& server) {
 // IMCPContributor
 // =============================================================================
 
-void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
+void CalibrationModule::registerMCPTools(MCPToolRegistry& registry) {
     // 1. echenon_get_telemetry (read-only)
     registry.addTool(
         "echenon_get_telemetry",
         "Get current Echenon bike telemetry, resistance levels, calibration state, and session status",
         [](void* ctx, JsonObject& /*params*/, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
-            float cadence = self->getCadenceRPM();
-            float power = self->getPowerWatts();
-            float speedKph = (cadence > 0.0f && power > 0.0f)
+            auto* self = static_cast<CalibrationModule*>(ctx);
+            const float cadence = self->_bikeSensors ? self->_bikeSensors->getCadenceRPM() : 0.0f;
+            const float power = self->_bikeSensors ? self->_bikeSensors->getPowerWatts() : 0.0f;
+            const float speedKph = (cadence > 0.0f && power > 0.0f)
                 ? PowerEngine::computeVirtualSpeedKph(power)
                 : 0.0f;
 
             uint8_t liveHr = 0;
 #ifdef WITH_BLE
-            liveHr = self->_hrmClient.getHeartRateBpm();
+            if (self->_hrmClient) {
+                liveHr = self->_hrmClient->getHeartRateBpm();
+            }
 #endif
 #ifdef WITH_SESSION
             if (liveHr == 0 && self->_sessionManager != nullptr) {
@@ -748,14 +589,14 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
             result["power_watts"] = power;
             result["speed_kph"] = speedKph;
             result["hr"] = liveHr;
-            result["level_echelon"] = self->getEchelonLevel();
-            result["level_internal"] = self->getInternalLevel();
-            result["continuous_level"] = self->getContinuousLevel();
-            result["p_tilde"] = self->getNormalizedPosition();
-            result["pot_filtered"] = self->getFilteredWiper();
+            result["level_echelon"] = self->_bikeSensors ? self->_bikeSensors->getEchelonLevel() : 1;
+            result["level_internal"] = self->_bikeSensors ? self->_bikeSensors->getInternalLevel() : 0;
+            result["continuous_level"] = self->_bikeSensors ? self->_bikeSensors->getContinuousLevel() : 1.0f;
+            result["p_tilde"] = self->_bikeSensors ? self->_bikeSensors->getNormalizedPosition() : 0.0f;
+            result["pot_filtered"] = self->_bikeSensors ? self->_bikeSensors->getFilteredWiper() : 0;
             result["pos_done"] = self->_calibrationWizard.isPosDone();
             result["session_state"] = sessionState;
-            result["runaway"] = self->_runawayDetector.isRunaway();
+            result["runaway"] = self->_bikeSensors ? self->_bikeSensors->runawayDetector().isRunaway() : false;
         },
         this,
         /*mutatesState=*/false
@@ -765,9 +606,9 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     registry.addTool(
         "echenon_calibration",
         "Control Echenon resistance level calibration wizard (start, stop, record, reset)",
-        echenon::mcp_schemas::kCalibrationSchemaJson,
+        mcp_schemas::kCalibrationSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
+            auto* self = static_cast<CalibrationModule*>(ctx);
             const char* action = params["action"] | "";
             if (strcmp(action, "start") == 0) {
                 self->_calibrationWizard.start();
@@ -812,9 +653,9 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     registry.addTool(
         "echenon_recalibration",
         "Manage Echenon power recalibration reference points (add_point, reset)",
-        echenon::mcp_schemas::kRecalibrationSchemaJson,
+        mcp_schemas::kRecalibrationSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
+            auto* self = static_cast<CalibrationModule*>(ctx);
             const char* action = params["action"] | "";
             if (strcmp(action, "add_point") == 0) {
                 if (!params["level"].is<int>() || (!params["power"].is<float>() && !params["power"].is<int>())) {
@@ -854,9 +695,14 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     registry.addTool(
         "echenon_upload_power_table",
         "Upload a custom CSV power table into the active PowerEngine",
-        echenon::mcp_schemas::kUploadPowerTableSchemaJson,
+        mcp_schemas::kUploadPowerTableSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
+            auto* self = static_cast<CalibrationModule*>(ctx);
+            if (!self->_bikeSensors) {
+                result["isError"] = true;
+                result["error"] = "Sensor module unavailable";
+                return;
+            }
             const char* csv = params["csv"] | "";
             size_t len = csv ? strlen(csv) : 0;
             if (len == 0) {
@@ -870,7 +716,7 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
                 result["error"] = "Failed to parse CSV power table";
                 return;
             }
-            self->_powerEngine.setTable(newTable);
+            self->_bikeSensors->powerEngine().setTable(newTable);
             result["success"] = true;
         },
         this,
@@ -882,9 +728,9 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     registry.addTool(
         "echenon_set_ftms_smoothing",
         "Set FTMS BLE power smoothing window in seconds (0-10)",
-        echenon::mcp_schemas::kSetFtmsSmoothingSchemaJson,
+        mcp_schemas::kSetFtmsSmoothingSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
+            auto* self = static_cast<CalibrationModule*>(ctx);
             if (!params["seconds"].is<float>() && !params["seconds"].is<int>()) {
                 result["isError"] = true;
                 result["error"] = "Missing or non-numeric seconds parameter";
@@ -913,22 +759,27 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
         "echenon_rig_status",
         "Get CalibrationRig state machine, potentiometer, GPIO, and ADC diagnostic status",
         [](void* ctx, JsonObject& /*params*/, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
+            auto* self = static_cast<CalibrationModule*>(ctx);
+            if (!self->_calibrationRig) {
+                result["isError"] = true;
+                result["error"] = "CalibrationRig unavailable";
+                return;
+            }
             const char* stateStr = "IDLE";
-            switch (self->_calibrationRig.getState()) {
-                case echenon::CalibrationRig::State::IDLE:    stateStr = "IDLE"; break;
-                case echenon::CalibrationRig::State::SEEKING: stateStr = "SEEKING"; break;
-                case echenon::CalibrationRig::State::SETTLED: stateStr = "SETTLED"; break;
-                case echenon::CalibrationRig::State::ERROR:   stateStr = "ERROR"; break;
+            switch (self->_calibrationRig->getState()) {
+                case CalibrationRig::State::IDLE:    stateStr = "IDLE"; break;
+                case CalibrationRig::State::SEEKING: stateStr = "SEEKING"; break;
+                case CalibrationRig::State::SETTLED: stateStr = "SETTLED"; break;
+                case CalibrationRig::State::ERROR:   stateStr = "ERROR"; break;
             }
             result["state"] = stateStr;
-            result["level"] = self->_calibrationRig.getCurrentLevel();
-            result["target"] = self->_calibrationRig.getTargetLevel();
-            result["cadence"] = self->_calibrationRig.getCadenceRPM();
-            result["steps_remaining"] = self->_calibrationRig.getStepsRemaining();
-            result["settle_timeout"] = self->_calibrationRig.didSettleTimeout();
+            result["level"] = self->_calibrationRig->getCurrentLevel();
+            result["target"] = self->_calibrationRig->getTargetLevel();
+            result["cadence"] = self->_calibrationRig->getCadenceRPM();
+            result["steps_remaining"] = self->_calibrationRig->getStepsRemaining();
+            result["settle_timeout"] = self->_calibrationRig->didSettleTimeout();
 
-            uint16_t potFilt = self->_resistanceSensor.getFilteredWiper();
+            const uint16_t potFilt = self->_bikeSensors ? self->_bikeSensors->getFilteredWiper() : 0;
             result["pot"] = potFilt;
             result["derived_level"] = LevelMapping::wiperToEchelon(potFilt);
 
@@ -947,7 +798,7 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
             adc["enc_a_sense"] = analogRead(PIN_KNOB_ENC_A);
             adc["enc_b_sense"] = analogRead(PIN_KNOB_ENC_B);
 
-            String statusLine = self->_calibrationRig.handleStatus();
+            String statusLine = self->_calibrationRig->handleStatus();
             statusLine.trim();
             result["status_line"] = statusLine.c_str();
         },
@@ -959,9 +810,14 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
     registry.addTool(
         "echenon_rig_command",
         "Send a control command (SET, HOME, STOP, STATUS) to the CalibrationRig",
-        echenon::mcp_schemas::kRigCommandSchemaJson,
+        mcp_schemas::kRigCommandSchemaJson,
         [](void* ctx, JsonObject& params, JsonObject& result) {
-            auto* self = static_cast<EchenonModule*>(ctx);
+            auto* self = static_cast<CalibrationModule*>(ctx);
+            if (!self->_calibrationRig) {
+                result["isError"] = true;
+                result["error"] = "CalibrationRig unavailable";
+                return;
+            }
             String cmd = String(params["command"] | "");
             cmd.trim();
             if (cmd.isEmpty()) {
@@ -969,9 +825,9 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
                 result["error"] = "ERROR empty command";
                 return;
             }
-            self->_calibrationRig.handleCommand(cmd);
+            self->_calibrationRig->handleCommand(cmd);
             result["command"] = cmd.c_str();
-            String statusLine = self->_calibrationRig.handleStatus();
+            String statusLine = self->_calibrationRig->handleStatus();
             statusLine.trim();
             result["status_line"] = statusLine.c_str();
         },
@@ -984,37 +840,6 @@ void EchenonModule::registerMCPTools(MCPToolRegistry& registry) {
 #endif
 }
 
-void EchenonModule::registerTabs(ITabRegistry& registry) {
-    // Top-level "Echenon" tab — no script on parent (framework shows pills)
-    registry.addTab(
-        "Echenon",
-        nullptr,
-        50,
-        "<polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"></polyline>",
-        nullptr
-    );
+#endif // UNIT_TEST
 
-    // Child pills under Echenon
-    registry.addTab("Dashboard",     "Echenon", 10, nullptr, "/echenon-dashboard.js");
-    registry.addTab("Stored Rides",  "Echenon", 30, nullptr, "/stored_rides.js");
-
-    // Apps tab (order 60) with Feather "grid" icon
-    registry.addTab(
-        "Apps",
-        nullptr,
-        60,
-        "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"></rect>"
-        "<rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"></rect>"
-        "<rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"></rect>"
-        "<rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"></rect>",
-        nullptr
-    );
-
-    // Sub-pills under Apps and System
-    registry.addTab("Strava",         "Apps",    10, nullptr, "/upload_settings.js");
-    registry.addTab("Intervals.icu",  "Apps",    20, nullptr, "/intervals_settings.js");
-    registry.addTab("Wahoo Cloud",    "Apps",    30, nullptr, "/wahoo_settings.js");
-    registry.addTab("Level Mapping", "System",  25, nullptr, "/calibration-wizard.js");
-    registry.addTab("Power Tuning",  "System",  30, nullptr, "/recalibration.js");
-    registry.addTab("Diagnostics",   "System",  35, nullptr, "/diagnostics.js");
-}
+} // namespace echenon

@@ -60,9 +60,9 @@ work_orders:
   title: Decompose EchenonModule into Sensors/Calibration, move lazy inits to begin(),
     and wire main.cpp
   complexity: architect
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: e026cb86162818f851f01746b2f0ea9c9c105b69
 - id: WO-26.6
   slug: wo6-native-build-src-and-verify
   title: Enable test_build_src in env:native, remove all remaining Echenon .cpp unity-build

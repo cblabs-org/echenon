@@ -290,11 +290,19 @@ TEST(ReleaseReadinessTest, Pr25CleanCloneAndP0InvariantsHold) {
         EXPECT_EQ(countOccurrences(uploadSrc, "server.on(\"/wahoo_settings.js\""), 1u);
     }
 
-    // 2. EchenonModule.cpp: no duplicate mDNS responder.
+    // 2. Decomposed Echenon modules and main.cpp: no duplicate mDNS responder.
     {
-        const std::string src = readTextFile(root / "src/echenon/EchenonModule.cpp");
-        EXPECT_EQ(src.find("<ESPmDNS.h>"), std::string::npos);
-        EXPECT_EQ(src.find("MDNS.begin("), std::string::npos);
+        const std::vector<fs::path> mdnsCheckFiles = {
+            root / "src/Calibration/CalibrationModule.cpp",
+            root / "src/Sensors/BikeSensorModule.cpp",
+            root / "src/Telemetry/LiveFeed.cpp",
+            root / "src/main.cpp",
+        };
+        for (const auto& path : mdnsCheckFiles) {
+            const std::string src = readTextFile(path);
+            EXPECT_EQ(src.find("<ESPmDNS.h>"), std::string::npos) << path.string();
+            EXPECT_EQ(src.find("MDNS.begin("), std::string::npos) << path.string();
+        }
     }
 
     // 3. LiveFeed.hpp: no #undef HEX workaround.
