@@ -22,7 +22,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: ff583fa84b3891e2b2039fb7fdf808275ebb4b7f3f962ea634454f5dadbf77f8
-status: AUDIT_APPROVED
+status: GRADUATED
 approved_at: '2026-12-20T10:23:51.991395Z'
 github_pr: 9
 work_orders:
@@ -230,3 +230,27 @@ All Work Orders run sequentially in distinct waves (`Wave 1`–`Wave 6`), so **z
   - `find src lib -type f -name '*.h'` == empty
 
 ## 4. Outcome & Session Log
+
+- **Status:** Graduated (`APPROVED` Round 1, 0 blocking / 4 non-blocking; GitHub PR #9 `https://github.com/cblabs-org/echenon/pull/9`).
+- **Work Orders:** `WO-26.1` (`a8e68dd`, `rcpt_887c8ec82097`), `WO-26.2` (`c0ad857`/`042d9f0`, `rcpt_dbf32a761780`), `WO-26.3` (`6fc8cd4`/`13e8a8b`, `rcpt_d759967e8c56`), `WO-26.4` (`5bf023f`/`e026cb8`, `rcpt_88048399f8e3`, amended `62b29cc`), `WO-26.5` (`686f652`/`f119a01`, `rcpt_48d55141a7d0`), `WO-26.6` (`911b63d`/`7f81c45`, `rcpt_6fa2923a95e2`), `WO-26.7` (`d0c9a2a`/`31479ce`, `rcpt_268556533e78`).
+- **Verification:** `281 / 281` native tests (`test_build_src = yes`, 33 suites); clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`: 68,012 B RAM / 1,936,923 B Flash, 13,819 ELF symbols; `ex3-waveshare-nano-diag`: 68,300 B / 1,952,555 B; `ex3-waveshare-nano-rig`: 68,068 B / 1,938,863 B).
+- **Invariants:** `src/echenon/` removed, `0` `.h` headers in `src/` & `lib/`, `0` `Rob<>`, `0` `static bool s_`, `0` case collisions, `src/idf_component.yml` intact, `0` Echenon `.cpp` unity-includes in `test/test_native/`.
+- **Non-blocking notes carried to `PR-27`:** `UploadRoutes.cpp:673,781` `containsKey` deprecation warnings; `IntervalsIcuUploader.cpp:330-332` unchecked downcast; `BikeSensorModule.cpp:205-228` `!WITH_SESSION` `calibrated=false`; `RidePersistence.cpp:20` `__has_include(<esp_log.h>)` and `UploadTransport.hpp:25` doc comment.
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-26` / `pr-26-module-restructure` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-20
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 1 — `APPROVED` (`269e665b1956`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-26.1 | COMPLETED | 1 | `20797836b4d8` |
+| WO-26.2 | COMPLETED | 1 | `a8e68dd59374` |
+| WO-26.3 | COMPLETED | 1 | `042d9f04b2ab` |
+| WO-26.4 | COMPLETED | 1 | `62b29cc2788d` |
+| WO-26.5 | COMPLETED | 1 | `e026cb861628` |
+| WO-26.6 | COMPLETED | 1 | `f119a013317c` |
+| WO-26.7 | COMPLETED | 1 | `151fd2095b72` |
+<!-- pa:graduation-summary end -->
