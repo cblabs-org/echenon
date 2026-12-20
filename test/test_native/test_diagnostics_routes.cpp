@@ -13,8 +13,7 @@
 #include "interfaces/ITickable.hpp"
 #include "echenon/DiagnosticsModule.h"
 // NOTE: DiagnosticsModule.cpp is unity-included by test_diagnostics_module.cpp
-#include "echenon/RideStore.h"
-// NOTE: RideStore.cpp is unity-included by test_session_manager.cpp
+#include "RideExport/RideStore.hpp"
 #include "echenon/RidePersistence.h"
 // NOTE: RidePersistence.cpp is unity-included by test_ride_persistence.cpp
 #include "echenon/DiagnosticsRoutes.h"

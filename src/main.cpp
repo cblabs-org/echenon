@@ -23,7 +23,7 @@ static EncoderModule encoderModule;
 #endif
 
 #ifdef WITH_SESSION
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 #include "echenon/SessionManager.h"
 #include "echenon/UploadQueue.h"
 #include "echenon/SessionOverlay.h"

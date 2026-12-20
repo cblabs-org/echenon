@@ -7,9 +7,9 @@
  * Description: Wahoo Cloud API uploader implementing IUploader and IConfigurable ("echenon_wahoo") with BYOA OAuth 2.0, CSRF nonce, KeyManager secrets, and Redactor integration (SPEC.md §10.2–§10.5).
  */
 
-#include "echenon/IUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/StravaUploader.h"   // ISecretStore, InMemorySecretStore, IHttpClient, HttpResponse, MultipartUploadRequest
+#include "UploadCore/IUploader.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "RideExport/RideStore.hpp"
 #include "interfaces/IConfigurable.hpp"
 #include "lib/Redactor/Redactor.h"
 

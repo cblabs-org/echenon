@@ -6,7 +6,7 @@
  */
 
 #include "echenon/RidePersistence.h"
-#include "echenon/TCXGenerator.h"
+#include "RideExport/TCXGenerator.hpp"
 
 #include <algorithm>
 #include <cstring>

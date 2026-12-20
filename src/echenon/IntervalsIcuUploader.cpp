@@ -359,7 +359,7 @@ std::string IntervalsIcuUploader::buildUploadUrl() const {
 }
 
 // =============================================================================
-// File Reading (Same pattern as StravaUploader)
+// File Reading
 // =============================================================================
 
 bool IntervalsIcuUploader::readTcxGzFile(

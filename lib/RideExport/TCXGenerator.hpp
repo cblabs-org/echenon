@@ -3,12 +3,12 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/TCXGenerator.h
+ * Module: lib/RideExport/TCXGenerator.hpp
  * Description: Streaming 1 Hz Training Center Database v2 (.tcx and .tcx.gz) generator with 4 KB scratch buffer and RFC 1952 gzip encoder (SPEC.md §7.5, §9.4–§9.5).
  */
 
 #include "PowerModel/PowerEngine.hpp"
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 
 #include <cstddef>
 #include <cstdint>

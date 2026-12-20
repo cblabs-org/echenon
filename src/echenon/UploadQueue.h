@@ -7,9 +7,9 @@
  * Description: Split-stage multi-sink background upload queue implementing IDataSource, IConfigurable ("echenon_upload"), and IPreconditionContributor (SPEC.md §10.1–§10.2, §10.6).
  */
 
-#include "echenon/IUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/TCXGenerator.h"
+#include "UploadCore/IUploader.hpp"
+#include "RideExport/RideStore.hpp"
+#include "RideExport/TCXGenerator.hpp"
 
 #include "interfaces/IConfigurable.hpp"
 #include "interfaces/IDataSource.hpp"

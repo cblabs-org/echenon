@@ -14,17 +14,15 @@
 /// StravaUploader.cpp symbols are provided via test_strava_uploader.o.
 /// UploadQueue.cpp symbols are provided via test_upload_queue.o.
 /// Redactor.cpp symbols are provided via test_strava_uploader.o.
-/// RideStore.cpp symbols are provided via test_ride_persistence.o.
-/// TCXGenerator.cpp symbols are provided via test_tcx_generator.o.
 /// We ONLY include headers here to prevent duplicate symbol linker errors.
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
+#include "UploadCore/IUploader.hpp"
 #include "echenon/IntervalsIcuUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/StravaUploader.h"
-#include "echenon/TCXGenerator.h"
+#include "RideExport/RideStore.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "RideExport/TCXGenerator.hpp"
 #include "echenon/UploadQueue.h"
 #include "echenon/WahooUploader.h"
 #include "lib/Redactor/Redactor.h"

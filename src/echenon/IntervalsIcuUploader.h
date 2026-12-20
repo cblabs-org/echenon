@@ -7,9 +7,9 @@
  * Description: Intervals.icu API-key uploader implementing IUploader and IConfigurable ("echenon_intervals") with HTTP Basic Auth and Redactor protection (SPEC.md §10.2, §10.4).
  */
 
-#include "echenon/IUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/StravaUploader.h"   // ISecretStore, IHttpClient, HttpResponse, InMemorySecretStore
+#include "UploadCore/IUploader.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "RideExport/RideStore.hpp"
 #include "interfaces/IConfigurable.hpp"
 #include "lib/Redactor/Redactor.h"
 

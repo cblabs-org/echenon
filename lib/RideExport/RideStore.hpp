@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RideStore.h
+ * Module: lib/RideExport/RideStore.hpp
  * Description: PSRAM-backed 1 Hz ride sample storage with 30 s LittleFS crash recovery checkpoints and 5-ride history ring (SPEC.md §5.3, §9.2–§9.3).
  */
 

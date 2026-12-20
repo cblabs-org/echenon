@@ -7,7 +7,7 @@
  * Description: Ride session lifecycle state machine (IDLE -> ACTIVE <-> PAUSED -> ENDED -> IDLE), 2 Hz -> 1 Hz sampling, and IConfigurable settings.
  */
 
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 #include "interfaces/IConfigurable.hpp"
 #include "interfaces/ITickable.hpp"
 

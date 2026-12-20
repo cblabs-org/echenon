@@ -1,11 +1,11 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/TCXGenerator.cpp
+ * Module: lib/RideExport/TCXGenerator.cpp
  * Description: Implementation of streaming TCX/TCX.gz generation with RFC 1952 gzip compression, CRC32, and virtual speed integration.
  */
 
-#include "echenon/TCXGenerator.h"
+#include "RideExport/TCXGenerator.hpp"
 
 #include <algorithm>
 #include <cmath>

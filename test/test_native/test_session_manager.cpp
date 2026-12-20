@@ -12,11 +12,10 @@
 
 #include "modules/EventBus/EventBus.hpp"
 #include "BleCodecs/HREvents.hpp"
-#include "echenon/RideStore.h"
-#include "echenon/RideStore.cpp"
+#include "RideExport/RideStore.hpp"
 #include "echenon/SessionManager.h"
 #include "echenon/SessionManager.cpp"
-#include "echenon/TCXGenerator.h"
+#include "RideExport/TCXGenerator.hpp"
 #include "echenon/UploadQueue.h"
 #include "echenon/StravaUploader.h"
 #include "echenon/SessionOverlay.h"

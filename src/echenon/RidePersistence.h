@@ -7,7 +7,7 @@
  * Description: Persistent LittleFS ride storage (.ride.gz) with configurable cap and oldest-first eviction.
  */
 
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 
 #include <cstdint>
 #include <string>

@@ -15,8 +15,8 @@
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
-#include "echenon/StravaUploader.h"       // ISecretStore, IHttpClient, HttpResponse, InMemorySecretStore
+#include "UploadCore/IUploader.hpp"
+#include "UploadCore/UploadTransport.hpp"
 #include "echenon/IntervalsIcuUploader.h"
 
 #include <string>

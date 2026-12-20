@@ -11,7 +11,7 @@
 
 #include "echenon/DiagnosticsRoutes.h"
 #include "echenon/RidePersistence.h"
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 
 #include <cstdio>
 #include <cstdlib>

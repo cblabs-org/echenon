@@ -750,14 +750,7 @@ void WahooUploader::buildMultipartRequest(
 }
 
 std::string WahooUploader::assembleMultipartBody(const MultipartUploadRequest& req) {
-    std::string body;
-    body.reserve(req.multipart_header.size() + req.file_data.size() + req.multipart_footer.size());
-    body.append(req.multipart_header);
-    if (!req.file_data.empty()) {
-        body.append(reinterpret_cast<const char*>(req.file_data.data()), req.file_data.size());
-    }
-    body.append(req.multipart_footer);
-    return body;
+    return echenon::assembleMultipartBody(req);
 }
 
 bool WahooUploader::readTcxGzFile(

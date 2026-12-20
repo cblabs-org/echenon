@@ -1,14 +1,14 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/RideStore.cpp
+ * Module: lib/RideExport/RideStore.cpp
  * Description: Implementation of PSRAM-backed 1 Hz ride sample storage and LittleFS crash recovery.
  */
 
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 
-#include <esp_heap_caps.h>
 #if defined(ESP_PLATFORM)
+#include <esp_heap_caps.h>
 #include <LittleFS.h>
 #include <esp_log.h>
 #endif
@@ -213,10 +213,14 @@ void RideStore::setFileSystem(IRideFileSystem* fs) {
 bool RideStore::begin() {
     if (!_buffer) {
         const size_t totalBytes = MAX_RECORDS * sizeof(RideRecord);
+#if defined(ESP_PLATFORM)
         _buffer = static_cast<RideRecord*>(heap_caps_malloc(totalBytes, MALLOC_CAP_SPIRAM));
         if (!_buffer) {
             _buffer = static_cast<RideRecord*>(std::malloc(totalBytes));
         }
+#else
+        _buffer = static_cast<RideRecord*>(std::malloc(totalBytes));
+#endif
         if (!_buffer) {
 #if defined(ESP_PLATFORM)
             ESP_LOGE(TAG, "Failed to allocate %u bytes for RideStore buffer",
@@ -236,7 +240,11 @@ bool RideStore::begin() {
 
 void RideStore::end() {
     if (_buffer) {
+#if defined(ESP_PLATFORM)
         heap_caps_free(_buffer);
+#else
+        std::free(_buffer);
+#endif
         _buffer = nullptr;
     }
     _recordCount = 0;

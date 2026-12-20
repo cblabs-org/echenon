@@ -13,10 +13,10 @@
 #include <string>
 
 #include "interfaces/IWebContributor.hpp"
-#include "echenon/RideStore.h"
+#include "RideExport/RideStore.hpp"
 #include "echenon/SessionManager.h"
 #include "echenon/StravaUploader.h"
-#include "echenon/TCXGenerator.h"
+#include "RideExport/TCXGenerator.hpp"
 #include "echenon/UploadQueue.h"
 
 class AuthManager;

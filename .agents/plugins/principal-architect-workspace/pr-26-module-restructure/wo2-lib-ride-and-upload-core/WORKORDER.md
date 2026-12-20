@@ -6,7 +6,7 @@ title: Extract pure libraries RideExport and UploadCore into lib/
 complexity: standard
 depends_on:
 - WO-26.1
-status: PENDING
+status: COMPLETED
 allowed_files:
 - lib/RideExport/**
 - lib/UploadCore/**
@@ -28,7 +28,51 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: dfad3cb776ccd4a3b739a5e8876074ebd9d683c14b35e149bda5fbe381348f46
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_dbf32a761780
+  commit_sha: a8e68dd593740d6e239344c2dec7100c97e1613d
+  files_modified:
+  - lib/RideExport/RideStore.cpp
+  - lib/RideExport/RideStore.hpp
+  - lib/RideExport/TCXGenerator.cpp
+  - lib/RideExport/TCXGenerator.hpp
+  - lib/UploadCore/IUploader.hpp
+  - lib/UploadCore/UploadTransport.hpp
+  - platformio.ini
+  - src/echenon/DiagnosticsRoutes.cpp
+  - src/echenon/IUploader.h
+  - src/echenon/IntervalsIcuUploader.cpp
+  - src/echenon/IntervalsIcuUploader.h
+  - src/echenon/RidePersistence.cpp
+  - src/echenon/RidePersistence.h
+  - src/echenon/RideStore.cpp
+  - src/echenon/RideStore.h
+  - src/echenon/SessionManager.h
+  - src/echenon/SessionOverlay.h
+  - src/echenon/StravaUploader.cpp
+  - src/echenon/StravaUploader.h
+  - src/echenon/TCXGenerator.cpp
+  - src/echenon/TCXGenerator.h
+  - src/echenon/UploadQueue.h
+  - src/echenon/WahooUploader.cpp
+  - src/echenon/WahooUploader.h
+  - src/main.cpp
+  - test/test_native/test_diagnostics_routes.cpp
+  - test/test_native/test_intervals_uploader.cpp
+  - test/test_native/test_ride_persistence.cpp
+  - test/test_native/test_session_manager.cpp
+  - test/test_native/test_strava_uploader.cpp
+  - test/test_native/test_tcx_generator.cpp
+  - test/test_native/test_upload_queue.cpp
+  - test/test_native/test_wahoo_uploader.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:07.342 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-26.2 — Extract pure libraries RideExport and UploadCore into lib/

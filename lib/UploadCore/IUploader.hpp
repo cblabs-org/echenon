@@ -3,7 +3,7 @@
 /*
  * Echenon (c) 2026 CB Labs
  * SPDX-License-Identifier: Apache-2.0
- * Module: src/echenon/IUploader.h
+ * Module: lib/UploadCore/IUploader.hpp
  * Description: Pure capability interface for cloud activity uploaders (SPEC.md §10.2).
  */
 

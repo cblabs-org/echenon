@@ -37,9 +37,9 @@ work_orders:
   slug: wo2-lib-ride-and-upload-core
   title: Extract pure libraries RideExport and UploadCore into lib/
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: a8e68dd593740d6e239344c2dec7100c97e1613d
 - id: WO-26.3
   slug: wo3-src-ble-and-diagnostics
   title: Organize src/Ble/ and src/Diagnostics/, unify namespaces, drop dead DiagnosticsModule::tick(),
