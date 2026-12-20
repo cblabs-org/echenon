@@ -128,4 +128,93 @@ Eliminate ALL remaining Echenon unity-build `#include "*.cpp"` hacks in `test/te
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Verify Commit:** `911b63dbf272c9eafde22d6f69b0c30ad17cf4c6`
+- **Receipt ID:** `rcpt_6fa2923a95e2`
+- **Tree Hash:** `6fa2923a95e2283b67121b21c94dacca7cfa7dd0985d61f3f100936f444d3cf4`
+- **Base Commit (`WO-26.5`):** `f119a013317c51dfdc77b2fbc33733482b606d60`
+- **Verification Floor:** `pio test -e native --verbose` -> `281 test cases: 281 succeeded in 00:00:00.584` (33 test suites, 0 failed, 0 errors; first full cold build passed in `2.71s`).
+
+### Summary of Changes
+
+1. **`platformio.ini` `[env:native]`:** Added `test_build_src = yes` and `build_src_filter = +<*> -<main.cpp>`. Retained `lib_ldf_mode = chain` and did **not** add `framework/modules` or `framework/lib` to `lib_extra_dirs`.
+2. **Removed all 16 remaining Echenon `#include "*.cpp"` unity-build hacks + 2 stale comments in `test/test_native/`:**
+   - `test_cadence_sensor.cpp`: `Sensors/CadenceSensor.cpp`, `Sensors/ResistanceSensor.cpp`
+   - `test_diagnostics_module.cpp`: `Diagnostics/DiagnosticsModule.cpp`
+   - `test_diagnostics_routes.cpp`: `Diagnostics/DiagnosticsRoutes.cpp` + both stale `// NOTE: ... unity-included` comments
+   - `test_ftms_server.cpp`: `Ble/FTMSServer.cpp` (retained `modules/EventBus/EventBus.cpp`)
+   - `test_quadrature_generator.cpp`: `Diagnostics/QuadratureGenerator.cpp`
+   - `test_recalibration.cpp`: `Calibration/CalibrationWizard.cpp`, `Calibration/RecalibrationUI.cpp`
+   - `test_ride_persistence.cpp`: `Session/RidePersistence.cpp`
+   - `test_session_manager.cpp`: `Session/SessionManager.cpp`, `Upload/IntervalsIcuUploader.cpp`, `Upload/WahooUploader.cpp`, `Session/SessionRoutes.cpp`, `Upload/UploadRoutes.cpp`, `Telemetry/LiveFeed.cpp`
+   - `test_strava_uploader.cpp`: `Upload/StravaUploader.cpp` (retained `lib/Redactor/Redactor.cpp`)
+   - `test_upload_queue.cpp`: `Upload/UploadQueue.cpp`
+3. **Header include-order fix for standalone `.cpp` compilation under `test_build_src`:**
+   - `framework/include/interfaces/IWebContributor.hpp` uses `size_t` without including `<cstddef>`. When compiled standalone (without `<gtest/gtest.h>` included first), `src/Telemetry/LiveFeed.cpp` failed with `unknown type name 'size_t'`.
+   - Moved `#include <cstddef>` ahead of `#include "interfaces/IWebContributor.hpp"` in `src/Telemetry/LiveFeed.hpp`, `src/Calibration/CalibrationModule.hpp`, and added `#include <cstddef>` ahead of it in `src/Upload/UploadRoutes.hpp`.
+
+### Structural Invariant Check Outputs
+
+1. **Case-collision check (`git ls-files | sort -f | uniq -di | wc -l`):**
+   ```text
+   0
+   ```
+2. **Authored `.h` headers (`find src lib -type f -name '*.h'`):**
+   ```text
+   (empty)
+   ```
+3. **`Rob<` bypass (`git grep -n "Rob<" -- ':!docs/' ':!.agents/' ':!framework/'`):**
+   ```text
+   (empty)
+   ```
+4. **Stale `src/echenon` references (`git grep -n "src/echenon" -- ':!docs/' ':!.agents/' ':!framework/' ':!AGENTS.md' ':!GEMINI.md' ':!.memory/'`):**
+   - Zero hits in `src/` or `lib/` (`git ls-files src/echenon` is empty).
+   - Remaining hits are strictly historical markdown/license/spec docs plus the negative regression assertion in `test/test_native/test_release_readiness.cpp:317`:
+   ```text
+   CHANGELOG.md:13:  ...
+   CHANGELOG.md:14:  ...
+   CHANGELOG.md:22:  ...
+   CONTRIBUTING.md:87: ...
+   CONTRIBUTING.md:90: ...
+   LICENSE:210: ...
+   LICENSE:211: ...
+   SPEC.md:1461: ...
+   SPEC.md:3193: ...
+   SPEC.md:3420: ...
+   SPEC.md:3551: ...
+   test/test_native/test_release_readiness.cpp:317:        EXPECT_EQ(ini.find("-include src/echenon/LiveFeed.h"), std::string::npos);
+   ```
+5. **Remaining `.cpp"` references (`git grep -n '\.cpp"' src/ test/test_native/`):**
+   ```text
+   test/test_native/test_ftms_server.cpp:17:#include "modules/EventBus/EventBus.cpp"
+   test/test_native/test_ota_deferral_and_mcp.cpp:19:#include "modules/MCPServer/MCPToolRegistry.cpp"
+   test/test_native/test_release_readiness.cpp:21:#include "modules/PreconditionEngine/PreconditionEngine.cpp"
+   test/test_native/test_release_readiness.cpp:273:        const std::string sessionSrc = readTextFile(root / "src/Session/SessionRoutes.cpp");
+   test/test_native/test_release_readiness.cpp:280:        const std::string uploadSrc = readTextFile(root / "src/Upload/UploadRoutes.cpp");
+   test/test_native/test_release_readiness.cpp:296:            root / "src/Calibration/CalibrationModule.cpp",
+   test/test_native/test_release_readiness.cpp:297:            root / "src/Sensors/BikeSensorModule.cpp",
+   test/test_native/test_release_readiness.cpp:298:            root / "src/Telemetry/LiveFeed.cpp",
+   test/test_native/test_release_readiness.cpp:299:            root / "src/main.cpp",
+   test/test_native/test_strava_uploader.cpp:13:#include "lib/Redactor/Redactor.cpp"
+   ```
+   (Exactly the 4 allowed `framework/` `.cpp` includes + `readTextFile(...)` test assertions.)
+6. **Lazy `static bool s_` in `src/` (`git grep -n "static bool s_" src/`):**
+   ```text
+   (empty)
+   ```
+7. **Sibling concrete uploader includes (`git grep -n "StravaUploader" src/Upload/IntervalsIcuUploader.* src/Upload/WahooUploader.*`):**
+   ```text
+   (empty)
+   ```
+8. **`src/idf_component.yml` vs `PR-25` HEAD (`git diff 20009ed -- src/idf_component.yml`):**
+   ```text
+   UNCHANGED
+   ```
+9. **Stale unity comments (`git grep -in "unity" test/test_native/`):**
+   ```text
+   (empty)
+   ```
+
+### Handoff Note
+
+Clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, `ex3-waveshare-nano-rig`) and `pio_size_report` ELF sanity checks are ready for execution by the Tier 2 Principal Architect via `pio-antigravity_pio` MCP. All forbidden files (`src/idf_component.yml`, `framework/**`, `hardware/**`, `web/**`, `tools/**`, `docs/**`, `CMakeLists.txt`, `src/main.cpp`, `lib/**`) were left untouched.
