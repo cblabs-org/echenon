@@ -26,7 +26,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 0d666fa610c54755579fb99171e98578d225bcc14e1e30474e9f8ff719e600f5
-status: AUDIT_APPROVED
+status: GRADUATED
 approved_at: '2026-12-20T14:39:37.159836Z'
 github_pr: 10
 work_orders:
@@ -172,3 +172,21 @@ Complete the remaining `framework-expert` coding-discipline (D2/D3) and house-st
 - **Standing User Approval:** Granted explicitly for `PR-27` autonomous execution (do NOT cut `v1.0.0`, do NOT pass `--new-series`, do NOT run `deploy_release.py`).
 
 ## 4. Outcome & Session Log
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-27` / `pr-27-coding-discipline-and-reaudit` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-20
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 2 — `APPROVED` (`5c23856454c0`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-27.1 | COMPLETED | 1 | `f0cc40c15062` |
+| WO-27.2 | COMPLETED | 1 | `2d8c92902db9` |
+| WO-27.3 | COMPLETED | 1 | `4641a46f2627` |
+| WO-27.4 | COMPLETED | 1 | `22142c3f65f3` |
+| WO-27.5 | COMPLETED | 1 | `80d7826d3326` |
+| WO-27.6 | COMPLETED | 1 | `466f8ccead64` |
+| WO-27.7 | COMPLETED | 1 | `e56addf41de8` |
+<!-- pa:graduation-summary end -->
