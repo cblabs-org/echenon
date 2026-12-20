@@ -60,6 +60,13 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: 7b4f0ba186486d8435bbc4e393ff072907d8cfac
+- id: WO-25.5
+  slug: wo5-tighten-esp-dl-pin
+  title: Tighten espressif/esp-dl pin to <3.3.16 in src/idf_component.yml
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-25 — Clean-Clone Portal Assets, mDNS Deduplication & Config Shadowing Fixes
@@ -144,6 +151,7 @@ Remediate the blocking and P0 defects uncovered during the 2026-12-19 `framework
 | **Wave 1** *(parallel)* | `WO-25.2` | `wo2-mdns-sdkconfig-livefeed` | `standard` (`Model: "flash"`) | `[]` | `src/echenon/EchenonModule.cpp`, `src/echenon/LiveFeed.h`, `src/echenon/StravaUploader.cpp`, `src/echenon/WahooUploader.cpp`, `platformio.ini`, `sdkconfig.defaults` | `pio test -e native --verbose` |
 | **Wave 2** *(sequential)* | `WO-25.3` | `wo3-regression-tests-and-build-verify` | `standard` (`Model: "flash"`) | `["WO-25.1", "WO-25.2"]` | `test/test_native/` *(+ gitignored local cleanup: `include/portal_assets/*.h`, `diagnostics-events_html.hpp`, `sdkconfig.ex3-waveshare-nano*`)* | `pio test -e native --verbose` |
 | **Wave 3** *(sequential)* | `WO-25.4` | `wo4-pin-esp-dl-clean-clone` | `standard` (`Model: "flash"`) | `["WO-25.3"]` | `src/idf_component.yml` | `pio test -e native --verbose` |
+| **Wave 4** *(sequential)* | `WO-25.5` | `wo5-tighten-esp-dl-pin` | `mechanical` (`Model: "flash_lite"`) | `["WO-25.4"]` | `src/idf_component.yml` | `pio test -e native --verbose` |
 
 All Wave 1 Work Orders have strictly disjoint `allowed_files`, and Wave 2 depends on both Wave 1 Work Orders to run end-to-end regression tests and clean 3-env ESP32-S3 builds once all source/config changes land. Every `allowed_files` path falls strictly inside `charter.allowed_modules`.
 
@@ -180,6 +188,15 @@ All Wave 1 Work Orders have strictly disjoint `allowed_files`, and Wave 2 depend
 - **Required Skills:** `framework-expert`, `pio-antigravity`
 - **Verification Command:** `pio test -e native --verbose`
 - **Scope:** Create `src/idf_component.yml` constraining `espressif/esp-dl` to `">=3.3.12,<3.3.17"` for `target in [esp32s3, esp32p4]` so clean-clone ESP-IDF Component Manager resolution does not pull `3.3.17` (which removed `cmake/compile_register.cmake`, breaking `espressif/esp-sr 2.5.5`).
+
+### WO-25.5 — Tighten `espressif/esp-dl` Pin to `<3.3.16` in `src/idf_component.yml`
+- **Slug:** `wo5-tighten-esp-dl-pin`
+- **Complexity:** `mechanical` (`Model: "flash_lite"`)
+- **Depends On:** `["WO-25.4"]`
+- **Allowed Files:** `src/idf_component.yml`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Update `src/idf_component.yml` from `">=3.3.12,<3.3.17"` to `">=3.3.12,<3.3.16"` (and update the comment to note `3.3.16+` removed `cmake/compile_register.cmake`).
 - **Verification Command:** `pio test -e native --verbose`
 - **Scope:** Add clean-clone-safe `PR-25` invariant regression checks in `test/test_native/test_release_readiness.cpp` (without touching gitignored `include/portal_assets/` or `.pio/`); remove stale local gitignored `include/portal_assets/*.h`, `include/portal_assets/diagnostics-events_html.hpp`, and `sdkconfig.ex3-waveshare-nano*` (required because `framework/sdkconfig.defaults` mtime is older than pre-existing generated `sdkconfig.ex3-waveshare-nano*`, so `sync_sdkconfig.py` would skip regeneration); run `pio_test` (`native`, verbose, `>= 280` passing), clean 3-env ESP32-S3 builds (`pio_clean` + `pio_build` via `pio-antigravity` MCP for `ex3-waveshare-nano`, `-diag`, `-rig`), `pio_size_report` on `ex3-waveshare-nano` before building `-diag`/`-rig`, verify all 3 `sdkconfig.h` files define `CONFIG_ESP_WIFI_11KV_SUPPORT 1` and `CONFIG_LWIP_MAX_SOCKETS 16`, verify `include/portal_assets/` contains only regenerated `.hpp` headers, and verify `SessionOverlay.cpp.o` / `EchenonModule.cpp.o` symbols.
 
