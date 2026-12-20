@@ -26,10 +26,32 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 6c5c447fca582e4add0a243561e77de3ff796d9fe033fc2c8b43206cad383645
-status: PLANNED
-approved_at: null
+status: APPROVED
+approved_at: '2026-12-20T09:37:38.678090Z'
 github_pr: null
-work_orders: []
+work_orders:
+- id: WO-25.1
+  slug: wo1-portal-assets-and-tokens
+  title: Clean-Clone Portal Asset Includes, Orphan Removal & D6 CSS Token Hygiene
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-25.2
+  slug: wo2-mdns-sdkconfig-livefeed
+  title: mDNS Deduplication, sdkconfig.defaults Unshadowing & LiveFeed Force-Include
+    Removal
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-25.3
+  slug: wo3-regression-tests-and-build-verify
+  title: Regression Tests, Stale Artifact Cleanup & Clean 3-Env ESP32-S3 Build Verification
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-25 — Clean-Clone Portal Assets, mDNS Deduplication & Config Shadowing Fixes
@@ -101,5 +123,42 @@ Remediate the blocking and P0 defects uncovered during the 2026-12-19 `framework
 - Verification floor: `pio test -e native --verbose` (`>= 280` tests passing) plus clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, `ex3-waveshare-nano-rig`) and `sdkconfig.h` assertion.
 
 ## 3. Implementation Plan & Work Order Breakdown
+
+### Execution Waves & Single-Writer `allowed_files` Matrix
+
+| Wave | WO-ID | Slug | Complexity | Depends On | Allowed Files | Verification Command |
+|---|---|---|---|---|---|---|
+| **Wave 1** *(parallel)* | `WO-25.1` | `wo1-portal-assets-and-tokens` | `standard` (`Model: "flash"`) | `[]` | `src/echenon/SessionOverlay.cpp`, `web/` | `pio test -e native --verbose` |
+| **Wave 1** *(parallel)* | `WO-25.2` | `wo2-mdns-sdkconfig-livefeed` | `standard` (`Model: "flash"`) | `[]` | `src/echenon/EchenonModule.cpp`, `src/echenon/LiveFeed.h`, `src/echenon/StravaUploader.cpp`, `src/echenon/WahooUploader.cpp`, `platformio.ini`, `sdkconfig.defaults` | `pio test -e native --verbose` |
+| **Wave 2** *(sequential)* | `WO-25.3` | `wo3-regression-tests-and-build-verify` | `standard` (`Model: "flash"`) | `["WO-25.1", "WO-25.2"]` | `test/test_native/` *(+ gitignored local cleanup: `include/portal_assets/*.h`, `diagnostics-events_html.hpp`, `sdkconfig.ex3-waveshare-nano*`)* | `pio test -e native --verbose` |
+
+All Wave 1 Work Orders have strictly disjoint `allowed_files`, and Wave 2 depends on both Wave 1 Work Orders to run end-to-end regression tests and clean 3-env ESP32-S3 builds once all source/config changes land. Every `allowed_files` path falls strictly inside `charter.allowed_modules`.
+
+### WO-25.1 — Clean-Clone Portal Asset Includes, Orphan Removal & D6 CSS Token Hygiene
+- **Slug:** `wo1-portal-assets-and-tokens`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `[]`
+- **Allowed Files:** `src/echenon/SessionOverlay.cpp`, `web/`
+- **Required Skills:** `framework-expert`, `framework-portal-design`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Replace `__has_include` `.h` shim fallbacks in `src/echenon/SessionOverlay.cpp` (`L35-L56`, `L1513-L1522`, `L1588-L1606`) with unconditional `.hpp` includes (`session_js.hpp`, `upload_settings_js.hpp`, `intervals_settings_js.hpp`, `wahoo_settings_js.hpp`) and unconditional `/intervals_settings.js` & `/wahoo_settings.js` routes; delete orphaned `web/diagnostics-events.html`; harmonize mismatched `var()` fallbacks and undefined tokens across `web/*.js` against `framework/web/portal/app.css` (`--border: #dee2e6`, `--text: #212529`, `--primary-alpha: rgba(33, 150, 243, 0.1)`, `--bg: #ffffff`, `--white: #ffffff`, `color-mix()` for `--danger-bg`/`--success-bg`/`--danger-light`); keep documented dark-on-amber / semantic badge extensions (`--text-on-warning`, `--indigo`, `--purple`); align standalone dark-mode `/ride` token names (`--danger` → `--error`, `--text-inverse` → `--white`) across `web/ride.html` + `web/ride.js` while preserving high-contrast dark foreground tints.
+
+### WO-25.2 — mDNS Deduplication, `sdkconfig.defaults` Unshadowing & `LiveFeed` Force-Include Removal
+- **Slug:** `wo2-mdns-sdkconfig-livefeed`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `[]`
+- **Allowed Files:** `src/echenon/EchenonModule.cpp`, `src/echenon/LiveFeed.h`, `src/echenon/StravaUploader.cpp`, `src/echenon/WahooUploader.cpp`, `platformio.ini`, `sdkconfig.defaults`
+- **Required Skills:** `framework-expert`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Remove `#include <WiFi.h>` (`L11`), `#include <ESPmDNS.h>` (`L12`), and duplicate `MDNS.begin("echenon")` / `MDNS.addService(...)` block (`L264-L272`) from `src/echenon/EchenonModule.cpp`; rename `HEX` → `HEX_DIGITS` in `src/echenon/StravaUploader.cpp` (`L389`, `L398-399`) and `src/echenon/WahooUploader.cpp` (`L401`, `L410-411`); remove `#include <Print.h>` / `#undef HEX` from `src/echenon/LiveFeed.h` (`L10-L15`); remove `build_src_flags = -include src/echenon/LiveFeed.h` (`L23-L24`) from `platformio.ini`; chain `framework/sdkconfig.defaults` in `SDKCONFIG_DEFAULTS` (`L58`); delete shadowed root `sdkconfig.defaults` (restoring upstream `CONFIG_ESP_WIFI_11KV_SUPPORT=y` and preserving `CONFIG_LWIP_MAX_SOCKETS=16`).
+
+### WO-25.3 — Regression Tests, Stale Artifact Cleanup & Clean 3-Env ESP32-S3 Build Verification
+- **Slug:** `wo3-regression-tests-and-build-verify`
+- **Complexity:** `standard` (`Model: "flash"`)
+- **Depends On:** `["WO-25.1", "WO-25.2"]`
+- **Allowed Files:** `test/test_native/`
+- **Required Skills:** `framework-expert`, `framework-portal-design`, `pio-antigravity`
+- **Verification Command:** `pio test -e native --verbose`
+- **Scope:** Add clean-clone-safe `PR-25` invariant regression checks in `test/test_native/test_release_readiness.cpp` (without touching gitignored `include/portal_assets/` or `.pio/`); remove stale local gitignored `include/portal_assets/*.h`, `include/portal_assets/diagnostics-events_html.hpp`, and `sdkconfig.ex3-waveshare-nano*` (required because `framework/sdkconfig.defaults` mtime is older than pre-existing generated `sdkconfig.ex3-waveshare-nano*`, so `sync_sdkconfig.py` would skip regeneration); run `pio_test` (`native`, verbose, `>= 280` passing), clean 3-env ESP32-S3 builds (`pio_clean` + `pio_build` via `pio-antigravity` MCP for `ex3-waveshare-nano`, `-diag`, `-rig`), `pio_size_report` on `ex3-waveshare-nano` before building `-diag`/`-rig`, verify all 3 `sdkconfig.h` files define `CONFIG_ESP_WIFI_11KV_SUPPORT 1` and `CONFIG_LWIP_MAX_SOCKETS 16`, verify `include/portal_assets/` contains only regenerated `.hpp` headers, and verify `SessionOverlay.cpp.o` / `EchenonModule.cpp.o` symbols.
 
 ## 4. Outcome & Session Log
