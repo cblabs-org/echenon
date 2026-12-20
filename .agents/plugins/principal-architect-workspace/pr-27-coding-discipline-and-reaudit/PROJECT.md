@@ -28,7 +28,7 @@ charter:
   charter_hash: 0d666fa610c54755579fb99171e98578d225bcc14e1e30474e9f8ff719e600f5
 status: STAGED_FOR_AUDIT
 approved_at: '2026-12-20T14:39:37.159836Z'
-github_pr: null
+github_pr: 10
 work_orders:
 - id: WO-27.1
   slug: wo1-remove-std-function
