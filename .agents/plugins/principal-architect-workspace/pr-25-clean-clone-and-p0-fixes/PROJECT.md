@@ -27,7 +27,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 020a12bea3d19cfdc73846daf3366954019d4af76a4695fc800c744a39161119
-status: APPROVED
+status: STAGED_FOR_AUDIT
 approved_at: '2026-12-20T09:37:38.678090Z'
 github_pr: null
 work_orders:
