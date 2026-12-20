@@ -13,7 +13,9 @@
 #include <cstdint>
 #include <string>
 
-class WiFiClient;
+#if defined(ESP_PLATFORM)
+#include <WiFiClient.h>
+#endif
 
 namespace echenon {
 
@@ -54,7 +56,11 @@ public:
         uint32_t timeout_ms);
 
 private:
+#if defined(ESP_PLATFORM)
     WiFiClient* _sharedClient = nullptr;
+#else
+    void* _sharedClient = nullptr;
+#endif
 };
 
 } // namespace echenon

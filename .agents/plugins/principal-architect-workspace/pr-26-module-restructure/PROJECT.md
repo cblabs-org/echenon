@@ -76,9 +76,9 @@ work_orders:
   title: Fix WiFiClient typedef forward-declaration in EspUploaderHttpClient.hpp for
     ESP32-S3
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 151fd2095b72ec1f60ebb76c13368be2954e8af1
 ---
 
 # PR-26 — Filesystem Reorganization, Pure Libraries & God-Module Decomposition
