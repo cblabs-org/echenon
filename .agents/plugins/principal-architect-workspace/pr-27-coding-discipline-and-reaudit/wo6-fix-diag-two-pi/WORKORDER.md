@@ -7,7 +7,7 @@ title: Rename TWO_PI constant in src/Ble/HRSynthetic.cpp to avoid Arduino.h macr
 complexity: mechanical
 depends_on:
 - WO-27.3
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Ble/HRSynthetic.cpp
 forbidden_files:
@@ -23,7 +23,19 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 4ef570ee7731dee352dbd714b96e972149dc6a9eeddb4d816015788d3288df59
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_c05f6c07e99f
+  commit_sha: 466f8ccead6489c18ac8a950685d1e3ce5bd359f
+  files_modified:
+  - src/Ble/HRSynthetic.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:00.810 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-27.6 — Rename TWO_PI constant in src/Ble/HRSynthetic.cpp to avoid Arduino.h macro collision on -diag build
@@ -59,4 +71,6 @@ Fix the `ex3-waveshare-nano-diag` compile error surfaced by the post-Wave-3 3-en
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Files modified:** `src/Ble/HRSynthetic.cpp` (lines 35 and 37 only: renamed `TWO_PI` -> `TWO_PI_F` to avoid Arduino.h macro collision on `ex3-waveshare-nano-diag`).
+- **Verification:** `pio test -e native --verbose` — PASSED (`281` tests from `33` test suites, `281` succeeded in `1.06s`).
+- **Notes:** No `pio run` executed per WO instructions (Tier 2 PA will rebuild `ex3-waveshare-nano-diag`). Receipt and commit SHA recorded by `pa wo verify WO-27.6`.

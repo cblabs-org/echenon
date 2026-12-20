@@ -75,9 +75,9 @@ work_orders:
   title: Rename TWO_PI constant in src/Ble/HRSynthetic.cpp to avoid Arduino.h macro
     collision on -diag build
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 466f8ccead6489c18ac8a950685d1e3ce5bd359f
 ---
 
 # PR-27 — Coding Discipline Sweep, House Style & v1.0.0 Release Re-Audit

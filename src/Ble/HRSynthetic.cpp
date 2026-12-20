@@ -32,9 +32,9 @@ void HRSynthetic::tick(uint32_t currentMillis) {
 
     // 60–120 BPM sine wave with 10 s period
     constexpr float PERIOD_MS = 10000.0f;       // Sine-wave oscillation period (10 s)
-    constexpr float TWO_PI = 6.28318530718f;    // 2 * pi radians per full cycle
+    constexpr float TWO_PI_F = 6.28318530718f;  // 2 * pi radians per full cycle
     float phase = (currentMillis % static_cast<uint32_t>(PERIOD_MS)) / PERIOD_MS;
-    float bpmVal = 90.0f + 30.0f * std::sin(TWO_PI * phase);
+    float bpmVal = 90.0f + 30.0f * std::sin(TWO_PI_F * phase);
     uint8_t bpm = static_cast<uint8_t>(std::round(bpmVal));
 
     HrSample& sample = _sampleRing[_ringHead];
