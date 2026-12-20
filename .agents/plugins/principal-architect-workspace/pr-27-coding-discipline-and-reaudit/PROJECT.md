@@ -70,6 +70,14 @@ work_orders:
   status: PENDING
   attempts: 0
   commit_sha: null
+- id: WO-27.6
+  slug: wo6-fix-diag-two-pi
+  title: Rename TWO_PI constant in src/Ble/HRSynthetic.cpp to avoid Arduino.h macro
+    collision on -diag build
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-27 — Coding Discipline Sweep, House Style & v1.0.0 Release Re-Audit
