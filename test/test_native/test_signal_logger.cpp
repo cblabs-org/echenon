@@ -10,8 +10,8 @@
 #include <string>
 #include <sstream>
 #include <cstdint>
-#include "echenon/SignalLogic.h"
-#include "echenon/SignalLogger.h"
+#include "SignalMath/SignalLogic.hpp"
+#include "Diagnostics/SignalLogger.hpp"
 
 using namespace echenon;
 

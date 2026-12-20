@@ -5,9 +5,6 @@
 ### [docseed-00d50b73] Open the **Upload Services** tab (`#upload_settings`), enter Strava API `Client ID` and `Client Secret`, and click **Save Credentials** (`POST /api/strava/credentials`).
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
-### [docseed-00fe5b3e] [`sdkconfig.defaults`](../sdkconfig.defaults) sets `CONFIG_LWIP_MAX_SOCKETS=16` (`#353`), verified present as `#define CONFIG_LWIP_MAX_SOCKETS 16` in all 3 generated `.pio/build/*/config/sdkconfig.h` files.
-`invariant · kind: semantic · anchors: sdkconfig.defaults · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
-
 ### [docseed-04018788] Stop pedalling for `15 s` while `ACTIVE` (coasting): verify `session_state` remains `"ACTIVE"` and `0 W / 0 RPM` records are logged at 1 Hz.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
@@ -16,6 +13,9 @@
 
 ### [docseed-107d34a9] Per `SPEC.md` §5.3, the standard published Peloton Bike power curve is: $$P_{\text{pel}}(R_{\text{pel}}, \text{cad}) = \left(0.000185 \cdot R_{\text{pel}}^{2.7} + 0.1\right) \times \left(\frac{\text{cad}}{60}\right)^2 \times 60$$
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/power-physics-model.md · evidence: doc:docs/power-physics-model.md`
+
+### [docseed-1b315d53] **Upstream `release-audit-checks.sh` Exclusion Defect (Line 21):** [`.agents/skills/framework-expert/scripts/release-audit-checks.sh`](../.agents/skills/framework-expert/scripts/release-audit-checks.sh#L21) checks `$ROOT_DIR/esp32-app-foundation/.git` rather than Echenon's submodule path `$ROOT_DIR/framework/.git`. As a result, its raw JSON counts include upstream `framework/` hits unless manua...
+`invariant · kind: semantic · anchors: .agents/skills/framework-expert/scripts/release-audit-checks.sh · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
 
 ### [docseed-1dea07ff] Inspected via `xtensa-esp32s3-elf-size -A` and `xtensa-esp32s3-elf-objdump -t` on `.pio/build/ex3-waveshare-nano/firmware.elf` (`v0.3.0-dev.51`): the largest `.dram0` symbol is `g_cnxMgr` at `3,880 B` (`1.18%` of 320 KB internal DRAM), well below the 10% (`~32.7 KB`) advisory threshold; `mcpServer` (`_ZL9mcpServer`) occupies `104 B` in `.dram0.data`.
 `invariant · kind: semantic · anchors: .pio/build/ex3-waveshare-nano/firmware.elf · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
@@ -53,9 +53,6 @@
 ### [docseed-73a5436e] Replay the same `/api/strava/callback` URL in the browser and confirm it returns `HTTP 403 Forbidden` (single-use `state` consumed).
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
-### [docseed-8090e6fc] [`platformio.ini`](../platformio.ini) pins `pioarduino/platform-espressif32` `55.03.313`, adds `-I include` (`#346`), `-include src/echenon/LiveFeed.h`, and `-D WITH_OTA`.
-`invariant · kind: semantic · anchors: platformio.ini · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
-
 ### [docseed-8342d150] Observe `UploadQueue` progress through `STAGE_GENERATE_TCX_GZ -> STAGE_REFRESH_TOKEN -> STAGE_POST_UPLOAD -> STAGE_POLL_STATUS` (one stage per `fetchUpdate()` tick on `Core 0`).
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
@@ -76,6 +73,9 @@
 
 ### [docseed-a6e7a0a3] Authenticate via the portal and download `/api/session/download?id=<id>&format=tcx` and `format=tcx.gz`.
 `contract · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
+
+### [docseed-a7ca1270] `PR-25` (`WO-25.2`) removed root `sdkconfig.defaults` shadowing and removed the `-include src/echenon/LiveFeed.h` force-include from [`platformio.ini`](../platformio.ini).
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
 
 ### [docseed-ae914bbb] [`SPEC.md`](../SPEC.md) & [`AGENTS.md`](../AGENTS.md) — Synced in `WO-09.12` (`5383b781087e` + `178027cc8a7d3bbd2ff09af1fe5510814f1edb58`, receipt `rcpt_d73d60391631`) to `cblabs-org/esp32-app-foundation` (`v1.0.0-beta.2`, `02d0b2de`, `isPrivate: false`) and `.agents/skills/framework-portal-design`.
 `invariant · kind: semantic · anchors: SPEC.md, AGENTS.md, .agents/skills/framework-portal-design · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
@@ -130,9 +130,6 @@
 `decision · kind: episodic · anchors: platformio.ini, sdkconfig.defaults, CMakeLists.txt, src/CMakeLists.txt, src/main.cpp, docs/measurements/phase0/A08-20260926-chb-adc-spike.csv, .gitignore`
 
 ## Procedures / Recipes
-
-### [docseed-1914be52] **Build wiring.** The PlatformIO env passes `-DBOARD_HEADER=\"hardware/ex3-waveshare-nano/board.h\"`, the target's partition table and the target's `sdkconfig.defaults` (§12.2).
-`recipe · kind: procedural · anchors: sdkconfig.defaults · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-338b3630] [`CONTRIBUTING.md`](../CONTRIBUTING.md) — Developer setup, `cblabs-org/esp32-app-foundation` submodule instructions, native test floor, and PR workflow (`6,856 B`).
 `recipe · kind: procedural · anchors: CONTRIBUTING.md · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`

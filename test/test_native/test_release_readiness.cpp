@@ -21,7 +21,8 @@
 #include "modules/PreconditionEngine/PreconditionEngine.cpp"
 #include "interfaces/IWebContributor.hpp"
 #include "types/AppState.hpp"
-#include "echenon/SessionOverlay.h"
+#include "Session/SessionRoutes.hpp"
+#include "Upload/UploadRoutes.hpp"
 
 namespace {
 
@@ -229,22 +230,29 @@ TEST(ReleaseReadinessTest, BothAndStartupRolesBlockOfflineAndBothRegressesOnSupp
 }
 
 // =============================================================================
-// 2. #345 / #346 Header Contract & SessionOverlay Contributor Baseline
+// 2. #345 / #346 Header Contract & SessionRoutes/UploadRoutes Contributor Baseline
 // =============================================================================
 
-TEST(ReleaseReadinessTest, HeaderContractsAndSessionOverlayDefaultsHold) {
+TEST(ReleaseReadinessTest, HeaderContractsAndRouteContributorDefaultsHold) {
     static_assert(static_cast<uint8_t>(PreconditionRole::Operational) == 0u,
                   "PreconditionRole::Operational must remain default (0)");
     static_assert(static_cast<uint8_t>(AppState::Configuring) == 1u &&
                   static_cast<uint8_t>(AppState::Running) == 2u,
                   "AppState bidirectional lifecycle enum values must hold");
 
-    echenon::SessionOverlay overlay;
-    const IWebContributor& contributor = overlay;
-    EXPECT_EQ(contributor.getApiPrefix(), nullptr);
-    EXPECT_EQ(contributor.getMaxPostBody(), 4096u);
-    EXPECT_EQ(contributor.getUploadPath(), nullptr);
-    EXPECT_EQ(contributor.getMaxUploadSize(), 0u);
+    echenon::SessionRoutes sessionRoutes;
+    const IWebContributor& sessionContributor = sessionRoutes;
+    EXPECT_EQ(sessionContributor.getApiPrefix(), nullptr);
+    EXPECT_EQ(sessionContributor.getMaxPostBody(), 4096u);
+    EXPECT_EQ(sessionContributor.getUploadPath(), nullptr);
+    EXPECT_EQ(sessionContributor.getMaxUploadSize(), 0u);
+
+    echenon::UploadRoutes uploadRoutes;
+    const IWebContributor& uploadContributor = uploadRoutes;
+    EXPECT_EQ(uploadContributor.getApiPrefix(), nullptr);
+    EXPECT_EQ(uploadContributor.getMaxPostBody(), 4096u);
+    EXPECT_EQ(uploadContributor.getUploadPath(), nullptr);
+    EXPECT_EQ(uploadContributor.getMaxUploadSize(), 0u);
 }
 
 // =============================================================================
@@ -257,36 +265,49 @@ TEST(ReleaseReadinessTest, Pr25CleanCloneAndP0InvariantsHold) {
     ASSERT_TRUE(fs::exists(root / "platformio.ini"))
         << "Could not locate repository root from " << __FILE__;
 
-    // 1. SessionOverlay.cpp: unconditional generated .hpp includes, no .h shims,
+    // 1. SessionRoutes.cpp & UploadRoutes.cpp: unconditional generated .hpp includes, no .h shims,
     //    and exact single route registration for intervals_settings.js / wahoo_settings.js.
     {
-        const std::string src = readTextFile(root / "src/echenon/SessionOverlay.cpp");
-        EXPECT_EQ(src.find("__has_include(\"include/portal_assets/"), std::string::npos)
-            << "SessionOverlay.cpp must not guard portal assets with __has_include";
-
         const std::regex hShimRe(R"(include/portal_assets/[^"]+\.h")");
-        EXPECT_FALSE(std::regex_search(src, hShimRe))
-            << "SessionOverlay.cpp must not include legacy .h portal asset shims";
 
-        EXPECT_NE(src.find("#include \"include/portal_assets/session_js.hpp\""), std::string::npos);
-        EXPECT_NE(src.find("#include \"include/portal_assets/upload_settings_js.hpp\""), std::string::npos);
-        EXPECT_NE(src.find("#include \"include/portal_assets/intervals_settings_js.hpp\""), std::string::npos);
-        EXPECT_NE(src.find("#include \"include/portal_assets/wahoo_settings_js.hpp\""), std::string::npos);
+        const std::string sessionSrc = readTextFile(root / "src/Session/SessionRoutes.cpp");
+        EXPECT_EQ(sessionSrc.find("__has_include(\"include/portal_assets/"), std::string::npos)
+            << "SessionRoutes.cpp must not guard portal assets with __has_include";
+        EXPECT_FALSE(std::regex_search(sessionSrc, hShimRe))
+            << "SessionRoutes.cpp must not include legacy .h portal asset shims";
+        EXPECT_NE(sessionSrc.find("#include \"include/portal_assets/session_js.hpp\""), std::string::npos);
 
-        EXPECT_EQ(countOccurrences(src, "server.on(\"/intervals_settings.js\""), 1u);
-        EXPECT_EQ(countOccurrences(src, "server.on(\"/wahoo_settings.js\""), 1u);
+        const std::string uploadSrc = readTextFile(root / "src/Upload/UploadRoutes.cpp");
+        EXPECT_EQ(uploadSrc.find("__has_include(\"include/portal_assets/"), std::string::npos)
+            << "UploadRoutes.cpp must not guard portal assets with __has_include";
+        EXPECT_FALSE(std::regex_search(uploadSrc, hShimRe))
+            << "UploadRoutes.cpp must not include legacy .h portal asset shims";
+        EXPECT_NE(uploadSrc.find("#include \"include/portal_assets/upload_settings_js.hpp\""), std::string::npos);
+        EXPECT_NE(uploadSrc.find("#include \"include/portal_assets/intervals_settings_js.hpp\""), std::string::npos);
+        EXPECT_NE(uploadSrc.find("#include \"include/portal_assets/wahoo_settings_js.hpp\""), std::string::npos);
+
+        EXPECT_EQ(countOccurrences(uploadSrc, "server.on(\"/intervals_settings.js\""), 1u);
+        EXPECT_EQ(countOccurrences(uploadSrc, "server.on(\"/wahoo_settings.js\""), 1u);
     }
 
-    // 2. EchenonModule.cpp: no duplicate mDNS responder.
+    // 2. Decomposed Echenon modules and main.cpp: no duplicate mDNS responder.
     {
-        const std::string src = readTextFile(root / "src/echenon/EchenonModule.cpp");
-        EXPECT_EQ(src.find("<ESPmDNS.h>"), std::string::npos);
-        EXPECT_EQ(src.find("MDNS.begin("), std::string::npos);
+        const std::vector<fs::path> mdnsCheckFiles = {
+            root / "src/Calibration/CalibrationModule.cpp",
+            root / "src/Sensors/BikeSensorModule.cpp",
+            root / "src/Telemetry/LiveFeed.cpp",
+            root / "src/main.cpp",
+        };
+        for (const auto& path : mdnsCheckFiles) {
+            const std::string src = readTextFile(path);
+            EXPECT_EQ(src.find("<ESPmDNS.h>"), std::string::npos) << path.string();
+            EXPECT_EQ(src.find("MDNS.begin("), std::string::npos) << path.string();
+        }
     }
 
-    // 3. LiveFeed.h: no #undef HEX workaround.
+    // 3. LiveFeed.hpp: no #undef HEX workaround.
     {
-        const std::string src = readTextFile(root / "src/echenon/LiveFeed.h");
+        const std::string src = readTextFile(root / "src/Telemetry/LiveFeed.hpp");
         EXPECT_EQ(src.find("#undef HEX"), std::string::npos);
     }
 

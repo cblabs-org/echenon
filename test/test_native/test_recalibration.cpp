@@ -6,15 +6,13 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/CalibrationWizard.h"
-#include "echenon/CalibrationWizard.cpp"
-#include "echenon/RecalibrationUI.h"
-#include "echenon/RecalibrationUI.cpp"
-#include "echenon/ResistanceSensor.h"
-#include "echenon/CadenceSensor.h"
-#include "echenon/LevelMapping.h"
-#include "echenon/PowerTable.h"
-#include "echenon/PowerEngine.h"
+#include "Calibration/CalibrationWizard.hpp"
+#include "Calibration/RecalibrationUI.hpp"
+#include "Sensors/ResistanceSensor.hpp"
+#include "Sensors/CadenceSensor.hpp"
+#include "PowerModel/LevelMapping.hpp"
+#include "PowerModel/PowerTable.hpp"
+#include "PowerModel/PowerEngine.hpp"
 #include <cmath>
 
 using namespace echenon;

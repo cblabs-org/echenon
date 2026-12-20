@@ -6,11 +6,10 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/LevelMapping.h"
-#include "echenon/LevelMapping.cpp"
+#include "PowerModel/LevelMapping.hpp"
 #include <cmath>
 
-using namespace LevelMapping;
+using namespace echenon::LevelMapping;
 
 // =============================================================================
 // LevelMapping Unit Tests

@@ -26,10 +26,66 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 0d666fa610c54755579fb99171e98578d225bcc14e1e30474e9f8ff719e600f5
-status: PLANNED
-approved_at: null
-github_pr: null
-work_orders: []
+status: GRADUATED
+approved_at: '2026-12-20T14:39:37.159836Z'
+github_pr: 10
+work_orders:
+- id: WO-27.1
+  slug: wo1-remove-std-function
+  title: Replace all 11 stored std::function members with C function pointers + void*
+    ctx and apply PR-26 minor cleanups
+  complexity: standard
+  status: COMPLETED
+  attempts: 1
+  commit_sha: f0cc40c150627955b27cfab3ae8548311ec32b40
+- id: WO-27.2
+  slug: wo2-remove-arduino-string-and-hygiene
+  title: Eliminate all Arduino String usages, route facade includes via AppFoundation.h,
+    fix bare new, and remove containsKey
+  complexity: standard
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 2d8c92902db935d8dd14e025ca2b33b157789028
+- id: WO-27.3
+  slug: wo3-house-style-batch-a
+  title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —
+    Batch A (lib/, Ble/, Sensors/, Telemetry/, main)
+  complexity: mechanical
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 4641a46f262785527a775ae1d2e750854aa53361
+- id: WO-27.4
+  slug: wo4-house-style-batch-b
+  title: House style, TAG, Exported headers, Doxygen @brief, and constants sweep —
+    Batch B (Calibration/, Diagnostics/, Session/, Upload/)
+  complexity: mechanical
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 22142c3f65f3ea3c1d2f11af1845853b22da41da
+- id: WO-27.5
+  slug: wo5-release-reaudit-and-docs
+  title: Run 10-dimension release audit and update release-audit-v1.0.0.md, SPEC.md,
+    README.md, and CHANGELOG.md
+  complexity: standard
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 80d7826d3326743b5b39fd85769aa325c98120a0
+- id: WO-27.6
+  slug: wo6-fix-diag-two-pi
+  title: Rename TWO_PI constant in src/Ble/HRSynthetic.cpp to avoid Arduino.h macro
+    collision on -diag build
+  complexity: mechanical
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 466f8ccead6489c18ac8a950685d1e3ce5bd359f
+- id: WO-27.7
+  slug: wo7-hw-soak-and-audit-closeout
+  title: Record v0.3.0-beta.6 bench Nano 60s soak evidence and close Audit Round 1
+    docs notes
+  complexity: standard
+  status: COMPLETED
+  attempts: 1
+  commit_sha: e56addf41de8cad56932fd99c2618e9a1d784686
 ---
 
 # PR-27 — Coding Discipline Sweep, House Style & v1.0.0 Release Re-Audit
@@ -93,4 +149,44 @@ Complete the remaining `framework-expert` coding-discipline (D2/D3) and house-st
 
 ## 3. Implementation Plan & Work Order Breakdown
 
+### Execution Waves & Dependency DAG
+
+- **Wave 1:** `WO-27.1` (`standard`) — Convert all 11 stored `std::function` class members (`IntervalsIcuUploader`, `StravaUploader`, `WahooUploader`, `UploadQueue`, `SessionManager`) to C function pointers + `void* ctx` and fold in PR-26 Round 1 minor notes 2 & 4 (`IntervalsIcuUploader.cpp:330` cast guard, `RidePersistence.cpp:20` `__has_include` cleanup, `UploadTransport.hpp:25` doc phrasing).
+- **Wave 2:** `WO-27.2` (`standard`, depends on `WO-27.1`) — Eliminate all 32 Arduino `String` usages across `src/`, replace deprecated ArduinoJson v7 `containsKey` (`UploadRoutes.cpp:673,781`), fix bare `new` (`tools/ble-test/control-peripheral/src/main.cpp:107`), and route framework interface includes through `AppFoundation.h`.
+- **Wave 3 (disjoint parallel pair):**
+  - `WO-27.3` (`mechanical`, depends on `WO-27.2`) — House Style, `static constexpr const char* TAG`, interface-grouped `Exported` headers, Doxygen `/** @brief ... */`, and constant comments for **Batch A** (36 files: `lib/`, `src/Ble/`, `src/Sensors/`, `src/Telemetry/`, `src/main.cpp`).
+  - `WO-27.4` (`mechanical`, depends on `WO-27.2`) — Same sweep for **Batch B** (36 files: `src/Calibration/`, `src/Diagnostics/`, `src/Session/`, `src/Upload/`).
+- **PA Build & Hardware Gate (between Wave 3 and Wave 4):**
+  - Clean 3-env ESP32-S3 builds (`ex3-waveshare-nano`, `-diag`, `-rig`) + `pio_size_report` via `pio-antigravity_pio` MCP.
+  - Rule 03 hardware verification on attached `ex3-waveshare-nano` (`/dev/cu.usbmodem1101`, `Espressif USB JTAG_serial debug unit`, `80:65:99:A0:DA:70`): `v0.3.0-beta.5 -> v0.3.0-beta.6` (open beta series, `--channel beta --tag --push`) → rebuild → flash → boot/portal/WS/BLE/DRAM/OTA checks.
+- **Wave 4:** `WO-27.5` (`standard`, depends on `WO-27.3`, `WO-27.4`) — Run fresh 10-dimension `framework-expert` release audit (disclosing upstream `release-audit-checks.sh` `framework/` exclusion defect and documented exemptions) and update `docs/release-audit-v1.0.0.md`, `SPEC.md`, `README.md`, and `CHANGELOG.md` (`## [Unreleased]`).
+- **Wave 5:** `WO-27.7` (`standard`, depends on `WO-27.5`) — Record `v0.3.0-beta.6` bench Waveshare ESP32-S3-Nano (`80:65:99:A1:8E:90`) flash + 60 s stability soak evidence (`docs/measurements/phase3/evidence/pr27-hw-soak-v0.3.0-beta.6.md`), update `docs/release-audit-v1.0.0.md`, and close Audit Round 1 `NON-BLOCKING-1` & `NON-BLOCKING-2` (`SPEC.md` `EchenonModule` refs).
+
+### Key Pre-Flight Findings
+
+- **Baseline `lib/` + `src/` file count:** `72` C++ files (`19` in `lib/`, `53` in `src/`). All `72` already have SPDX headers; all `72` are missing `Exported` header blocks.
+- **Baseline `std::function`:** `11` stored class members across 5 headers + `2` transient stack-scoped parameter aliases in `lib/RideExport/TCXGenerator.hpp:24,31` (explicitly kept untouched per Charter scope and disclosed in the audit report).
+- **Baseline Arduino `String`:** `32` code hits across `CalibrationModule.cpp`, `CalibrationRig.hpp/.cpp`, `DiagnosticsRoutes.cpp`, `SignalLogger.cpp`, `LiveFeed.cpp`, `UploadRoutes.cpp`, and `SessionRoutes.cpp`.
+- **Baseline bare `new`:** `1` hit in `tools/ble-test/control-peripheral/src/main.cpp:107`.
+- **Hardware & Versioning:** `Espressif USB JTAG_serial debug unit` (`80:65:99:A0:DA:70`) detected on `/dev/cu.usbmodem1101`. `next_version.py --current` reports `v0.3.0-beta.5` -> `v0.3.0-beta.6` (open beta series; autonomous `--channel beta --tag --push` allowed per Rule 03).
+- **Standing User Approval:** Granted explicitly for `PR-27` autonomous execution (do NOT cut `v1.0.0`, do NOT pass `--new-series`, do NOT run `deploy_release.py`).
+
 ## 4. Outcome & Session Log
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-27` / `pr-27-coding-discipline-and-reaudit` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-20
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 2 — `APPROVED` (`5c23856454c0`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-27.1 | COMPLETED | 1 | `f0cc40c15062` |
+| WO-27.2 | COMPLETED | 1 | `2d8c92902db9` |
+| WO-27.3 | COMPLETED | 1 | `4641a46f2627` |
+| WO-27.4 | COMPLETED | 1 | `22142c3f65f3` |
+| WO-27.5 | COMPLETED | 1 | `80d7826d3326` |
+| WO-27.6 | COMPLETED | 1 | `466f8ccead64` |
+| WO-27.7 | COMPLETED | 1 | `e56addf41de8` |
+<!-- pa:graduation-summary end -->

@@ -11,9 +11,8 @@
 #include <gtest/gtest.h>
 
 #include "lib/Redactor/Redactor.cpp"
-#include "echenon/IUploader.h"
-#include "echenon/StravaUploader.h"
-#include "echenon/StravaUploader.cpp"
+#include "UploadCore/IUploader.hpp"
+#include "Upload/StravaUploader.hpp"
 
 #include <string>
 #include <utility>
@@ -145,11 +144,14 @@ TEST(StravaUploaderTest, BuildAuthorizeUrlAndValidateSingleUseStateNonce) {
 
     // Deterministic RNG for predictable 32-hex state check
     uint32_t counter = 0x11223344u;
-    uploader.setRandomGenerator([&counter]() -> uint32_t {
-        const uint32_t val = counter;
-        counter += 0x11111111u;
-        return val;
-    });
+    uploader.setRandomGenerator(
+        +[](void* ctx) -> uint32_t {
+            uint32_t* c = static_cast<uint32_t*>(ctx);
+            const uint32_t val = *c;
+            *c += 0x11111111u;
+            return val;
+        },
+        &counter);
 
     const std::string authUrl = uploader.buildAuthorizeUrl(
         "http://echenon.local/api/strava/callback", 1000u);
@@ -219,10 +221,13 @@ TEST(StravaUploaderTest, RotatedRefreshTokenPersistedFirstBeforeAccessTokenAndEx
     secretStore.clearLog();
 
     // Hook metadata persistence callback into the same ordered spy event log
-    uploader.setMetadataSaveCallback([&secretStore](uint32_t expires_at, const std::string& athlete) {
-        secretStore.events.push_back("meta:expires_at=" + std::to_string(expires_at) + ":" + athlete);
-        return true;
-    });
+    uploader.setMetadataSaveCallback(
+        +[](uint32_t expires_at, const std::string& athlete, void* ctx) -> bool {
+            static_cast<OrderedSpySecretStore*>(ctx)->events.push_back(
+                "meta:expires_at=" + std::to_string(expires_at) + ":" + athlete);
+            return true;
+        },
+        &secretStore);
 
     // Test 1: OAuth authorization code exchange persistence ordering
     httpClient.next_form_response = {
@@ -303,10 +308,12 @@ TEST(StravaUploaderTest, RefreshTokenWriteFailureAbortsImmediatelyWithoutOverwri
     secretStore.fail_refresh_token_write = true;
 
     bool metadataCalled = false;
-    uploader.setMetadataSaveCallback([&metadataCalled](uint32_t, const std::string&) {
-        metadataCalled = true;
-        return true;
-    });
+    uploader.setMetadataSaveCallback(
+        +[](uint32_t, const std::string&, void* ctx) -> bool {
+            *static_cast<bool*>(ctx) = true;
+            return true;
+        },
+        &metadataCalled);
 
     // Simulate rotated token response when NVS / KeyManager write for refresh_token fails
     httpClient.next_form_response = {
@@ -341,16 +348,19 @@ TEST(StravaUploaderTest, RegistersAllSecretsOnLoadSaveExchangeAndRefreshAndHandl
     OrderedSpySecretStore secretStore;
     MockStravaHttpClient  httpClient;
 
-    std::vector<std::string> registered_secrets;
-    bool registrar_return_value = true;
+    struct RegistrarSpy {
+        std::vector<std::string> registered_secrets;
+        bool return_value = true;
+    } spy;
+    auto& registered_secrets = spy.registered_secrets;
+    auto& registrar_return_value = spy.return_value;
+    auto spyFn = +[](const std::string& secret, void* ctx) -> bool {
+        auto* s = static_cast<RegistrarSpy*>(ctx);
+        s->registered_secrets.push_back(secret);
+        return s->return_value;
+    };
 
-    StravaUploader uploader(
-        &secretStore,
-        &httpClient,
-        [&](const std::string& secret) -> bool {
-            registered_secrets.push_back(secret);
-            return registrar_return_value;
-        });
+    StravaUploader uploader(&secretStore, &httpClient, spyFn, &spy);
 
     // 1. Saving BYOA client credentials registers client_secret
     ASSERT_TRUE(uploader.setClientCredentials("555", "my_client_secret_1234"));
@@ -385,13 +395,7 @@ TEST(StravaUploaderTest, RegistersAllSecretsOnLoadSaveExchangeAndRefreshAndHandl
 
     // 4. Boot loadCredentials() registers all 3 stored secrets (client_secret, refresh_token, access_token)
     registered_secrets.clear();
-    StravaUploader bootUploader(
-        &secretStore,
-        &httpClient,
-        [&](const std::string& secret) -> bool {
-            registered_secrets.push_back(secret);
-            return registrar_return_value;
-        });
+    StravaUploader bootUploader(&secretStore, &httpClient, spyFn, &spy);
     bootUploader.setClientId("555");
     ASSERT_TRUE(bootUploader.begin());
     ASSERT_EQ(registered_secrets.size(), 3u);

@@ -6,15 +6,15 @@
  */
 
 /// @file test_ota_deferral_and_mcp.cpp
-/// @brief Native unit tests for EchenonModule::shouldDeferOta() and echenon::mcp_schemas literals.
+/// @brief Native unit tests for SessionManager::shouldDeferOta() and echenon::mcp_schemas literals.
 
 #include <gtest/gtest.h>
 #include <ArduinoJson.h>
 #include <cmath>
 #include <limits>
 
-#include "echenon/EchenonModule.h"
-#include "echenon/SessionManager.h"
+#include "Calibration/CalibrationModule.hpp"
+#include "Session/SessionManager.hpp"
 #include "modules/MCPServer/MCPToolRegistry.hpp"
 #include "modules/MCPServer/MCPToolRegistry.cpp"
 
@@ -34,13 +34,13 @@ bool isSessionBusyForOta(echenon::SessionState state) {
 // =============================================================================
 
 TEST(OtaDeferralTest, SessionStatesControlDeferral) {
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(
         isSessionBusyForOta(echenon::SessionState::IDLE), 0.0f, 0));
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(
         isSessionBusyForOta(echenon::SessionState::ACTIVE), 0.0f, 0));
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(
         isSessionBusyForOta(echenon::SessionState::PAUSED), 0.0f, 0));
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(
         isSessionBusyForOta(echenon::SessionState::ENDED), 0.0f, 0));
 }
 
@@ -50,20 +50,20 @@ TEST(OtaDeferralTest, SessionStatesControlDeferral) {
 
 TEST(OtaDeferralTest, CadenceThresholdAndNonFiniteHandling) {
     // Positive cadence defers even when session is IDLE (e.g. during 5s auto-start delay)
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(false, 0.5f, 0));
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(false, 85.0f, 0));
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(false, 0.5f, 0));
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(false, 85.0f, 0));
 
     // Zero or negative cadence does not defer when session/uploads are idle
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(false, 0.0f, 0));
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(false, -0.0f, 0));
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(false, -5.0f, 0));
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(false, 0.0f, 0));
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(false, -0.0f, 0));
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(false, -5.0f, 0));
 
     // Non-finite cadence values must not falsely trigger deferral
     const float nanVal = std::numeric_limits<float>::quiet_NaN();
     const float infVal = std::numeric_limits<float>::infinity();
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(false, nanVal, 0));
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(false, infVal, 0));
-    EXPECT_FALSE(EchenonModule::shouldDeferOta(false, -infVal, 0));
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(false, nanVal, 0));
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(false, infVal, 0));
+    EXPECT_FALSE(echenon::SessionManager::shouldDeferOta(false, -infVal, 0));
 }
 
 // =============================================================================
@@ -71,9 +71,9 @@ TEST(OtaDeferralTest, CadenceThresholdAndNonFiniteHandling) {
 // =============================================================================
 
 TEST(OtaDeferralTest, PendingUploadsDeferOta) {
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(false, 0.0f, 1));
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(false, 0.0f, 4));
-    EXPECT_TRUE(EchenonModule::shouldDeferOta(true, 90.0f, 2));
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(false, 0.0f, 1));
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(false, 0.0f, 4));
+    EXPECT_TRUE(echenon::SessionManager::shouldDeferOta(true, 90.0f, 2));
 }
 
 // =============================================================================

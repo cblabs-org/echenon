@@ -8,16 +8,15 @@
 /// @file test_intervals_uploader.cpp
 /// @brief Native unit tests for IntervalsIcuUploader API-key auth, upload, and config.
 ///
-/// IntervalsIcuUploader.cpp symbols are provided via test_session_manager.o
-/// (SessionOverlay.cpp → #ifdef UNIT_TEST → IntervalsIcuUploader.cpp).
+/// IntervalsIcuUploader.cpp symbols are provided via test_session_manager.o.
 /// Redactor.cpp symbols are provided via test_strava_uploader.o.
 /// We only include headers here to avoid duplicate symbol errors.
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
-#include "echenon/StravaUploader.h"       // ISecretStore, IHttpClient, HttpResponse, InMemorySecretStore
-#include "echenon/IntervalsIcuUploader.h"
+#include "UploadCore/IUploader.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "Upload/IntervalsIcuUploader.hpp"
 
 #include <string>
 #include <vector>
@@ -270,10 +269,11 @@ TEST(IntervalsIcuUploaderTest, SetApiCredentialsPersistsAndRegistersWithRedactor
     IntervalsIcuUploader uploader(
         &secretStore,
         nullptr,
-        [&](const std::string& secret) -> bool {
-            registered_secrets.push_back(secret);
+        +[](const std::string& secret, void* ctx) -> bool {
+            static_cast<std::vector<std::string>*>(ctx)->push_back(secret);
             return true;
-        });
+        },
+        &registered_secrets);
 
     ASSERT_TRUE(uploader.setApiCredentials("secret_api_key_999", "i77"));
 
@@ -421,7 +421,7 @@ TEST(IntervalsIcuUploaderTest, RedactorSaturationWarning) {
     IntervalsIcuUploader uploader(
         &secretStore,
         nullptr,
-        [](const std::string& /*secret*/) -> bool { return false; }); // Always reject
+        [](const std::string& /*secret*/, void* /*ctx*/) -> bool { return false; }); // Always reject
 
     ASSERT_TRUE(uploader.setApiCredentials("rejected_key", "i99"));
     EXPECT_EQ(uploader.getRedactorWarningCount(), 1u);

@@ -10,10 +10,8 @@
 ///        eviction, and begin() scan functionality.
 
 #include <gtest/gtest.h>
-#include "echenon/RideStore.h"
-// NOTE: RideStore.cpp is unity-included by test_session_manager.cpp
-#include "echenon/RidePersistence.h"
-#include "echenon/RidePersistence.cpp"
+#include "RideExport/RideStore.hpp"
+#include "Session/RidePersistence.hpp"
 
 using namespace echenon;
 

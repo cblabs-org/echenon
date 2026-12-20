@@ -74,9 +74,6 @@
 ### [docseed-cd25b342] **Hardware Bug 2 — Optical HR Armband Transient `0 BPM` Drops & Cross-Core `millis()` Underflow (`src/echenon/HRMClient.cpp`, `src/echenon/FTMSServer.cpp`):**
 `invariant · kind: semantic · anchors: src/echenon/HRMClient.cpp, src/echenon/FTMSServer.cpp · source_doc: docs/measurements/phase3/C08-20261024-ftms-verification.md · evidence: doc:docs/measurements/phase3/C08-20261024-ftms-verification.md`
 
-### [docseed-d7ef19cf] **Guarded `extern` (`🟡 MECHANICAL` + `🟠 TRACED`):** `extern_global_state` flags `1` hit at [`src/echenon/FTMSServer.cpp:37`](../src/echenon/FTMSServer.cpp#L35-L38) (`extern uint32_t millis();`), strictly guarded by `#if !defined(ESP_PLATFORM)` / `#ifdef UNIT_TEST` for native builds.
-`invariant · kind: semantic · anchors: src/echenon/FTMSServer.cpp:37, src/echenon/FTMSServer.cpp · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
-
 ### [docseed-d892bab3] [`src/echenon/WahooUploader.h:50-59`](../src/echenon/WahooUploader.h#L50-L59) (`SecretRegistrarFn`, `MetadataSaveFn`, `RandomU32Fn`)
 `invariant · kind: semantic · anchors: src/echenon/WahooUploader.h:50-59, src/echenon/WahooUploader.h · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
 

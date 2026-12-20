@@ -8,25 +8,22 @@
 /// @file test_wahoo_uploader.cpp
 /// @brief Native unit tests for WahooUploader OAuth flows, token rotation, and UploadQueue progression.
 ///
-/// WahooUploader.cpp symbols are provided via test_session_manager.o
-/// (SessionOverlay.cpp -> #ifdef UNIT_TEST -> WahooUploader.cpp).
+/// WahooUploader.cpp symbols are provided via test_session_manager.o.
 /// IntervalsIcuUploader.cpp symbols are provided via test_session_manager.o.
 /// StravaUploader.cpp symbols are provided via test_strava_uploader.o.
 /// UploadQueue.cpp symbols are provided via test_upload_queue.o.
 /// Redactor.cpp symbols are provided via test_strava_uploader.o.
-/// RideStore.cpp symbols are provided via test_ride_persistence.o.
-/// TCXGenerator.cpp symbols are provided via test_tcx_generator.o.
 /// We ONLY include headers here to prevent duplicate symbol linker errors.
 
 #include <gtest/gtest.h>
 
-#include "echenon/IUploader.h"
-#include "echenon/IntervalsIcuUploader.h"
-#include "echenon/RideStore.h"
-#include "echenon/StravaUploader.h"
-#include "echenon/TCXGenerator.h"
-#include "echenon/UploadQueue.h"
-#include "echenon/WahooUploader.h"
+#include "UploadCore/IUploader.hpp"
+#include "Upload/IntervalsIcuUploader.hpp"
+#include "RideExport/RideStore.hpp"
+#include "UploadCore/UploadTransport.hpp"
+#include "RideExport/TCXGenerator.hpp"
+#include "Upload/UploadQueue.hpp"
+#include "Upload/WahooUploader.hpp"
 #include "lib/Redactor/Redactor.h"
 
 #include <algorithm>
@@ -245,11 +242,14 @@ TEST(WahooUploaderTest, BuildAuthorizeUrlAndValidateSingleUseStateNonce) {
 
     // Deterministic RNG for predictable 32-hex state check
     uint32_t counter = 0x11223344u;
-    uploader.setRandomGenerator([&counter]() -> uint32_t {
-        const uint32_t val = counter;
-        counter += 0x11111111u;
-        return val;
-    });
+    uploader.setRandomGenerator(
+        +[](void* ctx) -> uint32_t {
+            uint32_t* c = static_cast<uint32_t*>(ctx);
+            const uint32_t val = *c;
+            *c += 0x11111111u;
+            return val;
+        },
+        &counter);
 
     const std::string authUrl = uploader.buildAuthorizeUrl(
         "http://echenon.local/api/wahoo/callback", 1000u);
@@ -330,10 +330,13 @@ TEST(WahooUploaderTest, RotatedRefreshTokenPersistedFirstBeforeAccessTokenAndExp
     secretStore.clearLog();
 
     // Hook metadata persistence callback into spy secret store event log
-    uploader.setMetadataSaveCallback([&secretStore](uint32_t expires_at, const std::string& athlete) {
-        secretStore.events.push_back("meta:expires_at=" + std::to_string(expires_at) + ":" + athlete);
-        return true;
-    });
+    uploader.setMetadataSaveCallback(
+        +[](uint32_t expires_at, const std::string& athlete, void* ctx) -> bool {
+            static_cast<OrderedSpySecretStore*>(ctx)->events.push_back(
+                "meta:expires_at=" + std::to_string(expires_at) + ":" + athlete);
+            return true;
+        },
+        &secretStore);
 
     // Test 1: OAuth authorization code exchange persistence ordering
     httpClient.next_form_response = {
@@ -418,10 +421,12 @@ TEST(WahooUploaderTest, RefreshTokenWriteFailureAbortsImmediatelyWithoutOverwrit
     secretStore.fail_refresh_token_write = true;
 
     bool metadataCalled = false;
-    uploader.setMetadataSaveCallback([&metadataCalled](uint32_t, const std::string&) {
-        metadataCalled = true;
-        return true;
-    });
+    uploader.setMetadataSaveCallback(
+        +[](uint32_t, const std::string&, void* ctx) -> bool {
+            *static_cast<bool*>(ctx) = true;
+            return true;
+        },
+        &metadataCalled);
 
     // Simulate rotated token response when NVS write for refresh_token fails
     httpClient.next_form_response = {
@@ -456,16 +461,19 @@ TEST(WahooUploaderTest, RegistersAllSecretsOnLoadSaveExchangeAndRefreshAndHandle
     OrderedSpySecretStore secretStore;
     MockWahooHttpClient  httpClient;
 
-    std::vector<std::string> registered_secrets;
-    bool registrar_return_value = true;
+    struct RegistrarSpy {
+        std::vector<std::string> registered_secrets;
+        bool return_value = true;
+    } spy;
+    auto& registered_secrets = spy.registered_secrets;
+    auto& registrar_return_value = spy.return_value;
+    auto spyFn = +[](const std::string& secret, void* ctx) -> bool {
+        auto* s = static_cast<RegistrarSpy*>(ctx);
+        s->registered_secrets.push_back(secret);
+        return s->return_value;
+    };
 
-    WahooUploader uploader(
-        &secretStore,
-        &httpClient,
-        [&](const std::string& secret) -> bool {
-            registered_secrets.push_back(secret);
-            return registrar_return_value;
-        });
+    WahooUploader uploader(&secretStore, &httpClient, spyFn, &spy);
 
     // 1. Saving BYOA client credentials registers client_secret
     ASSERT_TRUE(uploader.setClientCredentials("555", "my_wahoo_secret_1234"));
@@ -500,13 +508,7 @@ TEST(WahooUploaderTest, RegistersAllSecretsOnLoadSaveExchangeAndRefreshAndHandle
 
     // 4. Boot loadCredentials() registers all 3 stored secrets (client_secret, refresh_token, access_token)
     registered_secrets.clear();
-    WahooUploader bootUploader(
-        &secretStore,
-        &httpClient,
-        [&](const std::string& secret) -> bool {
-            registered_secrets.push_back(secret);
-            return registrar_return_value;
-        });
+    WahooUploader bootUploader(&secretStore, &httpClient, spyFn, &spy);
     bootUploader.setClientId("555");
     ASSERT_TRUE(bootUploader.begin());
     ASSERT_EQ(registered_secrets.size(), 3u);

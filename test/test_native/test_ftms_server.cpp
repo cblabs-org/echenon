@@ -6,18 +6,17 @@
  */
 
 #include <gtest/gtest.h>
-#include "echenon/FTMSData.h"
-#include "echenon/LevelMapping.h"
-#include "echenon/PowerEngine.h"
+#include "BleCodecs/FTMSData.hpp"
+#include "PowerModel/LevelMapping.hpp"
+#include "PowerModel/PowerEngine.hpp"
 #include <cmath>
 
 // FTMSServer lifecycle test dependencies — native test pattern: include .cpp directly
 // Native env has -I framework, so module paths must be prefixed with modules/
 #include "modules/EventBus/EventBus.hpp"
 #include "modules/EventBus/EventBus.cpp"
-#include "echenon/HREvents.h"
-#include "echenon/FTMSServer.h"
-#include "echenon/FTMSServer.cpp"
+#include "BleCodecs/HREvents.hpp"
+#include "Ble/FTMSServer.hpp"
 
 using namespace echenon;
 

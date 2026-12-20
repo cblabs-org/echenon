@@ -8,7 +8,7 @@
 #include <gtest/gtest.h>
 #include <vector>
 #include <cstdint>
-#include "echenon/SignalLogic.h"
+#include "SignalMath/SignalLogic.hpp"
 
 using namespace echenon;
 
