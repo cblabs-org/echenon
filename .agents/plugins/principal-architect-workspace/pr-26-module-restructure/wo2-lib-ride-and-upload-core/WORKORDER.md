@@ -153,4 +153,22 @@ Move `RideStore` and `TCXGenerator` into `lib/RideExport/` (making `RideStore.cp
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Branch:** `pr-26-module-restructure/wo2-lib-ride-and-upload-core`
+- **Verified Commit SHA:** `c0ad85714e28759278e3be0f55cf4132b91f232d` (receipt-verified commit; frontmatter `commit_sha` holds pre-commit HEAD `a8e68dd593740d6e239344c2dec7100c97e1613d` recorded by `pa wo verify`)
+- **Receipt ID:** `rcpt_dbf32a761780`
+- **Tree Hash:** `dbf32a761780a18898bbb01ac6d5ddbc437748e85972bb3ed6bedf3e0992341c`
+- **Verification:** `pio test -e native --verbose` -> **PASSED (281 test cases: 281 succeeded in 00:00:07.342, 0 failures, 0 errors)**
+- **Library compilation:** Zero `library.json` files needed. PlatformIO LDF discovered and compiled `RideExport/RideStore.cpp` and `RideExport/TCXGenerator.cpp` directly (verified `RideStore.o` and `TCXGenerator.o` under `.pio/build/native/lib*/RideExport/`).
+- **Changes summary:**
+  - Moved `RideStore.{h->hpp,cpp}` and `TCXGenerator.{h->hpp,cpp}` into `lib/RideExport/`, guarded `<esp_heap_caps.h>` and `heap_caps_malloc`/`heap_caps_free` in `lib/RideExport/RideStore.cpp` with `#if defined(ESP_PLATFORM)` (using `std::malloc`/`std::free` on host).
+  - Moved `IUploader.h` -> `lib/UploadCore/IUploader.hpp` and created `lib/UploadCore/UploadTransport.hpp` with `ISecretStore`, `InMemorySecretStore`, `HttpResponse`, `MultipartUploadRequest`, `IHttpClient`, and `inline std::string assembleMultipartBody(...)` (standard C++ headers only: `<cstddef>`, `<cstdint>`, `<map>`, `<string>`, `<vector>`).
+  - Removed moved transport definitions (and unused `<map>`) from `src/echenon/StravaUploader.h`; delegated `StravaUploader::assembleMultipartBody` and `WahooUploader::assembleMultipartBody` to `echenon::assembleMultipartBody(req)`.
+  - Decoupled `src/echenon/IntervalsIcuUploader.h` and `src/echenon/WahooUploader.h` from `StravaUploader.h`, and cleared the stale `StravaUploader` comment in `src/echenon/IntervalsIcuUploader.cpp:362`.
+  - Added `RideExport` and `UploadCore` to `lib_deps` in both `[env:echenon_base]` and `[env:native]` in `platformio.ini`.
+  - Updated all `#include` paths in `src/` and `test/test_native/`, and removed `#include "echenon/RideStore.cpp"` from `test_session_manager.cpp` and `#include "echenon/TCXGenerator.cpp"` from `test_tcx_generator.cpp`.
+- **Purity & stale-ref checks:**
+  - `git grep -n 'echenon/\(RideStore\|TCXGenerator\|IUploader\)' src/ test/ lib/` -> empty.
+  - `git grep -n 'StravaUploader' src/echenon/IntervalsIcuUploader.* src/echenon/WahooUploader.*` -> empty.
+  - Zero forbidden files modified (`src/idf_component.yml`, `framework/**`, `hardware/**`, `web/**`, `tools/**`, `docs/**`, `CMakeLists.txt`).
+- **Tooling note:** Plain `mv` (no pre-staged `git mv` renames) allowed `~/.local/bin/pa wo verify WO-26.2` to succeed cleanly with exit code 0, stamping `rcpt_dbf32a761780` and committing `c0ad85714e28759278e3be0f55cf4132b91f232d` directly.
