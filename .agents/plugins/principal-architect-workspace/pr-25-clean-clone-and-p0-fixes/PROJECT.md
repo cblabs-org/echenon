@@ -29,7 +29,7 @@ charter:
   charter_hash: 020a12bea3d19cfdc73846daf3366954019d4af76a4695fc800c744a39161119
 status: STAGED_FOR_AUDIT
 approved_at: '2026-12-20T09:37:38.678090Z'
-github_pr: null
+github_pr: 8
 work_orders:
 - id: WO-25.1
   slug: wo1-portal-assets-and-tokens
