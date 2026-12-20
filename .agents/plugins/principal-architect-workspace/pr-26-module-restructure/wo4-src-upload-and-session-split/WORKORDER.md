@@ -222,4 +222,22 @@ Move Session, Upload, and Telemetry files into `src/Session/`, `src/Upload/`, an
 ## Completion Report
 <!-- Written by the Tier 3 Worker at task completion -->
 
-_Pending execution._
+- **Status:** `COMPLETED`
+- **Commit SHA (verified code commit):** `5bf023f6fc0db0c9ea80f23bcde48302ea0be613`
+- **Receipt ID:** `rcpt_88048399f8e3`
+- **Tree Hash:** `88048399f8e378b739e28240a89623e65050fcbd6b75490dc02419a6bcd53fe8`
+- **Verification:** `pio test -e native --verbose` — `281 test cases: 281 succeeded in 00:00:00.768` (0 failed, 0 errors; prior direct run `00:00:03.809`).
+- **Scope / Escalation:** Resolved `esc_4da13b15f1fe` (`test/test_native/test_tcx_generator.cpp` added in `62b29cc2788d3d815c6e1c666b5b4dfdc3b28d2a`).
+- **Summary:**
+  - Added shared `#if defined(ESP_PLATFORM)` uploader adapters `src/Upload/KeyManagerSecretStore.hpp/.cpp` and `src/Upload/EspUploaderHttpClient.hpp/.cpp` (`echenon::assembleMultipartBody(req)`, `FrameworkSecureClient::useDefaultCertBundle()`, zero `setInsecure()`, `postBinaryWithBasicAuth(...)`).
+  - Moved `UploadQueue`, `StravaUploader`, `IntervalsIcuUploader`, and `WahooUploader` to `src/Upload/*.hpp/.cpp`; replaced duplicated anonymous-namespace adapters and `s_esp*` globals with per-uploader `_keyManagerSecretStore("<prefix>.")` and `_espHttpClient` members; cast `IntervalsIcuUploader` to `EspUploaderHttpClient*`; preserved `HEX_DIGITS`.
+  - Moved `SessionManager` and `RidePersistence` to `src/Session/*.hpp/.cpp`.
+  - Moved `LiveFeed` to `src/Telemetry/LiveFeed.hpp/.cpp` inheriting `IWebContributor` with `formatLiveFeedJson()` outside `#ifndef UNIT_TEST`, `#ifdef UNIT_TEST` no-op `registerRoutes`/`registerTabs`, and moved `static PsychicWebSocketHandler wsHandler;`, `/ws/echenon/live`, `/echenon-dashboard.js`, and `echenon-dashboard_js.hpp` out of `EchenonModule.cpp` (without calling `app.registerModule(&echenonModule.liveFeed())`).
+  - Split `SessionOverlay` into `src/Session/SessionRoutes.hpp/.cpp` and `src/Upload/UploadRoutes.hpp/.cpp` (local 5-field `HttpResponse`, unconditional portal asset `.hpp` includes, single `/intervals_settings.js` & `/wahoo_settings.js`, `checkAuth` preserved except CSRF-validated callbacks) and deleted `src/echenon/SessionOverlay.h/.cpp`.
+  - Updated `src/Diagnostics/DiagnosticsRoutes.cpp`, `src/echenon/EchenonModule.h/.cpp`, `src/main.cpp`, and all 10 native test files (including `test_release_readiness.cpp` and `test_tcx_generator.cpp:15`).
+- **Invariants:**
+  - `git grep -n "SessionOverlay" src/ test/` -> empty
+  - `git grep -n '\.cpp"' src/` -> empty
+  - `git grep -n "StravaUploader" src/Upload/IntervalsIcuUploader.* src/Upload/WahooUploader.*` -> empty
+  - `s_esp` globals / `setInsecure()` calls / `__has_include("include/portal_assets/` / legacy `.h"` portal shims / `#undef HEX` -> all empty
+  - `git ls-files | sort -f | uniq -di | wc -l` -> `0`
