@@ -1565,8 +1565,10 @@ def build_v1_passive_tap_project():
     )
 
     # ---- J1 / J2: Molex SL 171971-0009 vertical shrouded headers (2.54 mm pitch) ----
-    sl_body = '(fp_rect (start -2.50 -2.55) (end 22.82 4.05) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
-    sl_pin1 = '(fp_circle (center -1.70 -2.00) (end -1.40 -2.00) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
+    # Latch faces -Y (UP, away from ESP32): Echelon crimped GND/BRN to Molex Circuit 1,
+    # so rotating 180 deg puts 1:RED on the left and 9:BRN on the right with the latch on top.
+    sl_body = '(fp_rect (start -2.50 -4.05) (end 22.82 2.55) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
+    sl_pin1 = '(fp_circle (center -1.70 -2.80) (end -1.40 -2.80) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
 
     def sl_pads(nets: List[str]) -> List[PadSpec]:
         return [
@@ -1851,7 +1853,7 @@ def build_v1_passive_tap_project():
         SilkText("REMOVE SW0 JUMPER BEFORE PLUGGING USB-C", 30.00, 61.40, "F.SilkS", 1.0, 0.15),
         SilkText("SW0 FITTED = BIKE +9V ON VIN", 30.00, 63.20, "F.SilkS", 0.80, 0.12),
         SilkText("1:BLK 2:ORG 3:RED", 13.50, 10.60, "F.SilkS", 0.80, 0.12),
-        SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 45.16, 11.25, "F.SilkS", 0.80, 0.12),
+        SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 45.16, 9.75, "F.SilkS", 0.80, 0.12),
         SilkText("CONSOLE", 66.00, ROW_CONSOLE, "F.SilkS", 0.80, 0.12),
         SilkText("BIKE", 66.00, ROW_BIKE, "F.SilkS", 0.80, 0.12),
         SilkText("ECHENON v1 r2 B.Cu (CARVERA AIR)", 28.78, n(0, 30.00)[1], "B.SilkS", 1.0, 0.15, mirror=True),
@@ -2525,44 +2527,45 @@ def build_v1_passive_tap_jlcpcb_project():
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
 
-    # Exact KiCad 10 official graphics for Molex SL 171971-0009 (1x09, 2.54 mm pitch, vertical)
+    # KiCad 10 graphics for Molex SL 171971-0009 flipped in Y so the latch faces -Y (UP, away from ESP32):
+    # Echelon crimped GND/BRN to Molex Circuit 1, so rotating 180 deg puts 1:RED on the left and 9:BRN on the right.
     sl_graphics = [
         '(fp_line (start -2.91 -2.96) (end -0.5 -2.96) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
         '(fp_line (start -2.91 -0.55) (end -2.91 -2.96) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start -2.61 -2.66) (end -2.61 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start -2.61 -0.13) (end -2.48 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start -2.61 1.68) (end -2.61 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start -2.61 2.66) (end 6.24 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start -2.48 -0.13) (end -2.48 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start -2.48 1.68) (end -2.61 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 6.24 2.66) (end 6.24 4.16) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 6.24 4.16) (end 14.08 4.16) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 14.08 2.66) (end 22.93 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 14.08 4.16) (end 14.08 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 22.8 -0.13) (end 22.93 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 22.8 1.68) (end 22.8 -0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 22.93 -2.66) (end -2.61 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 22.93 -0.13) (end 22.93 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 22.93 1.68) (end 22.8 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_line (start 22.93 2.66) (end 22.93 1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '(fp_rect (start -3 -3.05) (end 23.32 4.55) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
-        '(fp_line (start -2.5 -2.55) (end -2.5 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start -2.5 -0.24) (end -2.37 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start -2.5 1.79) (end -2.5 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start -2.5 2.55) (end 22.82 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start -2.37 -0.24) (end -2.37 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start -2.37 1.79) (end -2.5 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.61 2.66) (end -2.61 0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 0.13) (end -2.48 0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 -1.68) (end -2.61 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.61 -2.66) (end 6.24 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.48 0.13) (end -2.48 -1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start -2.48 -1.68) (end -2.61 -1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 6.24 -2.66) (end 6.24 -4.16) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 6.24 -4.16) (end 14.08 -4.16) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 14.08 -2.66) (end 22.93 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 14.08 -4.16) (end 14.08 -2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.8 0.13) (end 22.93 0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.8 -1.68) (end 22.8 0.13) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 2.66) (end -2.61 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 0.13) (end 22.93 2.66) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 -1.68) (end 22.8 -1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_line (start 22.93 -2.66) (end 22.93 -1.68) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        '(fp_rect (start -3 -4.55) (end 23.32 3.05) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+        '(fp_line (start -2.5 2.55) (end -2.5 0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.5 0.24) (end -2.37 0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.5 -1.79) (end -2.5 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.5 -2.55) (end 22.82 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.37 0.24) (end -2.37 -1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start -2.37 -1.79) (end -2.5 -1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
         '(fp_line (start 0 -1.842893) (end -0.5 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
         '(fp_line (start 0.5 -2.55) (end 0 -1.842893) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 6.35 2.55) (end 6.35 4.05) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 6.35 4.05) (end 13.97 4.05) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 13.97 4.05) (end 13.97 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 22.69 -0.24) (end 22.82 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 22.69 1.79) (end 22.69 -0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 22.82 -2.55) (end -2.5 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 22.82 -0.24) (end 22.82 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 22.82 1.79) (end 22.69 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
-        '(fp_line (start 22.82 2.55) (end 22.82 1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 6.35 -2.55) (end 6.35 -4.05) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 6.35 -4.05) (end 13.97 -4.05) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 13.97 -4.05) (end 13.97 -2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.69 0.24) (end 22.82 0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.69 -1.79) (end 22.69 0.24) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 2.55) (end -2.5 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 0.24) (end 22.82 2.55) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 -1.79) (end 22.69 -1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
+        '(fp_line (start 22.82 -2.55) (end 22.82 -1.79) (stroke (width 0.1) (type solid)) (layer "F.Fab"))',
     ]
 
     j1_nets = [
@@ -2966,7 +2969,7 @@ def build_v1_passive_tap_jlcpcb_project():
 
     silk_texts = [
         SilkText("1:BLK 2:ORG 3:RED", 13.50, 2.05, "F.SilkS", 0.58, 0.10),
-        SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 37.16, 2.70, "F.SilkS", 0.50, 0.09),
+        SilkText("1:RED 2:BLK 3:YEL 4:BLU 5:GRN 6:ORG 7:GRY 8:WHT 9:BRN", 37.16, 11.25, "F.SilkS", 0.50, 0.09),
         SilkText("USB", 6.50, 33.62, "F.SilkS", 0.62, 0.10, angle=90.0),
         SilkText("K", 39.15, 37.20, "F.SilkS", 0.80, 0.13),
         SilkText("REMOVE SW0 BEFORE USB-C", 30.00, 44.15, "F.SilkS", 0.72, 0.12),
