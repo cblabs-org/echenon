@@ -31,6 +31,9 @@
 ### [docseed-cc7ab5d2] **SDK config chain & Gate 3 `PROJECT_VER`.** The project-root `sdkconfig.defaults` holds the project-level defaults (including `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, PR-29 mbedTLS tuning with `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y`, and `CONFIG_ESP_TASK_WDT_PANIC=y`). The framework's `sync_sdkconfig.py` pre-script keeps it in step with the framework root file, as it does for the t...
 `failure-signature · kind: procedural · anchors: sdkconfig.defaults · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
+### [docseed-73ba7612] **`esp_app_desc_t.version` Stale on Incremental Build:** Boot logs showed `app_init: App version: 0.3.0-beta.5` in `esp_app_desc_t.version` because `pio_build` ran incrementally without recompiling `esp_app_desc.c` after `.pio/ota_project_ver.cmake` changed from `0.3.0-beta.5` → `0.3.0-beta.6`, even though the `Application` banner correctly printed `v0.3.0-beta.6` (`[inject_version] Detected...
+`gotcha · kind: semantic · anchors: .pio/ota_project_ver.cmake · source_doc: docs/measurements/phase3/evidence/pr27-hw-soak-v0.3.0-beta.6.md · evidence: doc:docs/measurements/phase3/evidence/pr27-hw-soak-v0.3.0-beta.6.md`
+
 ## Procedures / Recipes
 
 ### [docseed-1914be52] **Build wiring.** The PlatformIO env passes `-DBOARD_HEADER=\"hardware/ex3-waveshare-nano/board.h\"`, the target's partition table and the target's `sdkconfig.defaults` (§12.2).
