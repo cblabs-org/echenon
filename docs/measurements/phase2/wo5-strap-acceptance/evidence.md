@@ -2,7 +2,7 @@
 
 **Firmware:** `v0.1.0-dev.14`  
 **Board:** ESP32-S3 Waveshare Nano (`ex3-waveshare-nano`)  
-**Strap:** Echelon Beat HW901, `EBEAT-0014941`, BLE address `E7:A7:DC:1C:4C:AD` (RandomStatic)  
+**Strap:** Echelon Beat HW901, `EBEAT-XXXXXXX`, BLE address `E7:A7:DC:1C:4C:AD` (RandomStatic)  
 **Tablet:** Lenovo Tab P12 (available but unused — blocked before tablet tests)  
 **Date:** 2026-10-16  
 
@@ -87,7 +87,7 @@ The device scans and finds the Beat correctly:
 {
     "address": "E7:A7:DC:1C:4C:AD",
     "addressType": "RandomStatic",
-    "name": "EBEAT-0014941",
+    "name": "EBEAT-XXXXXXX",
     "rssi": -39,
     "connectable": false
 }
@@ -230,7 +230,7 @@ BLE config was modified during testing:
 **Firmware:** `v0.1.0-dev.15`  
 **Board:** ESP32-S3 Waveshare Nano (`ex3-waveshare-nano`)  
 **Framework:** submodule at `1e90ec68` (PR #296 — MAC byte-order fix)  
-**Strap:** Echelon Beat HW901, `EBEAT-0014941`, BLE address `E7:A7:DC:1C:4C:AD` (RandomStatic)  
+**Strap:** Echelon Beat HW901, `EBEAT-XXXXXXX`, BLE address `E7:A7:DC:1C:4C:AD` (RandomStatic)  
 **Tablet:** Lenovo Tab P12 running Echelon Fit app  
 **Date:** 2026-10-17  
 
@@ -258,7 +258,7 @@ Address `e7:a7:dc:1c:4c:ad` matches the stored address — no byte reversal. Con
 
 ### Test 2.2: BLE Portal — Scan and Pair HR Armband — PASS ✅
 
-- Portal scan found `EBEAT-0014941` at RSSI -91 dBm
+- Portal scan found `EBEAT-XXXXXXX` at RSSI -91 dBm
 - Pair click initiated connection; portal showed green dot "CONNECTED"
 - Serial: `0x2A37` HR Measurement characteristic subscribed (write to att_handle=25 status=0)
 - Serial: `Read Body Sensor Location: 0x04` (Hand)
@@ -289,7 +289,7 @@ Address `e7:a7:dc:1c:4c:ad` matches the stored address — no byte reversal. Con
 ### Test 2.5: Auto-Sleep and Reconnect — FAIL ❌ (F4)
 
 - Beat auto-sleep: confirmed. After armband removal, Beat sends BPM=0 for ~3 minutes, then disconnects. Serial: `HRMClient: Disconnected (reason: Other)` at t=1510s.
-- Armband placed back on skin: Beat LED flashing green (advertising). ESP32 scan finds `EBEAT-0014941` at RSSI -91.
+- Armband placed back on skin: Beat LED flashing green (advertising). ESP32 scan finds `EBEAT-XXXXXXX` at RSSI -91.
 - **Auto-reconnect did NOT fire.** The reconnect scheduler reported `phase: "Fast", suspended: false` but no connection attempt was made.
 - Root cause: `discovery: { active: true }` — the portal's discovery scan (triggered by a prior Pair click) persists and blocks the reconnect scheduler from executing its own scan-and-connect cycle. The BLE stack can only run one scan at a time.
 - Manual Pair via portal/API connects instantly, confirming the strap is available.

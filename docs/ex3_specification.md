@@ -2,8 +2,7 @@
 
 **A complete hardware reference for the Echelon EX-3 Smart Connect indoor bike internals.**
 
-*Based on first-hand teardown, multimeter measurements, and physical inspection.
-Source investigation: [echelon-teardown/conversation.md](echelon-teardown/conversation.md)*
+*Based on first-hand teardown, multimeter measurements, and physical inspection.*
 
 ---
 

@@ -4,7 +4,7 @@
 - **Date:** 2026-10-24
 - **Author:** Chief Architect (with Phase 3 Data Science & Regression Analysis)
 - **Primary Evidence:** [`docs/measurements/phase3/C07-20261024-power-regression-analysis.md`](measurements/phase3/C07-20261024-power-regression-analysis.md), [`docs/measurements/phase3/evidence/power_regression_analysis.xlsx`](measurements/phase3/evidence/power_regression_analysis.xlsx), [`docs/encoder-resistance-analysis.md`](encoder-resistance-analysis.md)
-- **Dataset:** `tmp/capture_grid_1776715255/power_grid.csv` ($32 \text{ levels} \times 10 \text{ cadences} = 320 \text{ points}$; $N = 317$ clean points after removing 3 verified single-frame ADB OCR read glitches)
+- **Dataset:** [`docs/measurements/phase3/evidence/sweep_20261024.csv`](measurements/phase3/evidence/sweep_20261024.csv) (also backed by [`tools/calibration-rig/ex3-default-power-table.csv`](../tools/calibration-rig/ex3-default-power-table.csv); $32 \text{ levels} \times 10 \text{ cadences} = 320 \text{ points}$; $N = 317$ clean points after removing 3 verified single-frame ADB OCR read glitches)
 - **Status:** **APPROVED ARCHITECTURE — Primary Power Calculation Engine for Echenon (`PowerEngine`)**
 
 ---
@@ -280,7 +280,7 @@ Based on the error budget decomposition in §4.3, we evaluate **five concrete al
 
 ## 6. Firmware Implementation Specification (`PowerEngine`)
 
-### 6.1 Mathematical Definition & Constants in C++ (`src/echenon/PowerEngine.h`)
+### 6.1 Mathematical Definition & Constants in C++ (`lib/PowerModel/PowerEngine.hpp`)
 
 `PowerEngine` evaluates the derived physical formula in `float` precision (ESP32-S3 single-precision hardware FPU + standard library `cosf`/`expf` executes in $< 3\text{ }\mu\text{s}$ per call at $2\text{ Hz}$):
 

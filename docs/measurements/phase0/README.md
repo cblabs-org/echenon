@@ -9,7 +9,7 @@ PR-01 exits when **every row has an Evidence file and a Result**. Either
 outcome of a measurement is acceptable; the result feeds DR-1.
 
 Audit codes (H-, S-, M-, B-, P-) refer to the
-[2026-09-23 Chief Architect audit](../../../.agents/skills/principal-architect-workspace/reviews/2026-09-23-chief-architect-audit.md).
+2026-09-23 Chief Architect audit.
 The Phase 0/1 pin map is SPEC §4.4.1 ([`../../../SPEC.md`](../../../SPEC.md));
 the bench equipment is in the
 [hardware build guide](../../hardware_specification.md) §2.1 and the bench

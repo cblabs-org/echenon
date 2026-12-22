@@ -150,7 +150,7 @@ Once initially flashed over USB-C, routine firmware updates do **not** require o
 | [**`docs/diagnostics.md`**](docs/diagnostics.md) | PSRAM ring-buffer `DiagnosticsModule` event types and `/api/echenon/events` REST API |
 | [**`docs/run-data-persistence.md`**](docs/run-data-persistence.md) | Optional LittleFS `.ride.gz` binary ride storage (`RidePersistence`) and CSV export routes |
 | [**`docs/use_case_analysis.md`**](docs/use_case_analysis.md) | Operating scenarios (`UC1`–`UC6`) across Echelon classes, Zwift/FTMS apps, and free rides |
-| [**`docs/upstream-ble-without-wifi-assessment.md`**](docs/upstream-ble-without-wifi-assessment.md) | Historical assessment & `#345` resolution record for offline-capable BLE without WiFi STA |
+| [**`docs/measurements/README.md`**](docs/measurements/README.md) | Empirical test provenance across Phases 0–4 & 7, including the 320-point power sweep dataset and hardware verification reports |
 | [**`CONTRIBUTING.md`**](CONTRIBUTING.md) | Issue reporting guidelines, secret-scrubbing checklist, build environments & developer workflow |
 | [**`CHANGELOG.md`**](CHANGELOG.md) | Release history and capability summary |
 | [**`LICENSE`**](LICENSE) | Apache License 2.0 and third-party MIT attribution notices |

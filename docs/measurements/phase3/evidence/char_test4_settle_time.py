@@ -7,15 +7,16 @@ after multi-level jumps from level 1 to levels 5, 15, 25.
 Polls pot ADC every 200ms after stepping, records when pot stabilizes
 (3 consecutive readings within 5 ADC counts).
 """
+import os
 import subprocess
 import json
 import time
 import csv
 import sys
 
-API = "http://192.168.1.100/api/echenon/rig"
-ADB = "/Users/mcneillm/Library/Android/sdk/platform-tools/adb"
-CSV_PATH = "/Users/mcneillm/Documents/Projects/Echenon/tmp/chartest4_settle_time.csv"
+API = os.environ.get("ECHENON_RIG_API", "http://echenon.local/api/echenon/rig")
+ADB = os.environ.get("ADB", "adb")
+CSV_PATH = os.environ.get("CSV_PATH", "chartest4_settle_time.csv")
 EDGES_PER_LEVEL = 8
 STEP_DELAY = 0.15  # seconds between edges
 POLL_INTERVAL = 0.2  # seconds between pot readings
@@ -116,7 +117,7 @@ print()
 # Version check
 sys_info = json.loads(
     subprocess.run(
-        ["curl", "-s", "http://192.168.1.100/api/system"],
+        ["curl", "-s", f"{API.rsplit('/api/', 1)[0]}/api/system"],
         capture_output=True, text=True, timeout=5
     ).stdout
 )

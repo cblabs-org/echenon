@@ -3,10 +3,10 @@
 > **SPEC reference:** [SPEC.md §13](../SPEC.md) (Diagnostics)
 >
 > **Source files:**
-> [`DiagnosticsModule.h`](../src/echenon/DiagnosticsModule.h),
-> [`DiagnosticsModule.cpp`](../src/echenon/DiagnosticsModule.cpp),
-> [`DiagnosticsRoutes.h`](../src/echenon/DiagnosticsRoutes.h),
-> [`DiagnosticsRoutes.cpp`](../src/echenon/DiagnosticsRoutes.cpp)
+> [`DiagnosticsModule.hpp`](../src/Diagnostics/DiagnosticsModule.hpp),
+> [`DiagnosticsModule.cpp`](../src/Diagnostics/DiagnosticsModule.cpp),
+> [`DiagnosticsRoutes.hpp`](../src/Diagnostics/DiagnosticsRoutes.hpp),
+> [`DiagnosticsRoutes.cpp`](../src/Diagnostics/DiagnosticsRoutes.cpp)
 
 ---
 

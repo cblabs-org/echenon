@@ -10,7 +10,7 @@
 > [!IMPORTANT]
 > **Scope Distinction — Bench Nano vs. Bike-Installed Board:**
 > This report covers the **bench test Nano (`80:65:99:A1:8E:90`, Setup AP offline mode, 60 s soak)** only.
-> The **bike-installed `ex3-waveshare-nano` (`3C:0F:02:DE:72:24`, LAN `192.168.20.186`)** remains on `0.3.0-beta.5` until the owner performs a signed OTA or USB flash. LAN HTTP/mDNS/OTA soak on the bike-installed board remains separate.
+> The **bike-installed `ex3-waveshare-nano` (`3C:0F:02:DE:72:24`, LAN `<device-lan-ip>`)** remains on `0.3.0-beta.5` until the owner performs a signed OTA or USB flash. LAN HTTP/mDNS/OTA soak on the bike-installed board remains separate.
 
 ---
 
@@ -75,4 +75,4 @@ I (61754) DataManager: Worker stack high water mark: 10604 B free (of 12288)
 - **Bench Verification Verdict:** **PASS** — `v0.3.0-beta.6` (`70fd884`, identical C++ code to `80d7826`) flashed cleanly with LittleFS, blessed via `OTAUpdateManager` (`Security version updated: 0 -> 1`), entered `State → RUNNING` offline (`#345`), advertised BLE `0x180D`/`0x1826`/`0x180A`, served Setup AP HTTP on `192.168.4.1:80`, registered 30 MCP tools (5 Echenon), and completed a 60 s soak with zero faults and flat heap (`8,329,571 B`, `dram=79,387 B`, `dram_min=46,740 B`).
 - **Separate Owner-Gated Release Steps:**
   1. Perform a clean build (`pio_clean` + `pio_build`) before cutting signed `v1.0.0` OTA binaries so `esp_app_desc_t.version` matches the release tag.
-  2. Validate LAN HTTP, `echenon.local` mDNS, and signed OTA upgrade on the bike-installed `ex3-waveshare-nano` (`3C:0F:02:DE:72:24`, `192.168.20.186`, currently running `0.3.0-beta.5`).
+  2. Validate LAN HTTP, `echenon.local` mDNS, and signed OTA upgrade on the bike-installed `ex3-waveshare-nano` (`3C:0F:02:DE:72:24`, `<device-lan-ip>`, currently running `0.3.0-beta.5`).

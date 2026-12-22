@@ -3,9 +3,9 @@
 > **SPEC reference:** [SPEC.md §14](../SPEC.md) (Run-Data Persistence)
 >
 > **Source files:**
-> [`RidePersistence.h`](../src/echenon/RidePersistence.h),
-> [`RidePersistence.cpp`](../src/echenon/RidePersistence.cpp),
-> [`RideStore.h`](../src/echenon/RideStore.h) (shared types)
+> [`RidePersistence.hpp`](../src/Session/RidePersistence.hpp),
+> [`RidePersistence.cpp`](../src/Session/RidePersistence.cpp),
+> [`RideStore.hpp`](../lib/RideExport/RideStore.hpp) (shared types)
 
 ---
 

@@ -39,7 +39,7 @@
 | Factory reset triggered | 16:12:34 | `status: factory-reset-complete` |
 | Device rebooted to AP mode | 16:12:35 | — |
 | WiFi reconfigured (STA mode) | ~16:14:30 | Serial: `State → RUNNING` |
-| BLE scan found Beat | 16:15:11 | `EBEAT-0014941, rssi: -86` |
+| BLE scan found Beat | 16:15:11 | `EBEAT-XXXXXXX, rssi: -86` |
 | Pair initiated | 16:15:19 | `status: pairing` |
 | **Beat connected** | 16:15:50 | `connected: true, phase: Idle, discovery.active: false` |
 | Beat removed from arm | ~16:15:30 | — |

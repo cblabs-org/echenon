@@ -3,7 +3,7 @@
 **Date:** 2026-10-11  
 **Board:** EX-3 on Waveshare ESP32-S3-Nano  
 **Firmware:** `v0.1.0-dev.6` on branch `signal-logger/wo4d-logger-fixes`  
-**Operator:** mcneillm  
+**Operator:** Bench operator  
 **IP:** 192.168.1.100 / echenon.local  
 
 ---
@@ -254,7 +254,7 @@ Full power cycle of the console with the signal logger capturing:
 
 | File | Rows | Description |
 |---|---|---|
-| [A13-power-on-capture.csv](./A13-power-on-capture.csv) | 36,000 | Full ride log across power cycle |
+| [A13-20261011-power-on-capture.csv](./A13-20261011-power-on-capture.csv) | 36,000 | Full ride log across power cycle |
 
 ---
 

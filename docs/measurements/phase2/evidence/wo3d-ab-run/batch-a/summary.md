@@ -27,7 +27,7 @@
 
 ## Evidence Files
 - Attempts log: [`attempts.csv`](attempts.csv)
-- ESP32 serial (first half): [`esp32_serial_batch-a.log`](esp32_serial_batch-a.log)
-- ESP32 serial (second half): [`esp32_serial_batch-a-cont.log`](esp32_serial_batch-a-cont.log)
+- ESP32 serial (first half): `raw/esp32_serial_batch-a.log` (gitignored)
+- ESP32 serial (second half): `raw/esp32_serial_batch-a-cont.log` (gitignored)
 - ESP32 events (first half): [`esp32_events_batch-a.csv`](esp32_events_batch-a.csv)
 - ESP32 events (second half): [`esp32_events_batch-a-cont.csv`](esp32_events_batch-a-cont.csv)

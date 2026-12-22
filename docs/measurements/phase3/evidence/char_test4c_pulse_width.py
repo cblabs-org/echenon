@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Test 4c fixed: Pulse width at 25ms, 50ms, 75ms with proper HOME."""
-import subprocess, json, time, re
+import os, subprocess, json, time, re
 
-API = "http://192.168.1.100/api/echenon/rig"
-ADB = "/Users/mcneillm/Library/Android/sdk/platform-tools/adb"
+API = os.environ.get("ECHENON_RIG_API", "http://echenon.local/api/echenon/rig")
+ADB = os.environ.get("ADB", "adb")
 
 def cmd(c, timeout=15):
     r = subprocess.run(["curl","-s","-X","POST",f"{API}/command","-H","Content-Type: text/plain","-d",c], capture_output=True, text=True, timeout=timeout)

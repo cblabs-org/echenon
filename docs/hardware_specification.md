@@ -8,8 +8,8 @@ from a bench logger on USB power to a permanent board in the console.*
 
 *For stock EX-3 hardware details (teardown), see
 [`ex3_specification.md`](ex3_specification.md).
-For development strategy and firmware, see
-[`implementation-strategy.md`](implementation-strategy.md).
+For empirical test provenance across Phases 0–4 & 7, see
+[`measurements/README.md`](measurements/README.md).
 The authoritative pin maps are SPEC §4.4.1 (Phase 0/1) and §4.4.2 (Phase 3+:
 v1 rows frozen at DR-1, v2 rows provisional until DR-2) ([`../SPEC.md`](../SPEC.md)); the
 Phase 0 exit checklist is the Phase 0 register,
@@ -487,8 +487,8 @@ resistors, ~£0.10.
 > Sampling: the PR-01 SignalLogger uses the ESP-IDF **ADC continuous (DMA)**
 > driver on all ten ADC1 channels — a decimated ride log (min/mean/max at
 > 10–20 Hz plus a µs-timestamped event log) and triggered 1–5 kHz burst
-> captures. See [`implementation-strategy.md`](implementation-strategy.md)
-> Phase 0. **DR-1 (v1):** the motor-sense taps are sampled as ADC1 analog at
+> captures (see [`SPEC.md`](../SPEC.md) §13 and
+> [`measurements/phase0/README.md`](measurements/phase0/README.md)). **DR-1 (v1):** the motor-sense taps are sampled as ADC1 analog at
 > ≥ 1 kHz for monitoring only; no clamp diodes are needed (worst single-ended
 > excursion −0.14 V at the wire, A01-20261012).
 

@@ -78,8 +78,8 @@ Related documents:
   [`docs/hardware_specification.md`](docs/hardware_specification.md)
 - Standalone v1 Passive Tap Board builder guide:
   [`docs/beta-build-guide.md`](docs/beta-build-guide.md)
-- Development rationale:
-  [`docs/implementation-strategy.md`](docs/implementation-strategy.md)
+- Empirical test provenance (Phases 0–4 & 7):
+  [`docs/measurements/README.md`](docs/measurements/README.md)
 - Operating scenarios UC1–UC6:
   [`docs/use_case_analysis.md`](docs/use_case_analysis.md)
 - Phase 0 measurement register:
@@ -1800,9 +1800,7 @@ energy expended.
 
 **Primary tested device:** Echelon Beat Advanced Armband (model **HW901**,
 OEM Shenzhen GWSTAI, BLE company `0x0F05`, FCC ID `2AWD4HW901`). It advertises
-as `EBEAT-NNNNNNN`. See
-[`docs/echelon-beat-ble-validation.md`](docs/echelon-beat-ble-validation.md)
-for the full GATT dump and comparative test results.
+as `EBEAT-NNNNNNN`. Verified GATT properties from hardware bench testing:
 
 | Beat characteristic | Value | Firmware impact |
 |---|---|---|
@@ -3100,12 +3098,11 @@ Echenon/
 ├── docs/
 │   ├── ex3_specification.md             EX-3 stock hardware reference
 │   ├── hardware_specification.md        Phase-by-phase circuit build guide
-│   ├── implementation-strategy.md       Development rationale
 │   ├── use_case_analysis.md             Use cases UC1–UC6
 │   ├── diagnostics.md                   DiagnosticsModule developer guide (PR-14)
 │   ├── run-data-persistence.md          Run-data persistence developer guide (PR-14)
-│   ├── measurements/phase0/README.md    Phase 0 register and evidence
-│   └── echelon-teardown/                Teardown photos and notes
+│   ├── measurements/                    Empirical test provenance (Phases 0–4 & 7)
+│   └── echelon-teardown/attachments/    EX-3 teardown photos
 ├── hardware/
 │   └── ex3-waveshare-nano/              Target: EX-3 on Waveshare S3-Nano
 │       ├── board.h                      Pin map, HAS_* bike signals, identity

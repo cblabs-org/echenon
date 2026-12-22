@@ -3,10 +3,10 @@
 
 Tests the console's encoder buffer capacity at maximum edge rate.
 """
-import subprocess, json, time, re
+import os, subprocess, json, time, re
 
-API = "http://192.168.1.100/api/echenon/rig"
-ADB = "/Users/mcneillm/Library/Android/sdk/platform-tools/adb"
+API = os.environ.get("ECHENON_RIG_API", "http://echenon.local/api/echenon/rig")
+ADB = os.environ.get("ADB", "adb")
 EDGES_PER_LEVEL = 8
 
 def cmd(c):

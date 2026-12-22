@@ -3,7 +3,7 @@
 **Date:** 2026-10-03  
 **Board:** EX-3 on Waveshare ESP32-S3-Nano  
 **Firmware:** `v0.1.0-dev.4` on branch `fix/adc-gpio-conflict`  
-**Operator:** mcneillm  
+**Operator:** Bench operator  
 **IP:** 192.168.1.100 (WiFi: <REDACTED_SSID>)
 
 ---

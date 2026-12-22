@@ -1,6 +1,6 @@
 # WO3d: BLE A/B/A′ Coexistence Experiment — Systematic Debugging Report
 
-> Investigation following the [systematic-debugging](/.agents/skills/systematic-debugging/) protocol.
+> Investigation following the systematic-debugging protocol.
 > All four phases completed. Root cause of the original hypothesis (H-COEX) **eliminated**.
 
 ---
@@ -36,8 +36,8 @@ drives 50 connection attempts per batch via ADB, monitoring Android logcat for
 
 The failure predates the current work. It was first observed during early PR-03
 (HR Relay) integration testing on 2026-10-12 (see
-[A12 pairing notes](A12-20261012-esp32-hr-pairing.md)). The WO3b investigation
-paper ([BLE-0x3e-debug-2026-10-13.md](BLE-0x3e-debug-2026-10-13.md)) documents
+[A12 pairing notes](../../A12-20261012-esp32-hr-pairing.md)). The WO3b investigation
+paper ([BLE-0x3e-debug-2026-10-13.md](../../BLE-0x3e-debug-2026-10-13.md)) documents
 the full prior investigation. No firmware changes were made between the start of
 the investigation and the A/B/A′ experiment.
 
@@ -309,7 +309,7 @@ All evidence committed on branch `hr-relay/wo3d-ble-ab-run`.
 | WO3b investigation paper | [BLE-0x3e-debug-2026-10-13.md](../../BLE-0x3e-debug-2026-10-13.md) |
 | T6′ HCI cross-correlation | [evidence/t6-prime-2026-10-14/ANALYSIS.md](../t6-prime-2026-10-14/ANALYSIS.md) |
 | A12 initial pairing notes | [A12-20261012-esp32-hr-pairing.md](../../A12-20261012-esp32-hr-pairing.md) |
-| WO3d Workorder | [WORKORDER.md](../../../../.agents/skills/principal-architect-workspace/pr-03-hr-relay/wo3d-ble-ab-run/WORKORDER.md) |
+| WO3d Workorder | `WO3d WORKORDER.md` |
 
 ### Test apparatus
 

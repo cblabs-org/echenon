@@ -118,7 +118,7 @@ To add a new data sink (e.g. "Wahoo Cloud"), follow these steps:
 
 ### 3.1 Implement `IUploader`
 
-Create `src/echenon/WahooUploader.h` and `.cpp`:
+Create `src/Upload/WahooUploader.hpp` and `.cpp`:
 
 ```cpp
 class WahooUploader : public IUploader, public IConfigurable {
@@ -343,8 +343,8 @@ Each sink follows the same REST route pattern:
         {
           "service_id": "strava",
           "status": "completed",
-          "remote_id": "20757005151",
-          "remote_url": "https://www.strava.com/activities/20757005151",
+          "remote_id": "1234567890",
+          "remote_url": "https://www.strava.com/activities/1234567890",
           "error": null
         },
         {
