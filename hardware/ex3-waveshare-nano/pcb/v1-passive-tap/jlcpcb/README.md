@@ -2,8 +2,8 @@
 
 2-layer FR-4 (`1.6 mm`, `F.Cu` + solid thermal-relieved `B.Cu` `GND` plane) **Hybrid SMD Carrier** implementing the identical DR-1 frozen v1 circuit. JLCPCB factory-populates all **18 SMD passives + Schottky diode** using **100% \$0-setup JLCPCB Basic Parts**, leaving only the through-hole headers/sockets (`J1–J4`, `SW0`, `U1` socket) for quick bench soldering.
 
-> [!IMPORTANT]
-> **Layout Status (r2 — ready to order):** Compact `60 × 48 mm` (`28.8 cm²`) layout matching the exact purchased Mouser order `41468570` through-hole parts: **Molex SL `171971-0009`** (`J1/J2`), **JST XA `B03B-XASK-1(LF)(SN)`** (`J3/J4`, exact `2.50 mm` pitch), **Harwin `M20-9990246` + `M7567-05`** (`SW0`, `2.54 mm` jumper), and **Samtec `SSW-115-01-F-S`** (`U1` socket strips). Old `SR1–SR3` zip-tie holes are removed because the shrouded headers positively latch.
+> [!WARNING]
+> **Build Status (`r2` — KiCad Design Only, Not Yet Physically Ordered or Tested):** This `60 × 48 mm` (`28.8 cm²`) layout passes KiCad 10 ERC/DRC and implements the identical ride-proven DR-1 v1 circuit, with footprints sized for Mouser order `41468570` through-hole parts (**Molex SL `171971-0009`**, **JST XA `B03B-XASK-1(LF)(SN)`** at `2.50 mm` pitch, **Harwin `M20-9990246` + `M7567-05`**, and **Samtec `SSW-115-01-F-S`**). However, **no physical JLCPCB boards have been ordered or bike-tested yet**. Review the KiCad layout and 3D/BOM/CPL previews carefully before placing an order, or wait for physical verification.
 
 - **Circuit, pin map, schematics & pre-power multimeter checks:** [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md)
 - **Console jumper cables (shared by all v1 builds):** [../README.md §3](../README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)

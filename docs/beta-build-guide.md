@@ -41,9 +41,9 @@ Pick whichever fabrication method matches your setup — all three build the exa
 
 | Build Option | Guide & Fabrication Files | Per-Board BOM | Status |
 |---|---|---|---|
-| **JLCPCB 2-Layer SMD PCBA** | [`pcb/v1-passive-tap/jlcpcb/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/BOM.md) | **r2** (`60 × 48 mm`, 18 Basic SMDs + Molex SL & JST XA footprints, ready to order) |
-| **Carvera Air CNC (`B.Cu`)** | [`pcb/v1-passive-tap/carvera/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) *(mill [`calibration-test/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/calibration-test/README.md) first)* | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/BOM.md) | **r2** (`76 × 68 mm`, Molex SL + JST XA shrouded headers) |
-| **Breadboard / Stripboard** | [`pcb/v1-passive-tap/breadboard-stripboard/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/BOM.md) | Legacy hand-wired prototype |
+| **Breadboard / Stripboard** | [`pcb/v1-passive-tap/breadboard-stripboard/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/BOM.md) | **Ride-proven** (`70 × 50 mm` hand-wired prototype installed and ride-tested on the EX-3) |
+| **Carvera Air CNC (`B.Cu`)** | [`pcb/v1-passive-tap/carvera/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) *(mill [`calibration-test/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/calibration-test/README.md) first)* | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/BOM.md) | **In fabrication / bench testing** (`r2`, `76 × 68 mm`, Molex SL + JST XA shrouded headers) |
+| **JLCPCB 2-Layer SMD PCBA** | [`pcb/v1-passive-tap/jlcpcb/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/BOM.md) | **KiCad design — not yet ordered or physically tested** (`r2`, `60 × 48 mm`, 18 Basic SMDs + Molex SL & JST XA footprints; ERC/DRC clean) |
 
 **Shared v1 hardware docs:**
 - **Canonical Circuit Design, Pin Map, Schematics & Known v1 Limitations:** [`pcb/v1-passive-tap/CIRCUIT_DESIGN.md`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md) (includes teardown connector photos, complete `J1–J4` wire-colour tables, Mermaid & ASCII schematics, and printable KiCad PDF links)
@@ -68,20 +68,27 @@ Complete all four steps in **[`pcb/v1-passive-tap/CIRCUIT_DESIGN.md §4`](../har
 ## 3. Initial USB-C Flash, WiFi Onboarding, Calibration & Wireless OTA
 
 > [!TIP]
-> **Initial Flash vs Routine Wireless OTA (`WITH_OTA` Enabled):** Use **USB-C with `SW0` in `USB / VIN-OFF`** for the initial firmware + LittleFS (`uploadfs`) flash and bench recovery. Once installed in the console housing, routine firmware updates run wirelessly over **signed HTTPS Pull-OTA** or **Dedicated OTA Maintenance Boot portal upload** (`http://echenon.local` → **System** tab) — no need to reopen the console or unplug bike power.
+> **Initial Flash vs Routine Wireless OTA (`WITH_OTA` Enabled):** All web portal and `/ride` PWA assets are compiled directly into the firmware binary (PROGMEM) — no separate LittleFS (`uploadfs`) upload is needed; LittleFS auto-formats on first boot for ride storage and checkpoints. Use **USB-C with `SW0` in `USB / VIN-OFF`** for the initial flash and bench recovery. Once installed in the console housing, routine firmware updates run wirelessly over **signed HTTPS Pull-OTA** or **Dedicated OTA Maintenance Boot portal upload** (`http://echenon.local` → **System** tab) — no need to reopen the console or unplug bike power.
 
-### 3.1 Flash Firmware & LittleFS Web Portal Over USB-C
+### 3.1 Flash Firmware Over USB-C
 
 1. **Confirm `SW0` is in the `USB / VIN-OFF` position** (or the board is completely unplugged from the bike harness).
 2. Seat the **Waveshare ESP32-S3-Nano (`U1`)** into the `J5` female headers, carefully matching the USB-C end and silkscreen labels (`VIN`, `GND`, `A0`–`A3`, `D2`–`D7`).
 3. Connect `U1` to your computer via a data-capable USB-C cable.
-4. From the repository root, build and upload both the **application firmware** and the **LittleFS web portal image** for the `ex3-waveshare-nano` target:
-   - Using PlatformIO (or the PlatformIO IDE / MCP `upload_firmware` tool):
+4. Flash using **either** a prebuilt factory binary (fastest — no PlatformIO needed) **or** by building from source:
+   - **Option A — Prebuilt Factory Binary (Browser WebSerial or `esptool`):**
+     Download `firmware-ex3-waveshare-nano.factory.bin` (which bundles the ESP32-S3 bootloader, custom 16 MB dual-OTA partition table, `otadata`, and application firmware) from [GitHub Releases](https://github.com/cblabs-org/echenon/releases). *(Note: the smaller `firmware-ex3-waveshare-nano.bin` release asset is the app-only OTA image for boards already running Echenon's partition table — brand-new boards require `.factory.bin` flashed at offset `0x0`.)*
+     - **In your browser (Chrome or Edge, no CLI install):** Open [Espressif ESPTool-JS](https://espressif.github.io/esptool-js/) (or [Adafruit WebSerial ESPTool](https://adafruit.github.io/Adafruit_WebSerial_ESPTool/)), click **Connect**, select your ESP32-S3 USB port, set **Flash Address** to `0x0`, choose `firmware-ex3-waveshare-nano.factory.bin`, and click **Program**.
+     - **Or via `esptool` CLI:**
+       ```bash
+       esptool --chip esp32s3 --port <SERIAL_PORT> --baud 460800 write_flash -z 0x0 firmware-ex3-waveshare-nano.factory.bin
+       ```
+   - **Option B — Build & Flash from Source (PlatformIO):**
+     From the repository root (cloned with `--recurse-submodules`), build and upload for the `ex3-waveshare-nano` target:
      ```bash
      pio run -e ex3-waveshare-nano -t upload
-     pio run -e ex3-waveshare-nano -t uploadfs
      ```
-   - *(Optional)* If the board does not enter bootloader mode automatically on first flash, hold the onboard **`B` (BOOT / GPIO 0)** button while tapping **`R` (RST)**, release `B`, run the upload, and press `R` once complete.
+   - *(Optional)* If the board does not enter bootloader mode automatically on first flash, hold the onboard **`B` (BOOT / GPIO 0)** button while tapping **`R` (RST)**, release `B`, run the flash, and press `R` once complete.
 
 ### 3.2 Captive Portal WiFi Onboarding & Portal Authentication
 
@@ -117,5 +124,5 @@ Echenon enables production signed OTA (`WITH_OTA`, `SECURITY_VERSION=1`, `CONFIG
 
 - **Signed HTTPS Pull-OTA:** By default, Echenon checks `https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json` daily at `03:00` (`autoCheck = true`, `checkOnBoot = false`), deferring automatically if a ride session is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending (`#226`). You can also trigger an on-demand check and install from **`http://echenon.local` → System**.
 - **Manual Portal Upload (Dedicated OTA Maintenance Boot):** To flash a locally signed build over Wi-Fi, click **Upload Firmware** on the **System** tab (`POST /api/ota {"action":"prepareUpload"}`). Echenon reboots into `BootMode::OtaMaintenance` (BLE disabled, `+93 KB` internal DRAM headroom, `120 s` upload window) and requires both `firmware-ex3-waveshare-nano.bin` and its RSA-2048 `.sig` file. Unsigned or corrupted images fail closed (`400`/`403`) and auto-return to normal operation; newly flashed images are blessed (`markAppValid()`) strictly on a healthy `BootMode::Normal` boot and can be reverted via verified rollback (`confirm: "ROLLBACK"`).
-- **USB-C Recovery:** Keep `SW0` and the USB-C port accessible if you ever need to re-flash LittleFS (`pio run -e ex3-waveshare-nano -t uploadfs`) or recover a board on the bench — always set `SW0` to **USB / `VIN-OFF`** before attaching USB-C.
+- **USB-C Recovery:** Keep `SW0` and the USB-C port accessible if you ever need to erase flash or recover a board on the bench — always set `SW0` to **USB / `VIN-OFF`** before attaching USB-C.
 - **Maintainer RSA-2048 Signing (`deploy_release.py`):** Clean-build the tagged firmware (`pio run -e ex3-waveshare-nano -t clean && pio run -e ex3-waveshare-nano`), clear stale assets in `./release/`, and publish signed artifacts with `framework/scripts/deploy_release.py --local --private-key private_key.pem --boards ex3-waveshare-nano --repo cblabs-org/echenon` (matching public key in `include/publicKey.hpp`). Pass `--passphrase-env <VAR>` for non-interactive key-manager signing, or omit it for an interactive OpenSSL prompt. After pushing `manifest.json` to `main`, allow up to `300 s` for `raw.githubusercontent.com` Fastly CDN propagation before triggering an OTA check. Track 3 end-to-end OTA evidence is recorded in [`measurements/phase3/evidence/pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md).

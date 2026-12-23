@@ -2,6 +2,9 @@
 
 **100% single-sided bottom-copper (`B.Cu`)** through-hole KiCad 10 layout for the **Makera Carvera Air**, laid out around the purchased bench-finish parts (Mouser order `41468570`). Zero copper via rivets, zero double-sided board flips, and zero parts soldered beneath the Nano module.
 
+> [!NOTE]
+> **Build Status (`r2` — In Active Fabrication / Bench Testing):** Implements the identical DR-1 circuit as the ride-proven hand-wired prototype, currently undergoing Carvera Air milling and physical fit/bench testing. Review the previews and test the calibration coupon below before committing a full board.
+
 > [!TIP]
 > **Mill the calibration coupon first:** [`calibration-test/`](calibration-test/README.md) (`34 × 23 mm`) verifies V-bit isolation depth and `T2 = 1.00 mm` unplated fits for the JST XA pins, `0.64 mm` square posts, and `1N5819` leads before you commit a full board.
 

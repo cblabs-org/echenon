@@ -1,0 +1,73 @@
+name: Beta Build / Ride Feedback
+description: Share hardware build notes, calibration curves, BLE app compatibility, or bug reports from your Echenon v1 build.
+title: "[Beta] "
+labels: ["beta-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing **Echenon**! Please include your bike, board build, and firmware details below so we can reproduce or compare notes quickly.
+
+        > **Hardware Safety Reminder:** Never connect bike `+9 V VIN` and computer `USB-C` at the same time — always set `SW0` to **USB / VIN-OFF** before plugging in USB-C.
+
+  - type: input
+    id: bike_model
+    attributes:
+      label: Bike Model & Console PCB Revision
+      description: Echelon Connect model, approximate year, and console PCB marking if known.
+      placeholder: "e.g., Echelon EX-3 (2022), S1001O-A03 console PCB"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: board_variant
+    attributes:
+      label: Hardware Build Variant
+      options:
+        - Breadboard / Stripboard (hand-wired)
+        - Carvera Air CNC (r2)
+        - JLCPCB 2-Layer SMD PCBA (r2)
+        - Prebuilt / Other
+    validations:
+      required: true
+
+  - type: input
+    id: firmware_version
+    attributes:
+      label: Firmware Version & Flashing Method
+      description: Version shown in portal System tab (or GET /api/system) and how it was flashed.
+      placeholder: "e.g., v0.3.0-beta.6 (Browser ESPTool-JS / esptool / PlatformIO / Pull-OTA)"
+    validations:
+      required: true
+
+  - type: input
+    id: apps_and_straps
+    attributes:
+      label: Connected Apps & Heart-Rate Strap (if applicable)
+      placeholder: "e.g., Xert EBC + Echelon Fit (iPadOS), Echelon Beat HW901, Strava + Intervals.icu"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened / Feedback
+      description: Describe your build experience, ride result, calibration endpoints (Level 1 / Level 32), or bug symptoms.
+      placeholder: "Include steps to reproduce if reporting an issue..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic Snapshot or Logs (Optional)
+      description: Output from portal Diagnostics tab (GET /api/echenon/events), calibration status, or 115200-baud USB-CDC serial log.
+      render: text
+
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: Privacy & Secret Scrubbing Checklist
+      options:
+        - label: I have scrubbed personal home Wi-Fi SSIDs, router BSSIDs (MAC addresses), and sensitive LAN hostnames/IPs.
+          required: true
+        - label: I have removed all portal passwords, auth cookies/tokens, Strava/Wahoo OAuth credentials, and Intervals.icu API keys.
+          required: true

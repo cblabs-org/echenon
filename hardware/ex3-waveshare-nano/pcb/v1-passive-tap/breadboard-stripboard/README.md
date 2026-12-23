@@ -1,6 +1,6 @@
 # v1 Passive Tap — Breadboard / Stripboard Prototype
 
-Legacy hand-wired prototype build of the Echenon v1 Passive Tap circuit. Kept as a reference for the original bench/stripboard build; future prototypes go straight from breadboard testing to the [Carvera Air CNC board](../carvera/README.md).
+**Ride-proven hand-wired prototype** of the Echenon v1 Passive Tap circuit. This is the physically built, console-installed build currently running live EX-3 rides while the [Carvera Air CNC board](../carvera/README.md) is in active fabrication/testing and the [JLCPCB SMD board](../jlcpcb/README.md) awaits its first test order.
 
 - **Circuit, pin map, schematics & pre-power multimeter checks:** [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md)
 - **Phase 0 breadboard observer rig:** [docs/hardware_specification.md §5](../../../../../docs/hardware_specification.md#5-phase-01--breadboard-observer-pr-01-pr-02)

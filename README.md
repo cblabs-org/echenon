@@ -75,21 +75,23 @@ We're inviting early **Echelon EX-3** owners to build, install, and ride-test th
 <p align="center">
   <img src="hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/previews/echenon_v1_passive_tap_jlcpcb_3d_top.png" alt="3D render of the Echenon v1 Passive Tap PCB" width="600" />
   <br />
-  <sub><em>The v1 Passive Tap JLCPCB 2-layer SMD board (60 × 48 mm) — designed to tuck neatly inside the EX-3 console shell.</em></sub>
+  <sub><em>3D render of the v1 Passive Tap JLCPCB 2-layer SMD design (60 × 48 mm, ERC/DRC-clean, awaiting first physical test order). Live ride screenshots above were captured on the ride-proven hand-wired prototype running the identical v1 circuit.</em></sub>
 </p>
 
 ### Three Ways to Build It
 
-| Option | Size | Best For | Guide |
-|---|---|---|---|
-| **JLCPCB 2-Layer SMD PCBA** | `60 × 48 mm` | Ordering compact, ready-to-assemble boards | [`pcb/v1-passive-tap/jlcpcb/`](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) |
-| **Carvera Air CNC** | `76 × 68 mm` | Milling your own single-sided board at home | [`pcb/v1-passive-tap/carvera/`](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) |
-| **Breadboard / Stripboard** | Perfboard | Hand-wired prototyping | [`pcb/v1-passive-tap/breadboard-stripboard/`](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/README.md) |
+All three options implement the exact same **DR-1 frozen v1 passive tap circuit**:
+
+| Option | Size | Current Status | Best For | Guide |
+|---|---|---|---|---|
+| **Breadboard / Stripboard** | `70 × 50 mm` | **Ride-proven** *(installed & tested on EX-3)* | Proven hand-wired build you can test today | [`pcb/v1-passive-tap/breadboard-stripboard/`](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/README.md) |
+| **Carvera Air CNC** | `76 × 68 mm` | **In fabrication / bench testing** | Milling your own single-sided board at home | [`pcb/v1-passive-tap/carvera/`](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) |
+| **JLCPCB 2-Layer SMD PCBA** | `60 × 48 mm` | **KiCad design — not yet ordered or physically tested** | Compact factory-populated SMD carrier *(review/test fab welcome)* | [`pcb/v1-passive-tap/jlcpcb/`](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) |
 
 ### From Box to First Ride in 4 Steps
 
 1. **Order or build your v1 Passive Tap board** and complete the pre-power checks.
-2. **Flash the firmware & web portal** to the Waveshare ESP32-S3-Nano over USB-C.
+2. **Flash the firmware** (the web portal & `/ride` PWA are built directly into the firmware binary) to the Waveshare ESP32-S3-Nano over USB-C.
 3. **Plug inline inside the EX-3 console housing** — zero cut factory wires.
 4. **Join your Wi-Fi, run the 4-point Calibration Wizard**, pair your heart-rate strap and apps, and ride!
 

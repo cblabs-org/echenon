@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GitHub Discussions (Beta Check-In, Q&A & Prebuilt Board Interest)
+    url: https://github.com/cblabs-org/echenon/discussions
+    about: Ask build questions, share EX-3 calibration curves, review PCB layouts, or register interest in a small prebuilt board batch.
