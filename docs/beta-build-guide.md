@@ -6,6 +6,16 @@ All v1 circuit details, schematics, pin maps, BOMs, and board fabrication packag
 
 ---
 
+> [!IMPORTANT]
+> ### 🛠️ Joining the v1 Beta Builder Programme
+>
+> We're looking for early **Echelon EX-3** owners to build, install, and ride-test the **v1 Passive Tap Board** (`ex3-waveshare-nano`).
+>
+> **Who should join the beta:**
+> - You own an **Echelon EX-3** (`ECHEX-3` / `S1001O-A03` console PCB) and want open Bluetooth FTMS telemetry, physics-calibrated power, single-strap heart-rate relay, and automatic cloud ride uploads while continuing to use the stock console and Echelon app.
+> - You're comfortable ordering or fabricating a small carrier board (via **JLCPCB 2-layer SMD PCBA**, **Carvera Air CNC**, or hand-wired **breadboard/stripboard**), crimping the inline console connectors, verifying continuity and voltages with a multimeter, and flashing an ESP32-S3 over USB-C using PlatformIO.
+> - You're willing to share structured ride feedback, calibration curves, and diagnostic logs via [GitHub Issues](../CONTRIBUTING.md).
+
 > [!CAUTION]
 > ### ⚡ CRITICAL POWER INTERLOCK (`SW0`): `+9 V VIN` OR `USB-C` — NEVER BOTH SIMULTANEOUSLY
 >
@@ -108,4 +118,4 @@ Echenon enables production signed OTA (`WITH_OTA`, `SECURITY_VERSION=1`, `CONFIG
 - **Signed HTTPS Pull-OTA:** By default, Echenon checks `https://raw.githubusercontent.com/cblabs-org/echenon/main/manifest.json` daily at `03:00` (`autoCheck = true`, `checkOnBoot = false`), deferring automatically if a ride session is `ACTIVE`/`PAUSED`, cadence is `> 0 RPM`, or cloud uploads are pending (`#226`). You can also trigger an on-demand check and install from **`http://echenon.local` → System**.
 - **Manual Portal Upload (Dedicated OTA Maintenance Boot):** To flash a locally signed build over Wi-Fi, click **Upload Firmware** on the **System** tab (`POST /api/ota {"action":"prepareUpload"}`). Echenon reboots into `BootMode::OtaMaintenance` (BLE disabled, `+93 KB` internal DRAM headroom, `120 s` upload window) and requires both `firmware-ex3-waveshare-nano.bin` and its RSA-2048 `.sig` file. Unsigned or corrupted images fail closed (`400`/`403`) and auto-return to normal operation; newly flashed images are blessed (`markAppValid()`) strictly on a healthy `BootMode::Normal` boot and can be reverted via verified rollback (`confirm: "ROLLBACK"`).
 - **USB-C Recovery:** Keep `SW0` and the USB-C port accessible if you ever need to re-flash LittleFS (`pio run -e ex3-waveshare-nano -t uploadfs`) or recover a board on the bench — always set `SW0` to **USB / `VIN-OFF`** before attaching USB-C.
-- **Maintainer RSA-2048 Signing (`deploy_release.py`):** Clean-build the tagged firmware (`pio run -e ex3-waveshare-nano -t clean && pio run -e ex3-waveshare-nano`), clear stale assets in `./release/`, and publish signed artifacts with `framework/scripts/deploy_release.py --local --private-key private_key.pem --boards ex3-waveshare-nano --repo cblabs-org/echenon` (matching public key in `include/publicKey.hpp`).
+- **Maintainer RSA-2048 Signing (`deploy_release.py`):** Clean-build the tagged firmware (`pio run -e ex3-waveshare-nano -t clean && pio run -e ex3-waveshare-nano`), clear stale assets in `./release/`, and publish signed artifacts with `framework/scripts/deploy_release.py --local --private-key private_key.pem --boards ex3-waveshare-nano --repo cblabs-org/echenon` (matching public key in `include/publicKey.hpp`). Pass `--passphrase-env <VAR>` for non-interactive key-manager signing, or omit it for an interactive OpenSSL prompt. After pushing `manifest.json` to `main`, allow up to `300 s` for `raw.githubusercontent.com` Fastly CDN propagation before triggering an OTA check. Track 3 end-to-end OTA evidence is recorded in [`measurements/phase3/evidence/pr23-ota-e2e-verification.md`](measurements/phase3/evidence/pr23-ota-e2e-verification.md).
