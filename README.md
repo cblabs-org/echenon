@@ -95,7 +95,11 @@ All three options implement the exact same **DR-1 frozen v1 passive tap circuit*
 3. **Plug inline inside the EX-3 console housing** — zero cut factory wires.
 4. **Join your Wi-Fi, run the 4-point Calibration Wizard**, pair your heart-rate strap and apps, and ride!
 
-👉 **Start here:** Read the [**v1 Beta Builder Guide (`docs/beta-build-guide.md`)**](docs/beta-build-guide.md) for beta expectations, the mandatory power-safety interlock checklist, full BOM, schematics, flashing instructions, calibration, and wireless OTA. Share feedback, calibration curves, and ride reports via [**`CONTRIBUTING.md`**](CONTRIBUTING.md).
+👉 **Start here:** Read the [**v1 Beta Builder Guide (`docs/beta-build-guide.md`)**](docs/beta-build-guide.md) for beta expectations, the mandatory power-safety interlock checklist, full BOM, schematics, flashing instructions, calibration, and wireless OTA.
+
+💬 **Join the beta & share feedback:**
+- **DIY builders & PCB/KiCad reviewers:** Check in, share calibration curves, or review the `r2` layouts in [**Discussion #11**](https://github.com/cblabs-org/echenon/discussions/11) (or file bug reports via [**`CONTRIBUTING.md`**](CONTRIBUTING.md)).
+- **Interested in a small prebuilt board batch?** Register non-binding interest before the first JLCPCB test order in [**Discussion #12**](https://github.com/cblabs-org/echenon/discussions/12).
 
 ---
 
