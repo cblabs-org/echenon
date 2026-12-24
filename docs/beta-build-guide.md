@@ -108,6 +108,10 @@ Complete all four steps in **[`pcb/v1-passive-tap/CIRCUIT_DESIGN.md §4`](../har
    - **Resistance Knob & Wiper (`GPIO 1, 8, 9`):** Turning the red handlebar knob causes the stock console to drive the motor (`GPIO 6 / 7` show brief `~0.73–0.74 V` divided pulses during drive) and the potentiometer wiper (`GPIO 1`) moves smoothly between **Level 1 (`~130 mV` / ~159 ADC counts)** and **Level 32 (`~1070 mV` / ~1321 ADC counts)**.
    - **Monitor Taps:** `GPIO 2` (`Yellow`) reads `~0 V`, `GPIO 3` (`Green`) reads `~1.66–1.67 V`, `GPIO 4` (`Grey`) reads `~0 V`, and `GPIO 10` (`Orange` encoder VCC) reads a steady `~3.3 V`.
 
+| Inline Bike Installation (Powered via `+9 V`) | Live `/ride` Cockpit & Portal Dashboard |
+|---|---|
+| <img src="assets/stripboard-installed-live.jpg" alt="Hand-wired Echenon v1 stripboard prototype plugged inline live into the EX-3 console with glowing ESP32-S3 LEDs" width="320" /> | <img src="assets/ride-and-portal-split.png" alt="Echenon dark-mode /ride PWA cockpit alongside the web portal dashboard" width="460" /> |
+
 ### 3.4 Running the 4-Point Calibration Wizard
 
 Because every EX-3 actuator cam and potentiometer exhibits slight mechanical offset tolerances, run the built-in **Calibration Wizard** before your first training ride:
@@ -117,6 +121,12 @@ Because every EX-3 actuator cam and potentiometer exhibits slight mechanical off
    - Turn the resistance knob all the way down to **minimum stop (Level 1)** until the console beeps/stops driving, then click **Record Level 1**.
    - Advance to the prompted intermediate checkpoints (e.g., **Level 10**, **Level 20**) and **maximum stop (Level 32)**, waiting for the motor to settle at each point before clicking **Record**.
 3. Click **Save Calibration**. Your calibration curve is persisted to NVS/LittleFS (`ConfigManager`) and immediately applied to `PowerEngine` for both the `/ride` dashboard and **BLE FTMS (`0x1826`)** broadcasts (Zwift, TrainerRoad, Xert EBC, Wahoo SYSTM).
+
+<p align="center">
+  <img src="assets/portal-calibration.png" alt="Echenon web portal System Level Mapping calibration wizard showing all 32 resistance levels calibrated" width="380" />
+  <br />
+  <sub><em>The <strong>System → Level Mapping</strong> tab after calibrating all 32 EX-3 resistance levels.</em></sub>
+</p>
 
 ### 3.5 Wireless OTA Updates & Maintainer Signing Workflow
 

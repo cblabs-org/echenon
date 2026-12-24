@@ -10,7 +10,17 @@
 
 ---
 
-## Perfboard / Stripboard Layout (`70 × 50 mm`)
+## Perfboard / Stripboard Build Photos & Layout (`70 × 50 mm`)
+
+| Completed Board & Full Pigtails | Installed Live on EX-3 |
+|---|---|
+| <img src="../../../../../docs/assets/stripboard-pigtails.jpg" alt="Hand-wired Echenon v1 stripboard prototype with full inline 9-pin and 3-pin console pigtails" width="360" /> | <img src="../../../../../docs/assets/stripboard-installed-live.jpg" alt="Echenon v1 stripboard prototype plugged inline live into the EX-3 console harnesses" width="340" /> |
+| <sub><em>Completed stripboard with full 9-pin and 3-pin inline console pigtails.</em></sub> | <sub><em>Running live inline on the EX-3 (powered from bike `+9 V`, zero cut wires).</em></sub> |
+
+| Routing Close-Up (`U1` Seated) | Pre-Power Stage (`U1` Unseated) |
+|---|---|
+| <img src="../../../../../docs/assets/stripboard-closeup.jpg" alt="Close-up of the hand-wired Echenon v1 stripboard prototype showing neat yellow and orange solid-core routing" width="380" /> | <img src="../../../../../docs/assets/stripboard-workbench.jpg" alt="Echenon v1 stripboard prototype on soldering mat with Waveshare ESP32-S3-Nano unseated for multimeter verification" width="380" /> |
+| <sub><em>Close-up of the solid-core signal routing, resistors, caps, and headers.</em></sub> | <sub><em>Board before seating <code>U1</code> — complete all multimeter checks in <code>CIRCUIT_DESIGN.md §4</code> at this stage.</em></sub> |
 
 ![Echenon v1 Passive Tap Board Layout](v1-passive-tap-layout.png)
 

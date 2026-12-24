@@ -58,7 +58,11 @@ Instead of rough lookup guesses, Echenon computes watts from first principles us
 ### Built-In Ride Cockpit (`/ride`) & Web Portal
 Open `http://echenon.local/ride` on a phone or tablet for a clean, dark-mode **installable PWA** designed for split-screen riding — showing live **RPM, Watts, km/h, BPM, Resistance Level, and elapsed time**, with auto-start, pause/resume/stop controls, and recent ride history. Visit `http://echenon.local` for the password-protected **web portal** covering calibration, Bluetooth pairing, connected apps, ride history, diagnostics, and firmware updates.
 
-<!-- TODO: Add fresh /ride PWA and portal dashboard screenshots once captured -->
+<p align="center">
+  <img src="docs/assets/ride-and-portal-split.png" alt="Echenon dark-mode /ride PWA cockpit alongside the web portal dashboard" width="96%" />
+  <br />
+  <sub><em>The dark-mode <code>/ride</code> PWA cockpit (left) and Echenon web portal dashboard (right) showing live telemetry, session controls, and Strava / Intervals.icu sync links.</em></sub>
+</p>
 
 ### Automatic Ride Recording & Cloud Sync
 Just start pedalling. Echenon starts recording automatically, saves periodic crash-recovery checkpoints in case the bike is unplugged mid-session, and pushes completed `.tcx.gz` activities automatically to **Strava**, **Intervals.icu**, and **Wahoo Cloud**. Optional on-device ride storage lets you keep a local archive with CSV and TCX downloads.
@@ -72,11 +76,10 @@ Once installed inside the console, routine firmware updates run right from your 
 
 We're inviting early **Echelon EX-3** owners to build, install, and ride-test the **v1 Passive Tap Board** (`~USD $25–$35` in parts, including the Waveshare ESP32-S3-Nano and inline connectors).
 
-<p align="center">
-  <img src="hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/previews/echenon_v1_passive_tap_jlcpcb_3d_top.png" alt="3D render of the Echenon v1 Passive Tap PCB" width="600" />
-  <br />
-  <sub><em>3D render of the v1 Passive Tap JLCPCB 2-layer SMD design (60 × 48 mm, ERC/DRC-clean, awaiting first physical test order). Live ride screenshots above were captured on the ride-proven hand-wired prototype running the identical v1 circuit.</em></sub>
-</p>
+| Ride-Proven Board & Pigtails | Plugged Inline Live on EX-3 | Compact JLCPCB SMD Design (WIP) |
+|---|---|---|
+| <img src="docs/assets/stripboard-pigtails.jpg" alt="Hand-wired Echenon v1 stripboard prototype with full inline 9-pin and 3-pin console pigtails" width="320" /> | <img src="docs/assets/stripboard-installed-live.jpg" alt="Hand-wired Echenon v1 stripboard prototype plugged inline live into the Echelon EX-3 with glowing ESP32-S3 LEDs" width="320" /> | <img src="hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/previews/echenon_v1_passive_tap_jlcpcb_3d_top.png" alt="3D render of the Echenon v1 Passive Tap PCB" width="340" /> |
+| <sub><em>Hand-wired prototype with complete inline console pigtails ([close-up](docs/assets/stripboard-closeup.jpg)).</em></sub> | <sub><em>Running live inline on the EX-3 (zero cut factory wires).</em></sub> | <sub><em>60 × 48 mm JLCPCB 2-layer SMD design (ERC/DRC-clean, awaiting first test order).</em></sub> |
 
 ### Three Ways to Build It
 
