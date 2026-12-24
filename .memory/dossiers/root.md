@@ -17,6 +17,9 @@
 ### [docseed-1b315d53] **Upstream `release-audit-checks.sh` Exclusion Defect (Line 21):** [`.agents/skills/framework-expert/scripts/release-audit-checks.sh`](../.agents/skills/framework-expert/scripts/release-audit-checks.sh#L21) checks `$ROOT_DIR/esp32-app-foundation/.git` rather than Echenon's submodule path `$ROOT_DIR/framework/.git`. As a result, its raw JSON counts include upstream `framework/` hits unless manua...
 `invariant · kind: semantic · anchors: .agents/skills/framework-expert/scripts/release-audit-checks.sh · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
 
+### [docseed-1ca7a892] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`** / `v1.0.2-dev.3-1-g4513fcc6`, target commit for **`v1.0.2-beta.1`**, in `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`)...
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
+
 ### [docseed-1e01684a] **TLS + BLE Coexistence (`UploadQueue`):** Each outbound HTTPS call (`StravaUploader::refreshTokenIfNeeded`, `postUpload`, `pollUploadStatus`) is executed inside a single split stage on the background `DataCollector` FreeRTOS task (`Core 0`) while holding a stack-allocated `BLEManager::ScanInhibit` RAII guard (`#ifdef WITH_BLE`) so internal SRAM retains $> 40\text{ KB}$ headroom during `mbedTLS...
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
@@ -34,9 +37,6 @@
 
 ### [docseed-40500681] Confirm 1 Hz `<Trackpoint>` elements contain `<Time>`, `<DistanceMeters>`, `<Cadence>`, `<HeartRateBpm>` (when BLE HR connected), and `<Extensions><ns3:TPX><ns3:Speed>...</ns3:Speed><ns3:Watts>...</ns3:Watts></ns3:TPX></Extensions>`.
 `contract · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
-
-### [docseed-4e28160b] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`** `d003d8d814` in `PR-24`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap active-ride deferral veto (`#226`), Dedicated OTA Maintenan...
-`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-56371065] **Active Ride Ring Buffer (`RideStore::allocateBuffer()`):** Allocates `14,400 * sizeof(RideRecord) = 115,200 B` (`112.5 KB`, 4 hours at 1 Hz) in PSRAM via `heap_caps_malloc(..., MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)` on ESP32-S3, falling back to `3,600 * 8 = 28,800 B` (`28.1 KB`, 1 hour) in internal DRAM only if PSRAM is unavailable.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`

@@ -17,6 +17,9 @@
 ### [docseed-46e81ac4] [`sdkconfig.defaults:245-254`](../sdkconfig.defaults#L245-L254) and [`CMakeLists.txt:3-49`](../CMakeLists.txt#L3-L49) incorporate `WO-09.12` alignment with `cblabs-org/esp32-app-foundation#320`:
 `invariant · kind: semantic · anchors: sdkconfig.defaults:245-254, CMakeLists.txt:3-49, sdkconfig.defaults, CMakeLists.txt · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
 
+### [docseed-4e28160b] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`** `d003d8d814` in `PR-24`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap active-ride deferral veto (`#226`), Dedicated OTA Maintenan...
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
+
 ### [docseed-5c1d6641] **Power:** VIN **or** USB, never both (below). **Manual OTA** for routine updates (§8.5, PR-04a; for **`v0.3.0-beta.1`**, `WITH_OTA` is intentionally disabled in `platformio.ini` and beta updates are performed over **USB-C** with the mechanical `SW0` `VIN`/`USB-C` interlock set to USB). UART0 pads left free.
 `invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
