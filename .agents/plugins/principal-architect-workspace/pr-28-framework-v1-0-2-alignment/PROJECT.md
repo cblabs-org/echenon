@@ -69,9 +69,9 @@ work_orders:
   slug: wo5-contributing-evergreen
   title: Remove hardcoded framework version pin and native test counts from CONTRIBUTING.md
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: e86601b690069d386afbabefd4834ed7343aa262
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
