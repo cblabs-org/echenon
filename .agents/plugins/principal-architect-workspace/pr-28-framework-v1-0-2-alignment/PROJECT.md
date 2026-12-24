@@ -20,6 +20,7 @@ charter:
   - SPEC.md
   - README.md
   - CHANGELOG.md
+  - CONTRIBUTING.md
   required_skills:
   - framework-expert
   - pio-antigravity
@@ -27,7 +28,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: 3154e852d1125d394de03b35dc307137fdcabb3249b6fb2c1731c96e4cef1f72
+  charter_hash: 0ee5df34af8d8baf391e48ac7c725d78dd8ce5916c50dead0e7832f6b7e77890
 status: APPROVED
 approved_at: '2026-12-24T12:16:17.336348Z'
 github_pr: null
