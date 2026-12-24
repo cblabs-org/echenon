@@ -7,7 +7,7 @@ title: Add ITickable::getTickName() overrides to all 5 Echenon tickables and nat
 complexity: standard
 depends_on:
 - WO-28.1
-status: PENDING
+status: COMPLETED
 allowed_files:
 - src/Sensors/BikeSensorModule.hpp
 - src/Ble/FTMSServer.hpp
@@ -32,7 +32,24 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 69b7f51b476b866f331af8aed4814f833c47bc65582d7ea9e4f642d4097b439f
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_5fd9e0c49ce1
+  commit_sha: 363a874f2d7cf88e5ff611c0f315ffd549b9879d
+  files_modified:
+  - src/Ble/FTMSServer.hpp
+  - src/Ble/HRMClient.hpp
+  - src/Ble/HRSynthetic.hpp
+  - src/Sensors/BikeSensorModule.hpp
+  - src/Session/SessionManager.hpp
+  - test/test_native/test_v102_alignment.cpp
+  verification_summary: 'pio test -e native --verbose: ================ 289 test cases:
+    289 succeeded in 00:00:01.743 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-28.2 — Named `ITickable::getTickName()` Overrides & Native `v1.0.2` Alignment Tests

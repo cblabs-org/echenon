@@ -45,9 +45,9 @@ work_orders:
   title: Add ITickable::getTickName() overrides to all 5 Echenon tickables and native
     v1.0.2 alignment tests
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 363a874f2d7cf88e5ff611c0f315ffd549b9879d
 - id: WO-28.3
   slug: wo3-pre-hw-docs-and-audit-sync
   title: Sync push-OTA .sig-first docs, dependency upgrades, CHANGELOG [Unreleased],
