@@ -65,6 +65,13 @@ work_orders:
   status: PENDING
   attempts: 0
   commit_sha: null
+- id: WO-28.5
+  slug: wo5-contributing-evergreen
+  title: Remove hardcoded framework version pin and native test counts from CONTRIBUTING.md
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
@@ -158,9 +165,10 @@ Sequential single-writer DAG matching the owner pause gate (`2026-12-24`): execu
 | **Wave 2** | `WO-28.2` | `wo2-tickable-names-and-tests` | `standard` | `WO-28.1` | `src/Sensors/BikeSensorModule.hpp`, `src/Ble/FTMSServer.hpp`, `src/Ble/HRMClient.hpp`, `src/Ble/HRSynthetic.hpp`, `src/Session/SessionManager.hpp`, `test/test_native/test_v102_alignment.cpp` | Add `ITickable::getTickName()` overrides (`#362`) to all 5 Echenon tickables with D1 docs + native tests covering `getTickName()` and `AppFoundation.h` `SemVer.hpp` (`#379`) |
 | **Wave 3** | `WO-28.3` | `wo3-pre-hw-docs-and-audit-sync` | `standard` | `WO-28.2` | `SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/beta-build-guide.md`, `docs/release-audit-v1.0.0.md` | Sync `.sig`-first push-OTA docs (`#370`), upgraded dependency refs, clean 3-env build/ELF metrics (PA-measured after `WO-28.2`), `CHANGELOG.md` (`## [Unreleased]` only), and pre-hardware audit baseline noting `WO-28.4` pending |
 | **Wave 4 (STOP)** | `WO-28.4` | `wo4-hw-verification-and-evidence` | `interactive` | `WO-28.3` | `docs/measurements/phase3/evidence/pr28-v102-hardening-verification.md`, `docs/release-audit-v1.0.0.md`, `CHANGELOG.md` | **PAUSED (Owner Gate):** Beta tag (`v0.3.0-beta.7+`) → clean build → flash → BLE 2.6.0, PsychicHttp 3.1.2 / CPU-0 `httpd` `#358`, hardened OTA `#355`–`#360` checks → evidence + final audit/changelog update |
+| **Wave 4 (Doc)** | `WO-28.5` | `wo5-contributing-evergreen` | `mechanical` | `WO-28.3` | `CONTRIBUTING.md` | Remove hardcoded framework version pin (`L42`) and stale native test counts (`L53`, `L93`) after Tier 1 Charter amendment (`3bdd9cd`) |
 
 ### 3.2 Out-of-Scope Pre-Existing Notes
 
-- `CONTRIBUTING.md:42` cites `v1.0.1-beta.11` (`d003d8d814`) and is outside `PR-28` `charter.allowed_modules`; tracked as a follow-up outside `PR-28`.
+- None (`CONTRIBUTING.md` added to `charter.allowed_modules` via `3bdd9cd` and addressed by `WO-28.5`).
 
 ## 4. Outcome & Session Log
