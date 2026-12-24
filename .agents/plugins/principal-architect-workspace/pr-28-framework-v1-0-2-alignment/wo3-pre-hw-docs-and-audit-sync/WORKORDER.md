@@ -7,7 +7,7 @@ title: Sync push-OTA .sig-first docs, dependency upgrades, CHANGELOG [Unreleased
 complexity: standard
 depends_on:
 - WO-28.2
-status: PENDING
+status: COMPLETED
 allowed_files:
 - SPEC.md
 - README.md
@@ -29,7 +29,22 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 0701d8679fbd77fb1ec9e69fe27f27438cab2517d91f0dfe91c982e9197cc739
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_b962aa2d794c
+  commit_sha: 790d9597ffd5cb24636b1526fd6cf7d321f0bbfa
+  files_modified:
+  - CHANGELOG.md
+  - SPEC.md
+  - docs/beta-build-guide.md
+  - docs/release-audit-v1.0.0.md
+  verification_summary: 'pio test -e native --verbose: ================ 289 test cases:
+    289 succeeded in 00:00:00.639 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-28.3 — Sync Push-OTA `.sig`-First Docs, Dependencies, `CHANGELOG.md` & Pre-Hardware Audit Baseline

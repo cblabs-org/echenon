@@ -128,20 +128,26 @@ fetch pipeline, the module composition architecture and the optional
 - BLEManager exists from framework tag `v0.0.12-dev.82` onward. PR-01 WO1 bumps
   the submodule to `v0.0.12-dev.82` with BLE **off**, which also brings in the
   fix for framework issue #236 (WiFi fallback to an open AP).
-- PR-03 turns BLE on (`WITH_BLE`, `h2zero/esp-nimble-cpp@^2.1.0`) once its
-  entry gates close (§8.3).
+- PR-03 turns BLE on (`WITH_BLE`, `h2zero/esp-nimble-cpp@^2.1.0`, upgraded to
+  `^2.6.0` in `PR-28`) once its entry gates close (§8.3).
 - OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining
   `WITH_OTA` half of `PR-04a` via `PR-23`, updated to
-  `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`** `d003d8d814` in `PR-24`).
-  Production firmware ships with daily `03:00` signed HTTPS Pull-OTA
+  `cblabs-org/esp32-app-foundation` **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`**
+  / `v1.0.2-dev.3-1-g4513fcc6`, target commit for **`v1.0.2-beta.1`**, in
+  `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA
   (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap
   active-ride deferral veto (`#226`), Dedicated OTA Maintenance Boot
-  (`BootMode::OtaMaintenance`, `#341`/`#340`), `ota_check_now` `16 KB`
-  `ota_worker` offload (`#344`), offline-capable BLE (`PreconditionRole::Operational`,
-  `#345`), silent link-loss `esp_ping` watchdog (`#238`), auto-served portal
-  icons (`#346`), HTTP/HTTPS `lru_purge_enable` + `LiveFeed::touchClientsLru()`
-  socket hardening (`#353`), and manual portal upload alongside `SW0` USB-C
-  flashing (§8.5, [`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
+  (`BootMode::OtaMaintenance`, `#341`/`#340`), pre-body Normal-boot `HTTP 409`
+  (`NormalBootUploadRejectHandler`), `.sig`-first 256-byte push-OTA (`#359`–`#360`,
+  `#370`), predecessor-verified rollback (`#355`–`#357`), CPU-0 `httpd` task
+  pinning (`#358`), named `ITickable::getTickName()` diagnostics (`#362`),
+  precondition log deduplication (`#363`), header-only fail-closed `SemVer.hpp`
+  (`#379`), `ota_check_now` `16 KB` `ota_worker` offload (`#344`),
+  offline-capable BLE (`PreconditionRole::Operational`, `#345`), silent
+  link-loss `esp_ping` watchdog (`#238`), auto-served portal icons (`#346`),
+  HTTP/HTTPS `lru_purge_enable` + `LiveFeed::touchClientsLru()` socket hardening
+  (`#353`), and manual portal upload alongside `SW0` USB-C flashing (§8.5,
+  [`docs/beta-build-guide.md`](docs/beta-build-guide.md)).
 
 ### 1.4 Out of Scope (v1)
 
@@ -216,8 +222,12 @@ Apache License 2.0, compatible with all dependencies.
 
 | Library | License | Usage |
 |---|---|---|
-| [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) | Apache-2.0 | Framework (WiFi, web, config, OTA, auth, BLE) |
-| [h2zero/esp-nimble-cpp](https://github.com/h2zero/esp-nimble-cpp) | Apache-2.0 | BLE stack (via Foundation BLEManager) |
+| [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) | Apache-2.0 | Framework (WiFi, web, config, OTA, auth, BLE; pinned to `4513fcc6` / `v1.0.2-beta.1` target in `PR-28`) |
+| [h2zero/esp-nimble-cpp](https://github.com/h2zero/esp-nimble-cpp) | Apache-2.0 | BLE stack via Foundation `BLEManager` (`^2.6.0` → resolved `2.6.0`) |
+| [hoeken/PsychicHttp](https://github.com/hoeken/PsychicHttp) | MIT | HTTP/WebSocket server (`^3.1.2` → resolved `3.1.2`; license updated `LGPL-2.1` → `MIT` in `framework/web/portal/credits.js`) |
+| [joltwallet/littlefs](https://github.com/joltwallet/esp_littlefs) | BSD-3-Clause | LittleFS IDF component (`^1.23.4` → resolved `1.23.4`, added in `src/idf_component.yml` and `credits.js`) |
+| `espressif/button` | Apache-2.0 | Button component (credited in `framework/web/portal/credits.js`; `JsonStreamingParser` removed in `PR-28`) |
+| `espressif/esp-dl` / `espressif/esp-sr` | MIT / Apache-2.0 | `esp-dl >=3.3.12,<3.3.16` (resolved `3.3.15`, preserved clean-clone pin in `src/idf_component.yml`) alongside `espressif/esp-sr` (`2.6.1`) |
 | Espressif Arduino Core and ESP-IDF for ESP32 | Apache-2.0 | Hardware abstraction |
 
 ### 2.3 Reference Implementations
@@ -454,8 +464,9 @@ the EventBus (§8.2).
 
 **Composition (ADR-16, static scope).** Every module instance is declared at
 static or global scope. `Application::begin(const FrameworkConfig&)` boots the
-framework (pinned in `PR-24` / `WO-24.5` to `cblabs-org/esp32-app-foundation`
-**`v1.0.1-beta.11`** commit `d003d8d8141f308613a0b4baa3e59bb199997413`). Before
+framework (pinned in `PR-28` / `WO-28.1` to `cblabs-org/esp32-app-foundation`
+**`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`**, `v1.0.2-dev.3-1-g4513fcc6`, target
+commit for **`v1.0.2-beta.1`**, not yet tagged on `origin`). Before
 `app.begin(config)`, `src/main.cpp` calls
 `app.setWifiPreconditionRole(PreconditionRole::Operational);` (`#345`) so
 `Application` enters `AppState::Running` immediately at boot even without WiFi
@@ -581,7 +592,27 @@ void loop() {
 }
 ```
 
-Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` `v1.0.1-beta.11` `d003d8d814`):
+Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` `4513fcc6` / `v1.0.2-beta.1` target):
+
+- `ITickable::getTickName()` (`#362`): optional static module name override
+  (base default `nullptr`) powering 10 s rate-limited named tick budget overrun
+  warnings. Implemented in `PR-28` (`WO-28.2`) across all 5 Echenon tickables:
+  `BikeSensorModule`, `FTMSServer`, `HRMClient`, `HRSynthetic`, and
+  `SessionManager`.
+- CPU-0 `httpd` pinning & cooperative yield (`#358`): `BOARD_HTTP_TASK_CORE=0`
+  and `BOARD_HTTP_TASK_PRIORITY=2` (`framework/hardware/_common/board_contract.h`)
+  with `yieldAfterHttpResponse()` in `WebServer.cpp` keep `loopTask` (CPU 1) and
+  `IDLE1` unstarved.
+- Precondition log deduplication (`#363`): suppresses repeated precondition
+  state log spam during steady-state operation.
+- Header-only fail-closed `include/types/SemVer.hpp` (`#379`): exported via
+  `AppFoundation.h` (`Channel`, `FirmwareVersion`, `parseVersionTag()`,
+  `formatVersion()`, `currentFirmwareVersion()`), replacing bit-packed
+  `lib/SemVer/` alongside unified `framework/scripts/semver_tags.py`.
+- Updated `framework/web/portal/credits.js` (`#378`): removed
+  `JsonStreamingParser`, added `espressif/button` (`Apache-2.0`) and
+  `joltwallet/littlefs` (`BSD-3-Clause`), and updated `PsychicHttp` license
+  `LGPL-2.1` → `MIT`.
 
 - `Application::setWifiPreconditionRole(PreconditionRole)` (`#345`): configures
   `WIFI_STATION` as `PreconditionRole::Operational` (while keeping `Both` as the
@@ -2121,9 +2152,11 @@ measures Echenon's figure with the 4-connection override.
   duration. The call is compiled under `#ifdef WITH_BLE`, so PR-06 does not
   depend on PR-03. Connections and advertising are unaffected; the
   DataManager's backoff absorbs deferred fetches.
-- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`, `#344`).**
-  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`**
-  (`d003d8d814`) with the following production architecture:
+- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`, `#344`, `#355`–`#360`, `#370`).**
+  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation`
+  **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`** (`v1.0.2-dev.3-1-g4513fcc6`,
+  target commit for **`v1.0.2-beta.1`**, not yet tagged on `origin`) with the
+  following production architecture:
   - **Schedule & boot guard (`#226`):** `otaManager.setDefaultAutoCheck(true)`
     schedules a daily unattended check at `03:00` local time, while
     `otaManager.setDefaultCheckOnBoot(false)` prevents unexpected firmware
@@ -2140,27 +2173,46 @@ measures Echenon's figure with the 4-connection override.
     Manual `POST /api/ota/check` bypasses deferral so riders/admins can inspect
     available releases without touching flash. `otaManager.setPreRebootHook(preRebootForOta, nullptr)`
     flushes any active `rideStore` checkpoint and `Serial` buffer before restart.
-  - **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`):**
+  - **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`, `#341`/`#340`, `#359`–`#360`, `#370`):**
     Replaces runtime BLE teardown (`BLEOtaMode::Pause` / `FullTeardown`). Direct
-    `POST /api/ota/upload` in `BootMode::Normal` is rejected (`HTTP 409`
-    `code: "ota_boot_required"`). Both manual portal upload
+    `POST /api/ota/upload` in `BootMode::Normal` is rejected pre-body by
+    `NormalBootUploadRejectHandler` (with `shutdown(fd, SHUT_WR)` to deliver the
+    JSON body cleanly without a racing TCP RST) returning **`HTTP 409`**
+    `code: "ota_boot_required"`. Both manual portal upload
     (`POST /api/ota {"action":"prepareUpload"}` → `HTTP 202`, 120 s `UploadWindow`)
     and live HTTPS pull-OTA (`POST /api/ota {"action":"install"}` → `HTTP 202`,
     `PullUpdate`) reboot cleanly into `BootMode::OtaMaintenance`, where
     `bleInUse() == false` releases BT controller ROM/BSS pre-`setup()` and
     `!app.isOtaMaintenanceBoot()` skips all consumer runtime services.
-    - **Measured `Normal` vs `OtaMaintenance` DRAM headroom** (`ex3-waveshare-nano`,
-      [`docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md)):
+    - **`.sig`-first multipart upload contract (`#370`):**
+      `modules/OTAUpdateManager/web/ota.js:820-821` appends `'signature'`
+      before `'firmware'`. `OTAUpdateManager::handleSignedUpload`
+      (`OTAUpdateManager.cpp:2491-2496, 2621-2678, 2709-2724`) identifies parts
+      by filename extension (`.sig` / `.bin`), checks `receivedSigLen == 0` or
+      `!= 256` at `.bin` chunk 0 before `Update.begin()`, and checks image magic
+      `data[0] != 0xE9` — returning **`HTTP 400`** on `.bin`-first, missing
+      `.sig`, wrong signature length, or bad magic (and `HTTP 403` on failed
+      cryptographic verification). Automated `curl` scripts must use:
+      `-F "signature=@firmware-ex3-waveshare-nano.sig" -F "firmware=@firmware-ex3-waveshare-nano.bin"`.
+    - **Measured `Normal` vs `OtaMaintenance` DRAM headroom** *(historical `PR-23`
+      baseline, `ex3-waveshare-nano`,
+      [`docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md`](docs/measurements/phase3/evidence/pr23-ota-e2e-verification.md))*:
       `UploadWindow` gains **`+93,344 B` (`+91.2 KiB`)** steady free internal DRAM
       (`76,783 B → 170,127 B`) and **`2.97x`** largest contiguous block
       (`31,744 B → 94,208 B`); during live HTTPS TLS streaming + flash writes
       (`PullUpdate`), internal DRAM holds **`163,519 B`** steady and never drops
       below **`126,352 B` (`123.4 KiB`)** minimum (`ota_worker` stack HWM
       `9,728 B` free of `16,384 B`).
-    - Any failed upload (`400` missing `.sig`, `403` bad `.sig`), failed pull, or
-      120 s `UploadWindow` idle timeout persists an `OtaBootResult` and
-      auto-reboots back to `BootMode::Normal`, restoring BLE (`Active` +
-      advertising) and `/ws/echenon/live`.
+    - Any failed upload (`400` missing/bad-length `.sig` or bad magic, `403` bad
+      `.sig`), failed pull, or 120 s `UploadWindow` idle timeout performs
+      sector-0 scrub on abort, persists an `OtaBootResult` (with `lastBootError`
+      preserved across `checkOnBoot`), and auto-reboots back to
+      `BootMode::Normal`, restoring BLE (`Active` + advertising) and
+      `/ws/echenon/live`.
+  - **Predecessor-verified rollback (`#355`–`#357`):** Records `"ota_rollback"`
+    NVS metadata (SHA-256, `project_name`, `SECURITY_VERSION`) and validates the
+    target slot with `esp_image_verify`, emitting synchronous `409`/`500` errors
+    before returning `200` on `confirm: "ROLLBACK"`.
   - **PSRAM TLS/lwIP offload (`#321`):** `hardware/ex3-waveshare-nano/sdkconfig.defaults`
     enables `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` and
     `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y` while keeping NimBLE
@@ -3115,7 +3167,7 @@ Echenon/
 │   ├── SignalMath/                      RunawayDetector, SignalLogic
 │   └── UploadCore/                      IUploader, UploadTransport (.hpp)
 ├── src/
-│   ├── idf_component.yml                pins espressif/esp-dl >=3.3.12,<3.3.16 (PR-25)
+│   ├── idf_component.yml                joltwallet/littlefs ^1.23.4 + espressif/esp-dl >=3.3.12,<3.3.16 (PR-25/PR-28)
 │   ├── main.cpp                         peer-module composition root
 │   ├── Ble/                             FTMSServer, HRMClient, HRMRepeater, HRSynthetic
 │   ├── Calibration/                     CalibrationModule, CalibrationWizard, RecalibrationUI
@@ -3169,8 +3221,6 @@ monitor_speed = 115200
 upload_speed = 921600
 build_flags =
     -DCORE_DEBUG_LEVEL=3
-    -DCONFIG_ASYNC_TCP_RUNNING_CORE=1
-    -DCONFIG_ASYNC_TCP_STACK_SIZE=4096
     -DSECURITY_VERSION=1
     -std=gnu++17
     -I include
@@ -3196,13 +3246,13 @@ lib_deps =
     Application
     PreconditionEngine
     bblanchon/ArduinoJson@^7.4.3
-    hoeken/PsychicHttp@^3.0.0
+    hoeken/PsychicHttp@^3.1.2
 
 ; ── BLE mix-in (declared locally; matches framework/platformio.ini [ble]) ──
 [ble]
 build_flags = -D WITH_BLE
 lib_deps =
-    h2zero/esp-nimble-cpp@^2.1.0
+    h2zero/esp-nimble-cpp@^2.6.0
     BLEManager
 
 ; ── Target: EX-3 on Waveshare ESP32-S3-Nano ──
@@ -3805,6 +3855,7 @@ fitted.
 | 7.9 | **P12 Split-Screen Acceptance**: Open `/ride` on the Lenovo Tab P12 in Android split-screen with the Echelon app. | Metrics update at 2 Hz; session start/stop works from the ride page; PWA "Add to Home Screen" installs and launches in standalone mode. |
 | 7.10 | **`PR-24` (`v1.0.0` Release Readiness & `v1.0.1-beta.11` Integration):** Offline-capable BLE (`#345`), silent link-loss watchdog (`#238`), `ota_check_now` (`#344`), portal/`/ride` branding (`#346`), and HTTP/HTTPS socket LRU hardening (`#353`). | ✅ **Verified (`WO-24.1`–`WO-24.5`, [`pr24-v1-release-readiness.md`](docs/measurements/phase3/evidence/pr24-v1-release-readiness.md)):** `280/280` native tests pass; 3-target ESP32-S3 builds clean (`CONFIG_LWIP_MAX_SOCKETS=16`, `-19,668 B` flash dedup); signed `0.3.0-beta.4 -> 0.3.0-beta.5` Push-OTA (`BootMode::OtaMaintenance`) succeeded on `ex3-waveshare-nano`; `5 HTTP + 1 WS` (`6/6`) steady & burst requests returned `200 OK` with `/ws/echenon/live` protected by `LiveFeed::touchClientsLru()` (`#353`); `/api/app` & `7` gzipped portal/`/ride` assets returned `200 OK` with Concept A icon rendered on `/` and `/ride` (`#346`); `POST /api/ota/check` + MCP `ota_check_now` returned `HTTP 200` with zero panic (`#344`); offline BLE (`0x1826`/`0x180D` + active `2AD2`/`2A37`/`2ACC` GATT) verified across both a `233.9 s` router outage (`15/15` scans) and cold offline boot (`3/3` scans, `uptime=118 s`, `#345`); steady DRAM `70,491–73,887 B`, NTP `SYNCED`, `0` WDT/panics/dropped BLE events (`#238`). |
 | 7.11 | **`PR-25`–`PR-27` (Clean-Clone Fixes, Module Restructure, Coding Discipline & Re-Audit):** Clean-clone `esp-dl` pin + mDNS/asset/CSS hygiene (`PR-25`), `lib/` + `src/` restructure & `test_build_src = yes` (`PR-26`), zero stored `std::function` / zero Arduino `String` / `AppFoundation.h` facade / house-style sweep (`PR-27`, `80d7826`). | 🟡 **`CONDITIONAL PASS` ([`release-audit-v1.0.0.md`](docs/release-audit-v1.0.0.md)):** `281/281` native tests pass (`33` suites); 3-env ESP32-S3 builds clean (`ex3-waveshare-nano` `firmware.bin` `1,935,152 B`, RAM `67,924 B` / `20.73%`; `-diag` fixed via `WO-27.6`); `72/72` SPDX + `Exported` headers; awaiting `v0.3.0-beta.6` on-device flash/soak or owner waiver before `v1.0.0` tag. |
+| 7.12 | **`PR-28` (`v1.0.2-beta.1` Alignment & Hardening):** `framework` pinned to `4513fcc6` (`v1.0.2-beta.1` target), `PsychicHttp@^3.1.2` (`3.1.2`), `esp-nimble-cpp@^2.6.0` (`2.6.0`), `joltwallet/littlefs@^1.23.4` (`1.23.4`) preserving `espressif/esp-dl >=3.3.12,<3.3.16` (`3.3.15` / `esp-sr 2.6.1`), dead `ASYNC_TCP` flags removed, `5/5` `ITickable::getTickName()` overrides (`#362`), `SemVer.hpp` (`#379`), `.sig`-first push-OTA doc sync (`#370`). | ⏳ **`PENDING` (`WO-28.4` — paused awaiting owner return to hardware):** `289/289` native tests pass (`+8` in `test_v102_alignment.cpp`); clean 3-env ESP32-S3 builds pass (`ex3-waveshare-nano` `firmware.bin` `1,945,088 B`, RAM `67,956 B` / `20.74%`; `-diag` `1,960,880 B` / `68,252 B`; `-rig` `1,951,136 B` / `68,156 B`). Next open beta tag: `v0.3.0-beta.7` (not yet tagged; do not cut `v1.0.0`). |
 
 Test 7.2 (mode switching) moved to §15.12 (v2).
 
@@ -4033,30 +4084,41 @@ on its own.
 > Update the firmware wirelessly without opening the console.
 
 > [!NOTE]
-> Production firmware (`PR-24`, `framework` `@ v1.0.1-beta.11` `d003d8d814`)
-> enables daily `03:00` automatic update checks (`autoCheck = true`,
-> `checkOnBoot = false`) gated by the active-ride deferral check (`#226` —
-> never interrupts an active or paused ride, crank rotation, or pending cloud
-> upload). Both automatic pull-OTA and manual portal uploads execute inside
-> **Dedicated OTA Maintenance Boot (`BootMode::OtaMaintenance`)** with BLE
-> disabled (`+93 KB` internal DRAM headroom) and full RSA-2048 + SHA-256 +
-> Gate 3 verification (`#344` `ota_check_now` `16 KB` `ota_worker` offload
-> also verified).
+> Production firmware (`PR-28`, `framework` `@ 4513fcc6` / `v1.0.2-beta.1`
+> target, not yet tagged on `origin`) enables daily `03:00` automatic update
+> checks (`autoCheck = true`, `checkOnBoot = false`) gated by the active-ride
+> deferral check (`#226` — never interrupts an active or paused ride, crank
+> rotation, or pending cloud upload). Both automatic pull-OTA and manual portal
+> uploads execute inside **Dedicated OTA Maintenance Boot
+> (`BootMode::OtaMaintenance`)** with BLE disabled (`+93 KB` internal DRAM
+> headroom, historical `PR-23` measurement), pre-body Normal-boot `HTTP 409`
+> rejection (`NormalBootUploadRejectHandler`), `.sig`-first 256-byte enforcement
+> (`#370`), predecessor-verified rollback (`#355`–`#357`), CPU-0 `httpd`
+> (`#358`), named `ITickable::getTickName()` diagnostics (`#362`), precondition
+> log deduplication (`#363`), and header-only fail-closed `SemVer.hpp` (`#379`).
+> `PR-28` on-device hardware verification is **`PENDING (WO-28.4 — paused
+> awaiting owner return to hardware)`**.
 
 1. Open `http://echenon.local` → **System** tab (logged in).
 2. Click **Check for Updates** (`POST /api/ota/check` — non-flashing, safe even
    while inspecting status).
 3. If an update is available, review the release notes and click **Install**
    (`POST /api/ota {"action":"install"}`) — or click **Upload Firmware** to
-   trigger `prepareUpload` and upload a signed `.bin` + `.sig` pair.
+   trigger `prepareUpload` and upload a signed **`.sig`-first** pair (`signature`
+   then `firmware`, 256-byte RSA-2048 `.sig` required before `Update.begin()`;
+   when scripting `curl`: `-F "signature=@firmware-ex3-waveshare-nano.sig" -F
+   "firmware=@firmware-ex3-waveshare-nano.bin"`).
 4. Echenon flushes active state (`preRebootForOta`), reboots into
    `BootMode::OtaMaintenance` (BLE off, `+93 KB` DRAM free), streams and
    verifies the signed firmware, and reboots into the updated partition.
 5. On return to `BootMode::Normal`, Echenon blesses the new firmware
    (`markAppValid()`), restores BLE FTMS/HR and `/ws/echenon/live`, and the
    dashboard reconnects on the new version. If verification fails or an upload
-   window times out after 120 s, Echenon automatically returns to the previous
-   working firmware and surfaces the error on the System tab.
+   window times out after 120 s, Echenon scrubs sector 0 on abort, automatically
+   returns to the previous working firmware, and surfaces the error on the
+   System tab; a blessed update can also be reverted via predecessor-verified
+   rollback (`"ota_rollback"` NVS SHA-256 / `project_name` / `SECURITY_VERSION`,
+   `esp_image_verify`, `confirm: "ROLLBACK"`).
 
 No USB cable, no laptop, no console disassembly: the ESP32 stays inside the
 bike permanently (with `SW0` + USB-C retained for bench recovery).

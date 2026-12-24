@@ -53,9 +53,9 @@ work_orders:
   title: Sync push-OTA .sig-first docs, dependency upgrades, CHANGELOG [Unreleased],
     and pre-hardware release audit baseline
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 790d9597ffd5cb24636b1526fd6cf7d321f0bbfa
 - id: WO-28.4
   slug: wo4-hw-verification-and-evidence
   title: Run on-device ex3-waveshare-nano hardening verification and commit PR-28
