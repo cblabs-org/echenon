@@ -27,12 +27,12 @@
 
 The Echelon EX-3 is great hardware trapped behind a closed Bluetooth protocol. Connecting it to Zwift, TrainerRoad, MyWhoosh, Xert, or a Garmin head unit usually means babysitting a separate phone bridge app — and fighting over the bike's single Bluetooth connection and heart-rate strap.
 
-**Echenon takes a different approach.** It is a small, open-source board that plugs inline inside your EX-3 console, turns on automatically with the bike, and opens up real-time power, cadence, heart rate, and cloud ride uploads over industry-standard Bluetooth **FTMS**.
+**Echenon takes a different approach.** It is a small, open-source board that plugs inline with your EX-3 console, turns on automatically with the bike, and opens up real-time power, cadence, heart rate, and cloud ride uploads over industry-standard Bluetooth **FTMS**.
 
 | What Makes It Different | Why It Matters |
 |---|---|
 | **Works *with* your Echelon app** | In v1, the stock console and Echelon app keep interpreting the red resistance knob and running your classes normally, while Echenon silently reads the internal sensors and broadcasts open Bluetooth FTMS alongside them — zero Bluetooth conflicts. |
-| **Lives inside the bike** | Runs on a compact ESP32-S3 powered directly by the bike. No phone or laptop bridge app to launch, keep awake, or reconnect before every ride. |
+| **Runs right on the bike** | Uses a compact ESP32-S3 powered directly by the bike. No phone or laptop bridge app to launch, keep awake, or reconnect before every ride. |
 | **Zero cut wires, 100% reversible** | Plugs inline between factory connectors. Unplug the harness and your EX-3 is back to 100% stock. |
 | **Offline-ready, cloud-synced** | Bluetooth telemetry, heart-rate relay, and ride recording start immediately at boot even without Wi-Fi, then sync automatically once you're back online. |
 
@@ -41,7 +41,7 @@ The Echelon EX-3 is great hardware trapped behind a closed Bluetooth protocol. C
 ## What You Get
 
 ### Open Bluetooth Power & Cadence (FTMS)
-Broadcasts standard Bluetooth **Indoor Bike Data (`FTMS 0x1826`)** — watts (with configurable smoothing), cadence, resistance level (1–32), virtual speed, and heart rate — to **Zwift, MyWhoosh, TrainerRoad, Xert EBC, Wahoo SYSTM, and Garmin head units**. Up to three apps or devices can listen simultaneously.
+Broadcasts standard Bluetooth **indoor bike data (FTMS)** — watts (with configurable smoothing), cadence, resistance level (1–32), virtual speed, and heart rate — to **Zwift, MyWhoosh, TrainerRoad, Xert EBC, Wahoo SYSTM, and Garmin head units**. Up to three apps or devices can listen simultaneously.
 
 ### Single-Strap Heart Rate Relay
 Many optical armbands (including the Echelon Beat) only allow one Bluetooth connection at a time. Echenon pairs directly to your heart-rate strap and **re-broadcasts it everywhere at once** — into the official Echelon app, into your FTMS training apps, and into every recorded ride.
@@ -53,10 +53,10 @@ Many optical armbands (including the Echelon Beat) only allow one Bluetooth conn
 </p>
 
 ### Physics-Calibrated Power
-Instead of rough lookup guesses, Echenon computes watts from first principles using the EX-3's magnetic eddy-current brake physics (**R² = 0.9995** across a 320-point empirical sweep), plus Peloton (`0–100`) braking-curve equivalence and virtual road speed. A built-in **4-point Calibration Wizard** accounts for your bike's individual potentiometer tolerances, and power tuning lets you fit reference readings or upload a custom CSV power table.
+Instead of rough lookup guesses, Echenon calculates watts from a [physics model of the EX-3's magnetic eddy-current brake](docs/power-physics-model.md), along with Peloton (`0–100`) resistance equivalence and virtual road speed. An optional calibration wizard and power tuning tool let you fine-tune for your bike's tolerances or upload a custom power table.
 
 ### Built-In Ride Cockpit (`/ride`) & Web Portal
-Open `http://echenon.local/ride` on a phone or tablet for a clean, dark-mode **installable PWA** designed for split-screen riding — showing live **RPM, Watts, km/h, BPM, Resistance Level, and elapsed time**, with auto-start, pause/resume/stop controls, and recent ride history. Visit `http://echenon.local` for the password-protected **web portal** covering calibration, Bluetooth pairing, connected apps, ride history, diagnostics, and firmware updates.
+Open `http://echenon.local/ride` on a phone or tablet for a clean, dark-mode **installable PWA** designed for split-screen riding — showing live **RPM, Watts, km/h, BPM, Resistance Level, and elapsed time**, with auto-start, pause/resume/stop controls, and recent ride history. Visit `http://echenon.local` for the **web portal** (with optional password protection) covering calibration, Bluetooth pairing, connected apps, ride history, diagnostics, and firmware updates.
 
 <p align="center">
   <img src="docs/assets/ride-and-portal-split.png" alt="Echenon dark-mode /ride PWA cockpit alongside the web portal dashboard" width="96%" />
@@ -65,10 +65,10 @@ Open `http://echenon.local/ride` on a phone or tablet for a clean, dark-mode **i
 </p>
 
 ### Automatic Ride Recording & Cloud Sync
-Just start pedalling. Echenon starts recording automatically, saves periodic crash-recovery checkpoints in case the bike is unplugged mid-session, and pushes completed `.tcx.gz` activities automatically to **Strava**, **Intervals.icu**, and **Wahoo Cloud**. Optional on-device ride storage lets you keep a local archive with CSV and TCX downloads.
+Just start pedalling. Echenon starts recording automatically, saves periodic crash-recovery checkpoints in case the bike is unplugged mid-session, and [uploads completed rides automatically](docs/data-sinks.md) to **Strava**, **Intervals.icu**, and **Wahoo Cloud**. Optional [on-device ride storage](docs/run-data-persistence.md) lets you keep a local archive with CSV and TCX downloads.
 
 ### Signed Wireless Updates & Automation
-Once installed inside the console, routine firmware updates run right from your browser over Wi-Fi — with cryptographic signature verification, automatic rollback protection, and active-ride deferral so an update never interrupts a workout. For power users and home automation, Echenon also exposes a structured **MCP (`/api/mcp`)** JSON-RPC interface.
+Once installed in your setup, routine firmware updates run right from your browser over Wi-Fi — [signed, rollback-protected, and deferred during active rides](docs/beta-build-guide.md#35-wireless-ota-updates--maintainer-signing-workflow). For power users and home automation, Echenon also exposes an **MCP** interface (`/api/mcp`).
 
 ---
 
@@ -79,11 +79,11 @@ We're inviting early **Echelon EX-3** owners to build, install, and ride-test th
 | Ride-Proven Board & Pigtails | Plugged Inline Live on EX-3 | Compact JLCPCB SMD Design (WIP) |
 |---|---|---|
 | <img src="docs/assets/stripboard-pigtails.jpg" alt="Hand-wired Echenon v1 stripboard prototype with full inline 9-pin and 3-pin console pigtails" width="320" /> | <img src="docs/assets/stripboard-installed-live.jpg" alt="Hand-wired Echenon v1 stripboard prototype plugged inline live into the Echelon EX-3 with glowing ESP32-S3 LEDs" width="320" /> | <img src="hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/previews/echenon_v1_passive_tap_jlcpcb_3d_top.png" alt="3D render of the Echenon v1 Passive Tap PCB" width="340" /> |
-| <sub><em>Hand-wired prototype with complete inline console pigtails ([close-up](docs/assets/stripboard-closeup.jpg)).</em></sub> | <sub><em>Running live inline on the EX-3 (zero cut factory wires).</em></sub> | <sub><em>60 × 48 mm JLCPCB 2-layer SMD design (ERC/DRC-clean, awaiting first test order).</em></sub> |
+| <sub><em>Hand-wired prototype with complete inline console pigtails ([close-up](docs/assets/stripboard-closeup.jpg)).</em></sub> | <sub><em>Running live inline on the EX-3 (zero cut factory wires).</em></sub> | <sub><em>60 × 48 mm JLCPCB 2-layer SMD design (not yet ordered or physically tested).</em></sub> |
 
 ### Three Ways to Build It
 
-All three options implement the exact same **DR-1 frozen v1 passive tap circuit**:
+All three options use the exact same [v1 passive tap circuit](hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md):
 
 | Option | Size | Current Status | Best For | Guide |
 |---|---|---|---|---|
@@ -93,10 +93,10 @@ All three options implement the exact same **DR-1 frozen v1 passive tap circuit*
 
 ### From Box to First Ride in 4 Steps
 
-1. **Order or build your v1 Passive Tap board** and complete the pre-power checks.
+1. **Build your v1 Passive Tap board** and complete the pre-power checks.
 2. **Flash the firmware** (the web portal & `/ride` PWA are built directly into the firmware binary) to the Waveshare ESP32-S3-Nano over USB-C.
-3. **Plug inline inside the EX-3 console housing** — zero cut factory wires.
-4. **Join your Wi-Fi, run the 4-point Calibration Wizard**, pair your heart-rate strap and apps, and ride!
+3. **Plug inline between the EX-3 console and bike harnesses** — zero cut factory wires.
+4. **Join your Wi-Fi**, pair your heart-rate strap and training apps (optionally run the calibration wizard), and ride!
 
 👉 **Start here:** Read the [**v1 Beta Builder Guide (`docs/beta-build-guide.md`)**](docs/beta-build-guide.md) for beta expectations, the mandatory power-safety interlock checklist, full BOM, schematics, flashing instructions, calibration, and wireless OTA.
 
@@ -109,8 +109,8 @@ All three options implement the exact same **DR-1 frozen v1 passive tap circuit*
 ## v1 Scope & v2 Roadmap
 
 - **v1 Passive Tap *(Available Now)*:** Read-only inline sensor tap. Because the stock EX-3 console and Echelon app still interpret the red handlebar knob and drive the resistance motor in v1, keep using the Echelon app during rides while Echenon broadcasts open FTMS telemetry, relays heart rate, and syncs rides. *(Best practice: return the knob to **Level 1** before unplugging power, as stock EX-3 consoles can misindex if powered off at high resistance.)*
-- **v2 Active Intercept *(Planned)*:** Adds direct motor control for true **ERG mode** (FTMS Control Point), heart-rate-zone auto-resistance, and standalone riding without the stock console or Echelon app.
-- **Bike Compatibility:** Verified on the **Echelon EX-3** (`ECHEX-3` / `S1001O-A03` console PCB). Other Echelon Connect models (`EX-1`, `EX-4s`, `EX-5`, `Sport`) may share similar harness pinouts but are currently untested — hardware reports and pull requests are welcome!
+- **v2 Active Intercept *(Planned)*:** Adds direct motor control for **ERG mode** (automatic app-controlled resistance), heart-rate-zone auto-resistance, and standalone riding without the stock console or Echelon app.
+- **Bike Compatibility:** Verified on the [**Echelon EX-3**](docs/ex3_specification.md). Other Echelon Connect models (`EX-1`, `EX-4s`, `EX-5`, `Sport`) may share similar harness pinouts but are currently untested — hardware reports and pull requests are welcome!
 
 ---
 
