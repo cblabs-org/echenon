@@ -1,0 +1,117 @@
+---
+schema_version: 1
+charter:
+  pr_id: PR-28
+  programme_id: prog-default
+  slug: pr-28-framework-v1-0-2-alignment
+  title: Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
+  branch: feat/pr-28-framework-v1.0.2-alignment
+  base_branch: main
+  depends_on: []
+  allowed_modules:
+  - framework
+  - platformio.ini
+  - src/idf_component.yml
+  - src/Sensors/BikeSensorModule.hpp
+  - src/Ble/
+  - src/Session/SessionManager.hpp
+  - test/test_native/
+  - docs/
+  - SPEC.md
+  - README.md
+  - CHANGELOG.md
+  required_skills:
+  - framework-expert
+  - pio-antigravity
+  - key-manager
+  verification_floor:
+  - pio test -e native --verbose
+  charter_locked: true
+  charter_hash: 69b72937797ea7d0c1358503580eafb5d2ea74e6f46be120b1dcbe4816da3d3a
+status: PLANNED
+approved_at: null
+github_pr: null
+work_orders: []
+---
+
+# PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
+
+> **Programme:** Echenon Firmware (pre-`v1.0.0` upstream hardening & dependency alignment)
+> **Target Base:** `main` (`a3847ea`)
+> **Branch:** `feat/pr-28-framework-v1.0.2-alignment`
+> **Upstream Reference:** `cblabs-org/esp32-app-foundation` `main` through `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (PRs `#369`–`#379`, targeted for tag **`v1.0.2-beta.1`**)
+> **Owner Decision (2026-12-24):** Bump `framework` to `v1.0.2-beta.1` and stay on Echenon's pre-stable beta series (`v0.3.0-beta.7+`); **do NOT cut Echenon `v1.0.0` stable** in this PR.
+
+## 1. PR Charter: Scope, Goals, & Non-Goals
+
+### 1.1 Goal & Background
+
+Align Echenon (`ex3-waveshare-nano`) with `cblabs-org/esp32-app-foundation` **`v1.0.2-beta.1`** (87 commits ahead of Echenon's current `v1.0.1-beta.11` / `d003d8d814` pin), pulling in OTA rollback/upload hardening (`#355`–`#357`, `#359`–`#360`), CPU-0 `httpd` task pinning with cooperative yield (`#358`), precondition log deduplication (`#363`), named rate-limited tick budget warnings (`#362`), Wave 1+2a 3rd-party dependency upgrades (`#378`), and the header-only fail-closed `SemVer.hpp` API + unified Python release/version tooling (`#379`). Follow up with focused on-device hardware verification on `ex3-waveshare-nano` and refresh the release audit and docs while keeping Echenon on pre-stable beta tags.
+
+### 1.2 Core Scope & Deliverables
+
+1. **Upstream Framework Pin (`v1.0.2-beta.1`):**
+   - Bump the `framework` git submodule from `v1.0.1-beta.11` (`d003d8d8141f308613a0b4baa3e59bb199997413`) to upstream tag **`v1.0.2-beta.1`** (covering `main` through `4513fcc640f0007a7a6c27b2b50b678cf4d82af0`, PRs `#369`–`#379`:
+     - Predecessor-verified rollback (`"ota_rollback"` NVS SHA-256/`project_name`/`SECURITY_VERSION`, `esp_image_verify`), synchronous `409`/`500`-before-`200`, sector-0 scrub on all upload and pull aborts, preserved `lastBootError` across `checkOnBoot` (`#355`–`#357`).
+     - Pre-body Normal-boot `409` (`NormalBootUploadRejectHandler` + `SHUT_WR`), `.sig`-first 256-byte enforcement before `Update.begin()`, and duplicate snapshot removal (`#359`–`#360`).
+     - `httpd` pinned to CPU 0 at priority 2 (`BOARD_HTTP_TASK_CORE=0`, `BOARD_HTTP_TASK_PRIORITY=2`) with `yieldAfterHttpResponse()` (`#358`).
+     - Precondition log deduplication (`#363`), `ITickable::getTickName()`, and 10 s rate-limited named tick budget overrun logs (`#362`).
+     - Wave 1+2a dependency upgrades & `web/portal/credits.js` license alignment (`#378`).
+     - Header-only fail-closed `include/types/SemVer.hpp` exported via `AppFoundation.h`, removal of bit-packed `lib/SemVer/`, and unified `scripts/semver_tags.py` tooling (`#379`).)
+   - **Tag Pinning Rule:** If `v1.0.2-beta.1` is tagged on `origin` before `WO-28.1` executes, pin to that exact tag commit; otherwise pause for owner confirmation (or pin `4513fcc6` if explicitly directed by the owner).
+
+2. **Dependency & Build Configuration Alignment (`platformio.ini`, `src/idf_component.yml`):**
+   - In `platformio.ini`:
+     - Upgrade `hoeken/PsychicHttp@^3.0.0` → `hoeken/PsychicHttp@^3.1.2`.
+     - Upgrade `h2zero/esp-nimble-cpp@^2.1.0` → `h2zero/esp-nimble-cpp@^2.6.0`.
+     - Remove dead legacy pre-PsychicHttp build flags `-DCONFIG_ASYNC_TCP_RUNNING_CORE=1` and `-DCONFIG_ASYNC_TCP_STACK_SIZE=4096`.
+   - In `src/idf_component.yml`:
+     - Add `joltwallet/littlefs: "^1.23.4"` matching upstream `src/idf_component.yml` / `template-app/src/idf_component.yml`.
+     - **Explicitly preserve** Echenon's `espressif/esp-dl: ">=3.3.12,<3.3.16"` clean-clone pin (upstream `template-app` omits it).
+   - Verify `framework/scripts/inject_version.py` and `framework/scripts/deploy_release.py --dry-run` run cleanly against the PR `#379` unified `semver_tags.py` module.
+
+3. **Named `ITickable` Overrides (`#362`) & Native Regression Tests:**
+   - Add `const char* getTickName() const override` (returning a static null-terminated string literal) to Echenon's 5 `ITickable` classes:
+     - `BikeSensorModule` (`src/Sensors/BikeSensorModule.hpp`)
+     - `FTMSServer` (`src/Ble/FTMSServer.hpp`)
+     - `HRMClient` (`src/Ble/HRMClient.hpp`)
+     - `HRSynthetic` (`src/Ble/HRSynthetic.hpp`)
+     - `SessionManager` (`src/Session/SessionManager.hpp`)
+   - Add native unit test coverage in `test/test_native/` verifying:
+     - `getTickName()` returns non-null expected module names for all 5 `ITickable` implementations.
+     - `AppFoundation.h` exposes the new header-only fail-closed `SemVer` API (`currentFirmwareVersion()` / `parseVersionTag()`).
+
+4. **Focused On-Device Hardware Verification (`ex3-waveshare-nano`, `interactive`):**
+   - Clean-build all 3 ESP32-S3 targets (`ex3-waveshare-nano`, `ex3-waveshare-nano-diag`, `ex3-waveshare-nano-rig`) via `pio-antigravity` MCP (`pio_clean`, `pio_build`, `pio_size_report`) and verify `281+` native tests pass.
+   - Follow `.agents/rules/03-versioning.md` (`Tag -> Clean Build -> Flash`) on Echenon's **open beta series (`v0.3.0-beta.7+`)** — **do NOT cut Echenon `v1.0.0` stable**.
+   - Execute focused hardware verification on real `ex3-waveshare-nano` hardware:
+     1. **`esp-nimble-cpp 2.6.0` BLE smoke check:** FTMS `0x1826` + HRM `0x180D` advertising, `GET /api/ble/status`, central scan/connect stability.
+     2. **`PsychicHttp 3.1.2` + CPU-0 `httpd` (`#358`) check:** `/ride`, portal assets (including updated `credits.js`), `/ws/echenon/live`, concurrent `/api/system` requests, zero TWDT/`IDLE0` faults, and named tick-budget log verification.
+     3. **Hardened OTA check (`#355`–`#360`):** Normal-boot pre-body `HTTP 409` (`ota_boot_required`), `.sig`-first 256-byte push-OTA in `BootMode::OtaMaintenance` (`400` on `.bin`-first or missing `.sig`, `200` on `.sig`-first valid upload), and predecessor-verified rollback (`200` `ROLLBACK` back to prior slot, `409` on invalid/unverified rollback).
+   - Commit measured evidence under `docs/measurements/phase3/evidence/`.
+
+5. **Documentation Sync & Audit Refresh:**
+   - Update any Echenon manual push-OTA docs (`SPEC.md`, `README.md`, `docs/`) to specify `.sig`-first multipart field order (`-F "signature=@..." -F "firmware=@..."`) per PR `#370`.
+   - Refresh `docs/release-audit-v1.0.0.md` and `CHANGELOG.md` (`## [Unreleased]` only — **no `v1.0.0` release header**) with the `v1.0.2-beta.1` pin, upgraded dependency versions, and `PR-28` hardware evidence.
+
+### 1.3 Non-Goals
+
+- **Do NOT cut Echenon `v1.0.0` stable** (owner decision: stay on pre-stable beta tags `v0.3.0-beta.7+`).
+- No edits inside `framework/` source code (submodule bump only).
+- No changes to sensor physics, calibration tables, or BLE GATT payload formats.
+- No `v2` active-control features (`PR-92` / `DR-2` / `PR-07` remain separate).
+
+## 2. Architectural Requirements, Cross-PR Interfaces, & Required Skills/Tools
+
+1. **Governance & Tooling:**
+   - Follow `.agents/rules/03-versioning.md` (`Tag -> Clean Build -> Flash`) before every hardware upload; stay on the open `v0.3.0-beta.N` beta series (do not pass `--new-series` or cut `v1.0.0`).
+   - Follow `.agents/rules/04-mcp-tooling.md`: use `pio-antigravity` MCP tools (`pio_test`, `pio_clean`, `pio_build`, `pio_size_report`, `pio_flash`, `pio_serial_monitor`) rather than raw `pio` or `esptool` CLI commands.
+   - Use `key-manager` (`echenon-ota-signing-passphrase` → `OTA_SIGN_PASS`) with `framework/scripts/deploy_release.py --passphrase-env OTA_SIGN_PASS` (or `--sign-only`) for signed push-OTA artifacts.
+2. **Clean-Clone Compatibility Invariant:** Never drop `espressif/esp-dl: ">=3.3.12,<3.3.16"` from `src/idf_component.yml` when adding `joltwallet/littlefs: "^1.23.4"`.
+3. **Tracked Upstream Note (Non-Blocking):** Upstream open issue `cblabs-org/esp32-app-foundation#368` (pre-existing S3 Nano BLE+WiFi ICMP loss investigation observed since `v1.0.1-beta.11`) is tracked upstream and does not block `PR-28`.
+4. **Required Skills:** `framework-expert`, `pio-antigravity`, `key-manager`.
+5. **Verification Floor:** `pio test -e native --verbose` (`>= 281` tests passing) + clean 3-env ESP32-S3 builds + `PR-28` hardware evidence under `docs/measurements/phase3/evidence/`.
+
+## 3. Implementation Plan & Work Order Breakdown
+
+## 4. Outcome & Session Log
