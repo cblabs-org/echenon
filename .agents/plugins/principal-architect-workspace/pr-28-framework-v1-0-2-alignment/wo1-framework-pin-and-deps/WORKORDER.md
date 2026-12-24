@@ -6,7 +6,7 @@ title: Pin framework to v1.0.2-beta.1 target (4513fcc6) and upgrade platformio.i
   + src/idf_component.yml
 complexity: standard
 depends_on: []
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 - platformio.ini
@@ -29,7 +29,21 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: b2a4efc575eb62f422e8a8041196531a7db360dfe9d4ebc01fe81c66563a8428
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_218f3eead48a
+  commit_sha: 9179b10bcfeb4b6024d639cac61cc32375b68dbf
+  files_modified:
+  - framework
+  - platformio.ini
+  - src/idf_component.yml
+  verification_summary: 'pio test -e native --verbose: ================ 281 test cases:
+    281 succeeded in 00:00:05.530 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-28.1 — Pin `framework` to `v1.0.2-beta.1` Target & Upgrade Dependencies

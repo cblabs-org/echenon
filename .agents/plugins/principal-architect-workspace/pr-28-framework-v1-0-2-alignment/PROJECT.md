@@ -37,9 +37,9 @@ work_orders:
   title: Pin framework to v1.0.2-beta.1 target (4513fcc6) and upgrade platformio.ini
     + src/idf_component.yml
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 9179b10bcfeb4b6024d639cac61cc32375b68dbf
 - id: WO-28.2
   slug: wo2-tickable-names-and-tests
   title: Add ITickable::getTickName() overrides to all 5 Echenon tickables and native
