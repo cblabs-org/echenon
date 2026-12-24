@@ -28,10 +28,42 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 3154e852d1125d394de03b35dc307137fdcabb3249b6fb2c1731c96e4cef1f72
-status: PLANNED
-approved_at: null
+status: APPROVED
+approved_at: '2026-12-24T12:16:17.336348Z'
 github_pr: null
-work_orders: []
+work_orders:
+- id: WO-28.1
+  slug: wo1-framework-pin-and-deps
+  title: Pin framework to v1.0.2-beta.1 target (4513fcc6) and upgrade platformio.ini
+    + src/idf_component.yml
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-28.2
+  slug: wo2-tickable-names-and-tests
+  title: Add ITickable::getTickName() overrides to all 5 Echenon tickables and native
+    v1.0.2 alignment tests
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-28.3
+  slug: wo3-pre-hw-docs-and-audit-sync
+  title: Sync push-OTA .sig-first docs, dependency upgrades, CHANGELOG [Unreleased],
+    and pre-hardware release audit baseline
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
+- id: WO-28.4
+  slug: wo4-hw-verification-and-evidence
+  title: Run on-device ex3-waveshare-nano hardening verification and commit PR-28
+    evidence (INTERACTIVE STOP GATE)
+  complexity: interactive
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
@@ -114,5 +146,20 @@ Align Echenon (`ex3-waveshare-nano`) with `cblabs-org/esp32-app-foundation` **`v
 5. **Verification Floor:** `pio test -e native --verbose` (`>= 281` tests passing) + clean 3-env ESP32-S3 builds + `PR-28` hardware evidence under `docs/measurements/phase3/evidence/`.
 
 ## 3. Implementation Plan & Work Order Breakdown
+
+### 3.1 Decomposition Strategy & Wave Schedule
+
+Sequential single-writer DAG matching the owner pause gate (`2026-12-24`): execute Waves 1–3 autonomously (`WO-28.1` → `WO-28.2` → clean 3-env ESP32-S3 builds → `WO-28.3`), then **STOP cleanly before Wave 4 (`WO-28.4`, `complexity: interactive`)** awaiting owner return to `ex3-waveshare-nano` hardware. Stay on Echenon's pre-stable beta series (`v0.3.0-beta.7+`); **do NOT cut `v1.0.0` stable**.
+
+| Wave | WO ID | Slug | Complexity | Depends On | Allowed Files | Purpose |
+|---|---|---|---|---|---|---|
+| **Wave 1** | `WO-28.1` | `wo1-framework-pin-and-deps` | `standard` | — | `framework`, `platformio.ini`, `src/idf_component.yml` | Pin `framework` to `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (or `v1.0.2-beta.1` if tagged), upgrade `PsychicHttp@^3.1.2` & `esp-nimble-cpp@^2.6.0`, remove dead `ASYNC_TCP` flags, add `joltwallet/littlefs@^1.23.4` preserving `espressif/esp-dl >=3.3.12,<3.3.16`, verify `semver_tags.py` tooling |
+| **Wave 2** | `WO-28.2` | `wo2-tickable-names-and-tests` | `standard` | `WO-28.1` | `src/Sensors/BikeSensorModule.hpp`, `src/Ble/FTMSServer.hpp`, `src/Ble/HRMClient.hpp`, `src/Ble/HRSynthetic.hpp`, `src/Session/SessionManager.hpp`, `test/test_native/test_v102_alignment.cpp` | Add `ITickable::getTickName()` overrides (`#362`) to all 5 Echenon tickables with D1 docs + native tests covering `getTickName()` and `AppFoundation.h` `SemVer.hpp` (`#379`) |
+| **Wave 3** | `WO-28.3` | `wo3-pre-hw-docs-and-audit-sync` | `standard` | `WO-28.2` | `SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/beta-build-guide.md`, `docs/release-audit-v1.0.0.md` | Sync `.sig`-first push-OTA docs (`#370`), upgraded dependency refs, clean 3-env build/ELF metrics (PA-measured after `WO-28.2`), `CHANGELOG.md` (`## [Unreleased]` only), and pre-hardware audit baseline noting `WO-28.4` pending |
+| **Wave 4 (STOP)** | `WO-28.4` | `wo4-hw-verification-and-evidence` | `interactive` | `WO-28.3` | `docs/measurements/phase3/evidence/pr28-v102-hardening-verification.md`, `docs/release-audit-v1.0.0.md`, `CHANGELOG.md` | **PAUSED (Owner Gate):** Beta tag (`v0.3.0-beta.7+`) → clean build → flash → BLE 2.6.0, PsychicHttp 3.1.2 / CPU-0 `httpd` `#358`, hardened OTA `#355`–`#360` checks → evidence + final audit/changelog update |
+
+### 3.2 Out-of-Scope Pre-Existing Notes
+
+- `CONTRIBUTING.md:42` cites `v1.0.1-beta.11` (`d003d8d814`) and is outside `PR-28` `charter.allowed_modules`; tracked as a follow-up outside `PR-28`.
 
 ## 4. Outcome & Session Log
