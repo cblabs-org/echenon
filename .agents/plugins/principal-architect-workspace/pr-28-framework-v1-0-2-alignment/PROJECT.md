@@ -27,7 +27,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: 69b72937797ea7d0c1358503580eafb5d2ea74e6f46be120b1dcbe4816da3d3a
+  charter_hash: 3154e852d1125d394de03b35dc307137fdcabb3249b6fb2c1731c96e4cef1f72
 status: PLANNED
 approved_at: null
 github_pr: null
@@ -40,7 +40,7 @@ work_orders: []
 > **Target Base:** `main` (`a3847ea`)
 > **Branch:** `feat/pr-28-framework-v1.0.2-alignment`
 > **Upstream Reference:** `cblabs-org/esp32-app-foundation` `main` through `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (PRs `#369`–`#379`, targeted for tag **`v1.0.2-beta.1`**)
-> **Owner Decision (2026-12-24):** Bump `framework` to `v1.0.2-beta.1` and stay on Echenon's pre-stable beta series (`v0.3.0-beta.7+`); **do NOT cut Echenon `v1.0.0` stable** in this PR.
+> **Owner Decision (2026-12-24):** Proceed immediately with implementation pinning `framework` to upstream `main` `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (target commit for `v1.0.2-beta.1`, not yet tagged upstream), execute all non-hardware Work Orders autonomously, and **STOP cleanly before the interactive hardware verification Work Order** (owner is away from hardware for a few days). Stay on Echenon's pre-stable beta series (`v0.3.0-beta.7+`); **do NOT cut Echenon `v1.0.0` stable**.
 
 ## 1. PR Charter: Scope, Goals, & Non-Goals
 
@@ -58,7 +58,8 @@ Align Echenon (`ex3-waveshare-nano`) with `cblabs-org/esp32-app-foundation` **`v
      - Precondition log deduplication (`#363`), `ITickable::getTickName()`, and 10 s rate-limited named tick budget overrun logs (`#362`).
      - Wave 1+2a dependency upgrades & `web/portal/credits.js` license alignment (`#378`).
      - Header-only fail-closed `include/types/SemVer.hpp` exported via `AppFoundation.h`, removal of bit-packed `lib/SemVer/`, and unified `scripts/semver_tags.py` tooling (`#379`).)
-   - **Tag Pinning Rule:** If `v1.0.2-beta.1` is tagged on `origin` before `WO-28.1` executes, pin to that exact tag commit; otherwise pause for owner confirmation (or pin `4513fcc6` if explicitly directed by the owner).
+   - **Tag Pinning Rule:** Pin directly to `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (or `v1.0.2-beta.1` if tagged on `origin` by the time `WO-28.1` fetches) without blocking for the upstream tag.
+   - **Execution Pause Gate:** Execute all non-hardware software, build, and native-test Work Orders autonomously now, and **STOP cleanly right before the interactive hardware verification Work Order** (leave the branch clean and ready for hardware testing when the owner returns home; do **NOT** attempt `pio_flash` or hardware tests, and do **NOT** cut `v1.0.0`).
 
 2. **Dependency & Build Configuration Alignment (`platformio.ini`, `src/idf_component.yml`):**
    - In `platformio.ini`:
