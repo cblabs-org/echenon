@@ -85,9 +85,9 @@ work_orders:
   title: 'Update SPEC.md references to v1.1.0-beta.1 (ca8852cab5), #380 DataManager
     gate, and WITH_DISPLAY_U8G2GL'
   complexity: mechanical
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 913497de881337b9915b5bbdfc471e601780e678
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification

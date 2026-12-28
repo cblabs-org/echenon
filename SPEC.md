@@ -132,9 +132,9 @@ fetch pipeline, the module composition architecture and the optional
   `^2.6.0` in `PR-28`) once its entry gates close (§8.3).
 - OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining
   `WITH_OTA` half of `PR-04a` via `PR-23`, updated to
-  `cblabs-org/esp32-app-foundation` **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`**
-  / `v1.0.2-dev.3-1-g4513fcc6`, target commit for **`v1.0.2-beta.1`**, in
-  `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA
+  `cblabs-org/esp32-app-foundation` official tagged release **`v1.1.0-beta.1`**
+  (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`) in `PR-28`). Production firmware
+  ships with daily `03:00` signed HTTPS Pull-OTA
   (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap
   active-ride deferral veto (`#226`), Dedicated OTA Maintenance Boot
   (`BootMode::OtaMaintenance`, `#341`/`#340`), pre-body Normal-boot `HTTP 409`
@@ -222,7 +222,7 @@ Apache License 2.0, compatible with all dependencies.
 
 | Library | License | Usage |
 |---|---|---|
-| [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) | Apache-2.0 | Framework (WiFi, web, config, OTA, auth, BLE; pinned to `4513fcc6` / `v1.0.2-beta.1` target in `PR-28`) |
+| [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) | Apache-2.0 | Framework (WiFi, web, config, OTA, auth, BLE; pinned to `v1.1.0-beta.1` / `ca8852cab5` in `PR-28`) |
 | [h2zero/esp-nimble-cpp](https://github.com/h2zero/esp-nimble-cpp) | Apache-2.0 | BLE stack via Foundation `BLEManager` (`^2.6.0` → resolved `2.6.0`) |
 | [hoeken/PsychicHttp](https://github.com/hoeken/PsychicHttp) | MIT | HTTP/WebSocket server (`^3.1.2` → resolved `3.1.2`; license updated `LGPL-2.1` → `MIT` in `framework/web/portal/credits.js`) |
 | [joltwallet/littlefs](https://github.com/joltwallet/esp_littlefs) | BSD-3-Clause | LittleFS IDF component (`^1.23.4` → resolved `1.23.4`, added in `src/idf_component.yml` and `credits.js`) |
@@ -464,9 +464,10 @@ the EventBus (§8.2).
 
 **Composition (ADR-16, static scope).** Every module instance is declared at
 static or global scope. `Application::begin(const FrameworkConfig&)` boots the
-framework (pinned in `PR-28` / `WO-28.1` to `cblabs-org/esp32-app-foundation`
-**`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`**, `v1.0.2-dev.3-1-g4513fcc6`, target
-commit for **`v1.0.2-beta.1`**, not yet tagged on `origin`). Before
+framework (pinned in `PR-28` to `cblabs-org/esp32-app-foundation` official
+tagged release **`v1.1.0-beta.1`**,
+`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`; `WO-28.1` landed interim
+`4513fcc6` before `WO-28.6` bumped to `v1.1.0-beta.1`). Before
 `app.begin(config)`, `src/main.cpp` calls
 `app.setWifiPreconditionRole(PreconditionRole::Operational);` (`#345`) so
 `Application` enters `AppState::Running` immediately at boot even without WiFi
@@ -592,7 +593,16 @@ void loop() {
 }
 ```
 
-Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` `4513fcc6` / `v1.0.2-beta.1` target):
+Framework API facts relied on (verified against `cblabs-org/esp32-app-foundation` **`v1.1.0-beta.1`** / `ca8852cab51b789ef9576ec0fa5f1b1e50489b63`):
+
+- `DataManager` Wi-Fi readiness gate (`#381` / `#380`): `Application::begin()`
+  calls `_dataManager.setNetworkReady(false)` when Wi-Fi is enabled; `DataManager`
+  pauses `IDataSource` background fetches on boot / `WIFI_DISCONNECTED` with
+  `"Network unavailable — pausing background fetches"`, and resumes on
+  `WIFI_CONNECTED` with `"Network ready — resuming background fetches"`.
+- `U8G2GLDisplay` cutover (`#382`): replaces legacy `U8G2Display`; zero
+  headless impact, with zero `U8G2`/`U8G2GL`/`LVGL` symbols linked across all
+  3 Echenon ELFs.
 
 - `ITickable::getTickName()` (`#362`): optional static module name override
   (base default `nullptr`) powering 10 s rate-limited named tick budget overrun
@@ -2152,11 +2162,10 @@ measures Echenon's figure with the 4-connection override.
   duration. The call is compiled under `#ifdef WITH_BLE`, so PR-06 does not
   depend on PR-03. Connections and advertising are unaffected; the
   DataManager's backoff absorbs deferred fetches.
-- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`, `#344`, `#355`–`#360`, `#370`).**
-  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation`
-  **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`** (`v1.0.2-dev.3-1-g4513fcc6`,
-  target commit for **`v1.0.2-beta.1`**, not yet tagged on `origin`) with the
-  following production architecture:
+- **Production OTA & Dedicated OTA Maintenance Boot (`#226`, `#321`, `#341`/`#340`, `#344`, `#355`–`#360`, `#370`, `#380`/`#381`, `#382`).**
+  Echenon enables `WITH_OTA` on `cblabs-org/esp32-app-foundation` official
+  tagged release **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`)
+  with the following production architecture:
   - **Schedule & boot guard (`#226`):** `otaManager.setDefaultAutoCheck(true)`
     schedules a daily unattended check at `03:00` local time, while
     `otaManager.setDefaultCheckOnBoot(false)` prevents unexpected firmware
@@ -2393,6 +2402,14 @@ A stage that fails returns the matching `UpdateStatus`, and the job resumes
 at that stage on the next fetch. DataManager supplies TWDT unsubscription,
 the deadline-bounded transport, health state with exponential backoff, and
 diagnostic visibility in the portal, over MCP and on the EventBus.
+
+**Wi-Fi readiness gate (`#380` / `PR #381`).** When Wi-Fi is enabled,
+`Application::begin()` arms `_dataManager.setNetworkReady(false)`. `DataManager`
+pauses `IDataSource` background fetches on boot / `WIFI_DISCONNECTED`
+(`"Network unavailable — pausing background fetches"`) and resumes on
+`WIFI_CONNECTED` (`"Network ready — resuming background fetches"`), preventing
+pre-Wi-Fi `LWIP_ASSERT("Invalid mbox")` bootloops and offline fetch churn
+(priority requests stay latched until network readiness returns).
 
 TCX content: `Activity Sport="Biking"`, lap summary (`TotalTimeSeconds`,
 `DistanceMeters`, `Calories`, `AverageHeartRateBpm`, `MaximumHeartRateBpm`,
@@ -3207,7 +3224,7 @@ Echenon follows the consumer pattern of `framework/template-app/platformio.ini`:
 it declares its own base environment, with every `../` path of the template
 rewritten to `framework/`. It does **not** `extends` a framework environment:
 the framework's `env:esp32s3nano` lives in `framework/platformio.ini`, is not
-visible to Echenon's project file, and carries `-D WITH_DISPLAY_U8G2`.
+visible to Echenon's project file, and carries `-D WITH_DISPLAY_U8G2GL`.
 
 ```ini
 [platformio]
@@ -3316,7 +3333,7 @@ lib_deps =
 lib_extra_dirs =
     framework/modules
     framework/lib
-lib_ignore = U8G2Display, LVGLDisplay, OTAUpdateManager
+lib_ignore = U8G2GLDisplay, LVGLDisplay, OTAUpdateManager
 ```
 
 - **Phase-dependent flags.** PR-01 builds this env without `${ble.*}`,
@@ -3359,10 +3376,10 @@ lib_ignore = U8G2Display, LVGLDisplay, OTAUpdateManager
 | `WITH_*` (framework) | Compile this framework module | `platformio.ini` | `WITH_BLE`, `WITH_OTA`, `WITH_ENCODER` |
 | `WITH_*` (application) | Compile this Echenon module | `platformio.ini` | `WITH_HR_RELAY`, `WITH_FTMS`, `WITH_SESSION`, `WITH_STRAVA`, `WITH_MOTOR_CONTROL`, `WITH_ERG` |
 
-**Forbidden flags.** The Echenon env **never** defines `WITH_DISPLAY_U8G2` or
+**Forbidden flags.** The Echenon env **never** defines `WITH_DISPLAY_U8G2GL` or
 `WITH_BUTTONS`:
 
-- Echenon has no display, and under `WITH_DISPLAY_U8G2` the framework's
+- Echenon has no display, and under `WITH_DISPLAY_U8G2GL` the framework's
   display driver drives its CS and DC pins as SPI outputs. The reference
   board puts display DC on GPIO 9 and CS on GPIO 10, which are the encoder
   Ch B and encoder-VCC taps; driving them would push signals into the
@@ -3410,7 +3427,7 @@ constexpr int8_t PIN_KNOB_ENC_VCC     = 10;  // D7  Orange, ADC1 (J3 centre pin,
 #define HAS_MOTOR_CONTROL    0               // v2 active board only (Phase 5+)
 // GPIO 43/44 (UART0) reserved for a future ANT+ add-on: never assigned (§4.4.2)
 
-// No display pin block and no button block: WITH_DISPLAY_U8G2 and
+// No display pin block and no button block: WITH_DISPLAY_U8G2GL and
 // WITH_BUTTONS are forbidden for this target (§12.3).
 ```
 
@@ -3855,7 +3872,7 @@ fitted.
 | 7.9 | **P12 Split-Screen Acceptance**: Open `/ride` on the Lenovo Tab P12 in Android split-screen with the Echelon app. | Metrics update at 2 Hz; session start/stop works from the ride page; PWA "Add to Home Screen" installs and launches in standalone mode. |
 | 7.10 | **`PR-24` (`v1.0.0` Release Readiness & `v1.0.1-beta.11` Integration):** Offline-capable BLE (`#345`), silent link-loss watchdog (`#238`), `ota_check_now` (`#344`), portal/`/ride` branding (`#346`), and HTTP/HTTPS socket LRU hardening (`#353`). | ✅ **Verified (`WO-24.1`–`WO-24.5`, [`pr24-v1-release-readiness.md`](docs/measurements/phase3/evidence/pr24-v1-release-readiness.md)):** `280/280` native tests pass; 3-target ESP32-S3 builds clean (`CONFIG_LWIP_MAX_SOCKETS=16`, `-19,668 B` flash dedup); signed `0.3.0-beta.4 -> 0.3.0-beta.5` Push-OTA (`BootMode::OtaMaintenance`) succeeded on `ex3-waveshare-nano`; `5 HTTP + 1 WS` (`6/6`) steady & burst requests returned `200 OK` with `/ws/echenon/live` protected by `LiveFeed::touchClientsLru()` (`#353`); `/api/app` & `7` gzipped portal/`/ride` assets returned `200 OK` with Concept A icon rendered on `/` and `/ride` (`#346`); `POST /api/ota/check` + MCP `ota_check_now` returned `HTTP 200` with zero panic (`#344`); offline BLE (`0x1826`/`0x180D` + active `2AD2`/`2A37`/`2ACC` GATT) verified across both a `233.9 s` router outage (`15/15` scans) and cold offline boot (`3/3` scans, `uptime=118 s`, `#345`); steady DRAM `70,491–73,887 B`, NTP `SYNCED`, `0` WDT/panics/dropped BLE events (`#238`). |
 | 7.11 | **`PR-25`–`PR-27` (Clean-Clone Fixes, Module Restructure, Coding Discipline & Re-Audit):** Clean-clone `esp-dl` pin + mDNS/asset/CSS hygiene (`PR-25`), `lib/` + `src/` restructure & `test_build_src = yes` (`PR-26`), zero stored `std::function` / zero Arduino `String` / `AppFoundation.h` facade / house-style sweep (`PR-27`, `80d7826`). | 🟡 **`CONDITIONAL PASS` ([`release-audit-v1.0.0.md`](docs/release-audit-v1.0.0.md)):** `281/281` native tests pass (`33` suites); 3-env ESP32-S3 builds clean (`ex3-waveshare-nano` `firmware.bin` `1,935,152 B`, RAM `67,924 B` / `20.73%`; `-diag` fixed via `WO-27.6`); `72/72` SPDX + `Exported` headers; awaiting `v0.3.0-beta.6` on-device flash/soak or owner waiver before `v1.0.0` tag. |
-| 7.12 | **`PR-28` (`v1.0.2-beta.1` Alignment & Hardening):** `framework` pinned to `4513fcc6` (`v1.0.2-beta.1` target), `PsychicHttp@^3.1.2` (`3.1.2`), `esp-nimble-cpp@^2.6.0` (`2.6.0`), `joltwallet/littlefs@^1.23.4` (`1.23.4`) preserving `espressif/esp-dl >=3.3.12,<3.3.16` (`3.3.15` / `esp-sr 2.6.1`), dead `ASYNC_TCP` flags removed, `5/5` `ITickable::getTickName()` overrides (`#362`), `SemVer.hpp` (`#379`), `.sig`-first push-OTA doc sync (`#370`). | ⏳ **`PENDING` (`WO-28.4` — paused awaiting owner return to hardware):** `289/289` native tests pass (`+8` in `test_v102_alignment.cpp`); clean 3-env ESP32-S3 builds pass (`ex3-waveshare-nano` `firmware.bin` `1,945,088 B`, RAM `67,956 B` / `20.74%`; `-diag` `1,960,880 B` / `68,252 B`; `-rig` `1,951,136 B` / `68,156 B`). Next open beta tag: `v0.3.0-beta.7` (not yet tagged; do not cut `v1.0.0`). |
+| 7.12 | **`PR-28` (`v1.1.0-beta.1` Alignment & Hardening):** `framework` pinned to official tagged release `v1.1.0-beta.1` (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`), `PsychicHttp@^3.1.2` (`3.1.2`), `esp-nimble-cpp@^2.6.0` (`2.6.0`), `joltwallet/littlefs@^1.23.4` (`1.23.4`) preserving `espressif/esp-dl >=3.3.12,<3.3.16` (`3.3.15` / `esp-sr 2.6.1`), dead `ASYNC_TCP` flags removed, `5/5` `ITickable::getTickName()` overrides (`#362`), `SemVer.hpp` (`#379`), `.sig`-first push-OTA doc sync (`#370`), `DataManager` Wi-Fi readiness gate (`#381` / `#380`), and `U8G2GLDisplay` cutover (`#382`, zero `U8G2`/`U8G2GL`/`LVGL` symbols linked across all 3 ELFs). | ⏳ **`PENDING` (`WO-28.4` — paused awaiting owner return to hardware, incl. `#380` boot-log check):** `289/289` native tests pass (`+8` in `test_v102_alignment.cpp`); clean 3-env ESP32-S3 builds pass at `WO-28.6` (`ex3-waveshare-nano` `firmware.bin` `1,944,320 B`, RAM `67,956 B` / `20.74%`; `-diag` `1,962,752 B` / `68,252 B`; `-rig` `1,951,744 B` / `68,156 B`). Next open beta tag: `v0.3.0-beta.7` (not yet tagged; do not cut `v1.0.0`). |
 
 Test 7.2 (mode switching) moved to §15.12 (v2).
 
@@ -4084,8 +4101,8 @@ on its own.
 > Update the firmware wirelessly without opening the console.
 
 > [!NOTE]
-> Production firmware (`PR-28`, `framework` `@ 4513fcc6` / `v1.0.2-beta.1`
-> target, not yet tagged on `origin`) enables daily `03:00` automatic update
+> Production firmware (`PR-28`, `framework` `@ v1.1.0-beta.1` /
+> `ca8852cab51b789ef9576ec0fa5f1b1e50489b63`) enables daily `03:00` automatic update
 > checks (`autoCheck = true`, `checkOnBoot = false`) gated by the active-ride
 > deferral check (`#226` — never interrupts an active or paused ride, crank
 > rotation, or pending cloud upload). Both automatic pull-OTA and manual portal
