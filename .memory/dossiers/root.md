@@ -17,9 +17,6 @@
 ### [docseed-1b315d53] **Upstream `release-audit-checks.sh` Exclusion Defect (Line 21):** [`.agents/skills/framework-expert/scripts/release-audit-checks.sh`](../.agents/skills/framework-expert/scripts/release-audit-checks.sh#L21) checks `$ROOT_DIR/esp32-app-foundation/.git` rather than Echenon's submodule path `$ROOT_DIR/framework/.git`. As a result, its raw JSON counts include upstream `framework/` hits unless manua...
 `invariant · kind: semantic · anchors: .agents/skills/framework-expert/scripts/release-audit-checks.sh · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
 
-### [docseed-1ca7a892] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`** / `v1.0.2-dev.3-1-g4513fcc6`, target commit for **`v1.0.2-beta.1`**, in `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`)...
-`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
-
 ### [docseed-1e01684a] **TLS + BLE Coexistence (`UploadQueue`):** Each outbound HTTPS call (`StravaUploader::refreshTokenIfNeeded`, `postUpload`, `pollUploadStatus`) is executed inside a single split stage on the background `DataCollector` FreeRTOS task (`Core 0`) while holding a stack-allocated `BLEManager::ScanInhibit` RAII guard (`#ifdef WITH_BLE`) so internal SRAM retains $> 40\text{ KB}$ headroom during `mbedTLS...
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
@@ -79,6 +76,9 @@
 
 ### [docseed-d4599601] Confirm serial logs redact `client_secret`, `access_token`, and `refresh_token` (`***REDACTED***`), `internal_free_bytes` remains $> 40\text{ KB}$ during TLS handshakes (`BLEManager::ScanInhibit` active), `/rides/ride_<id>.tcx.gz` is deleted upon `STAGE_COMPLETE`, and the activity appears on Strava with power, cadence, heart rate, virtual speed, and distance curves.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
+
+### [docseed-e15986d4] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` official tagged release **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`) in `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap acti...
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-f2237a5a] Click **Connect with Strava** (`GET /api/strava/auth-url`), authorize the app on Strava, and confirm redirect back to `/api/strava/callback?code=...&state=...` succeeds and `GET /api/strava/status` reports `"token_valid": true`.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
