@@ -28,7 +28,7 @@ charter:
   verification_floor:
   - pio test -e native --verbose
   charter_locked: true
-  charter_hash: 0ee5df34af8d8baf391e48ac7c725d78dd8ce5916c50dead0e7832f6b7e77890
+  charter_hash: 8e31499daa695bff398a1caee9ce452c5a806f1dcc85639f68c22ccfc17df0c9
 status: APPROVED
 approved_at: '2026-12-24T12:16:17.336348Z'
 github_pr: null
@@ -79,26 +79,29 @@ work_orders:
 > **Programme:** Echenon Firmware (pre-`v1.0.0` upstream hardening & dependency alignment)
 > **Target Base:** `main` (`a3847ea`)
 > **Branch:** `feat/pr-28-framework-v1.0.2-alignment`
-> **Upstream Reference:** `cblabs-org/esp32-app-foundation` `main` through `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (PRs `#369`–`#379`, targeted for tag **`v1.0.2-beta.1`**)
+> **Upstream Reference:** `cblabs-org/esp32-app-foundation` tag **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`, superseding untagged `4513fcc6`; PRs `#369`–`#379` plus PR `#381` / `#380` `DataManager` Wi-Fi readiness gate and PR `#382` `U8G2GLDisplay` cutover)
 > **Owner Decision (2026-12-24):** Proceed immediately with implementation pinning `framework` to upstream `main` `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (target commit for `v1.0.2-beta.1`, not yet tagged upstream), execute all non-hardware Work Orders autonomously, and **STOP cleanly before the interactive hardware verification Work Order** (owner is away from hardware for a few days). Stay on Echenon's pre-stable beta series (`v0.3.0-beta.7+`); **do NOT cut Echenon `v1.0.0` stable**.
+> **Charter Amendment (2026-12-28):** Target framework pin updated from untagged `4513fcc6` (`v1.0.2-beta.1` target) to official tagged `main` release **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`) before `WO-28.4` hardware verification. Add bounded `WO-28.6` to bump `framework` `4513fcc6 → ca8852ca`, verify clean 3-env ESP32-S3 builds (zero `U8G2GL`/`U8g2` pull-in), and sync `docs/` + `CHANGELOG.md`; keep `WO-28.4` paused at the hardware gate until the owner confirms hardware is ready.
 
 ## 1. PR Charter: Scope, Goals, & Non-Goals
 
 ### 1.1 Goal & Background
 
-Align Echenon (`ex3-waveshare-nano`) with `cblabs-org/esp32-app-foundation` **`v1.0.2-beta.1`** (87 commits ahead of Echenon's current `v1.0.1-beta.11` / `d003d8d814` pin), pulling in OTA rollback/upload hardening (`#355`–`#357`, `#359`–`#360`), CPU-0 `httpd` task pinning with cooperative yield (`#358`), precondition log deduplication (`#363`), named rate-limited tick budget warnings (`#362`), Wave 1+2a 3rd-party dependency upgrades (`#378`), and the header-only fail-closed `SemVer.hpp` API + unified Python release/version tooling (`#379`). Follow up with focused on-device hardware verification on `ex3-waveshare-nano` and refresh the release audit and docs while keeping Echenon on pre-stable beta tags.
+Align Echenon (`ex3-waveshare-nano`) with `cblabs-org/esp32-app-foundation` **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`, superseding untagged `4513fcc6`), pulling in OTA rollback/upload hardening (`#355`–`#357`, `#359`–`#360`), CPU-0 `httpd` task pinning with cooperative yield (`#358`), precondition log deduplication (`#363`), named rate-limited tick budget warnings (`#362`), Wave 1+2a 3rd-party dependency upgrades (`#378`), header-only fail-closed `SemVer.hpp` + unified Python release/version tooling (`#379`), the `DataManager` Wi-Fi readiness gate (`#381` / `#380`, protecting `UploadQueue` against pre-Wi-Fi `LWIP_ASSERT("Invalid mbox")` bootloops and offline fetch churn), and the `U8G2GLDisplay` cutover (`#382`, zero impact on headless Echenon). Follow up with focused on-device hardware verification on `ex3-waveshare-nano` and refresh the release audit and docs while keeping Echenon on pre-stable beta tags.
 
 ### 1.2 Core Scope & Deliverables
 
-1. **Upstream Framework Pin (`v1.0.2-beta.1`):**
-   - Bump the `framework` git submodule from `v1.0.1-beta.11` (`d003d8d8141f308613a0b4baa3e59bb199997413`) to upstream tag **`v1.0.2-beta.1`** (covering `main` through `4513fcc640f0007a7a6c27b2b50b678cf4d82af0`, PRs `#369`–`#379`:
+1. **Upstream Framework Pin (`v1.1.0-beta.1`):**
+   - Bump the `framework` git submodule from `v1.0.1-beta.11` (`d003d8d8141f308613a0b4baa3e59bb199997413`) to official tagged `main` release **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`; `WO-28.1` landed interim `4513fcc6`, and `WO-28.6` advances `4513fcc6 → ca8852cab5`), covering PRs `#369`–`#382`:
      - Predecessor-verified rollback (`"ota_rollback"` NVS SHA-256/`project_name`/`SECURITY_VERSION`, `esp_image_verify`), synchronous `409`/`500`-before-`200`, sector-0 scrub on all upload and pull aborts, preserved `lastBootError` across `checkOnBoot` (`#355`–`#357`).
      - Pre-body Normal-boot `409` (`NormalBootUploadRejectHandler` + `SHUT_WR`), `.sig`-first 256-byte enforcement before `Update.begin()`, and duplicate snapshot removal (`#359`–`#360`).
      - `httpd` pinned to CPU 0 at priority 2 (`BOARD_HTTP_TASK_CORE=0`, `BOARD_HTTP_TASK_PRIORITY=2`) with `yieldAfterHttpResponse()` (`#358`).
      - Precondition log deduplication (`#363`), `ITickable::getTickName()`, and 10 s rate-limited named tick budget overrun logs (`#362`).
      - Wave 1+2a dependency upgrades & `web/portal/credits.js` license alignment (`#378`).
-     - Header-only fail-closed `include/types/SemVer.hpp` exported via `AppFoundation.h`, removal of bit-packed `lib/SemVer/`, and unified `scripts/semver_tags.py` tooling (`#379`).)
-   - **Tag Pinning Rule:** Pin directly to `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (or `v1.0.2-beta.1` if tagged on `origin` by the time `WO-28.1` fetches) without blocking for the upstream tag.
+     - Header-only fail-closed `include/types/SemVer.hpp` exported via `AppFoundation.h`, removal of bit-packed `lib/SemVer/`, and unified `scripts/semver_tags.py` tooling (`#379`).
+     - `DataManager` Wi-Fi readiness gate (`#381` / `#380`): pauses `IDataSource` background fetches (protecting `UploadQueue`) until `WIFI_CONNECTED` and pauses again on `WIFI_DISCONNECTED`, preventing pre-Wi-Fi `LWIP_ASSERT("Invalid mbox")` bootloops and offline fetch churn.
+     - `U8G2GLDisplay` cutover & legacy `U8G2Display` removal (`#382`): zero impact on headless Echenon (`board.h` never defines `WITH_DISPLAY_U8G2` or `WITH_DISPLAY_LVGL`). Confirm PlatformIO LDF does not pull `U8G2GLDisplay`/`U8g2` during clean 3-env builds (add `lib_ignore = U8G2GLDisplay, LVGLDisplay` in `platformio.ini` only if LDF touches them).)
+   - **Tag Pinning Rule:** Pin to exact tag commit **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`).
    - **Execution Pause Gate:** Execute all non-hardware software, build, and native-test Work Orders autonomously now, and **STOP cleanly right before the interactive hardware verification Work Order** (leave the branch clean and ready for hardware testing when the owner returns home; do **NOT** attempt `pio_flash` or hardware tests, and do **NOT** cut `v1.0.0`).
 
 2. **Dependency & Build Configuration Alignment (`platformio.ini`, `src/idf_component.yml`):**
@@ -129,6 +132,7 @@ Align Echenon (`ex3-waveshare-nano`) with `cblabs-org/esp32-app-foundation` **`v
      1. **`esp-nimble-cpp 2.6.0` BLE smoke check:** FTMS `0x1826` + HRM `0x180D` advertising, `GET /api/ble/status`, central scan/connect stability.
      2. **`PsychicHttp 3.1.2` + CPU-0 `httpd` (`#358`) check:** `/ride`, portal assets (including updated `credits.js`), `/ws/echenon/live`, concurrent `/api/system` requests, zero TWDT/`IDLE0` faults, and named tick-budget log verification.
      3. **Hardened OTA check (`#355`–`#360`):** Normal-boot pre-body `HTTP 409` (`ota_boot_required`), `.sig`-first 256-byte push-OTA in `BootMode::OtaMaintenance` (`400` on `.bin`-first or missing `.sig`, `200` on `.sig`-first valid upload), and predecessor-verified rollback (`200` `ROLLBACK` back to prior slot, `409` on invalid/unverified rollback).
+     4. **`DataManager` Wi-Fi readiness gate (`#380`) boot-log check:** Confirm `DataManager: Network unavailable — pausing background fetches` → `Network ready — resuming background fetches` on Wi-Fi connect.
    - Commit measured evidence under `docs/measurements/phase3/evidence/`.
 
 5. **Documentation Sync & Audit Refresh:**
