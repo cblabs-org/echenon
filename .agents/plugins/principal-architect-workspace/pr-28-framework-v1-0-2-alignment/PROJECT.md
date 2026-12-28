@@ -80,6 +80,14 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: 28f35bf80b84b24057e5dfd5f9179457f74a8cff
+- id: WO-28.7
+  slug: wo7-spec-v1-1-0-beta1-sweep
+  title: 'Update SPEC.md references to v1.1.0-beta.1 (ca8852cab5), #380 DataManager
+    gate, and WITH_DISPLAY_U8G2GL'
+  complexity: mechanical
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
@@ -179,9 +187,10 @@ Sequential single-writer DAG matching the owner pause gate (`2026-12-24`): execu
 | **Wave 4 (STOP)** | `WO-28.4` | `wo4-hw-verification-and-evidence` | `interactive` | `WO-28.3`, `WO-28.6` | `docs/measurements/phase3/evidence/pr28-v102-hardening-verification.md`, `docs/release-audit-v1.0.0.md`, `CHANGELOG.md` | **PAUSED (Owner Gate):** Beta tag (`v0.3.0-beta.7+`) → clean build → flash → BLE 2.6.0, PsychicHttp 3.1.2 / CPU-0 `httpd` `#358`, hardened OTA `#355`–`#360`, `DataManager` Wi-Fi gate `#380` checks → evidence + final audit/changelog update |
 | **Wave 4 (Doc)** | `WO-28.5` | `wo5-contributing-evergreen` | `mechanical` | `WO-28.3` | `CONTRIBUTING.md` | Remove hardcoded framework version pin (`L42`) and stale native test counts (`L53`, `L93`) after Tier 1 Charter amendment (`3bdd9cd`) |
 | **Wave 5** | `WO-28.6` | `wo6-framework-v1-1-0-beta1-bump` | `standard` | `WO-28.5` | `framework`, `platformio.ini`, `docs/`, `CHANGELOG.md` | Bump `framework` `4513fcc6 → ca8852cab5` (`v1.1.0-beta.1`), confirm zero `U8G2GLDisplay`/`U8g2` pull-in on clean 3-env builds, sync `docs/release-audit-v1.0.0.md`, `docs/beta-build-guide.md`, and `CHANGELOG.md` |
+| **Wave 6 (Doc)** | `WO-28.7` | `wo7-spec-v1-1-0-beta1-sweep` | `mechanical` | `WO-28.6` | `SPEC.md` | Sweep remaining `4513fcc6`/`v1.0.2-beta.1` refs in `SPEC.md` to `v1.1.0-beta.1` (`ca8852cab5`), note `#380` `DataManager` Wi-Fi gate, update living `WITH_DISPLAY_U8G2` refs to `WITH_DISPLAY_U8G2GL` |
 
 ### 3.2 Out-of-Scope Pre-Existing Notes
 
-- `SPEC.md` (`L135-136, L225, L468-469, L595, L2157-2158, L3858, L4087`) still references interim `4513fcc6` / `v1.0.2-beta.1` target; outside `WO-28.6`'s specified `allowed_files` (`[framework, platformio.ini, docs/, CHANGELOG.md]`) and flagged to Tier 1 as follow-up.
+- None (`SPEC.md` swept by `WO-28.7`; `CONTRIBUTING.md` swept by `WO-28.5`).
 
 ## 4. Outcome & Session Log
