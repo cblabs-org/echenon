@@ -7,17 +7,17 @@
 ;@MKR|CAM|id=MakeraStudio|name=MakeraStudio|v=0.1.4.0
 ;@MKR|UNIT|value=mm
 ;@MKR|MAXFEEDRATE|value=3000
-;@MKR|TOOL|number=5|id=142212203812|name=3.175*2*12mm Drill|type=Drill|handlediameter=3.175|sticklength=0|shoulderlength=12|flutelength=12|diameter=2|tipdiameter=2|cornerradius=0|angle=0|halfAngle=0
+;@MKR|TOOL|number=1|id=142212203812|name=3.175*2*12mm Drill|type=Drill|handlediameter=3.175|sticklength=0|shoulderlength=12|flutelength=12|diameter=2|tipdiameter=2|cornerradius=0|angle=0|halfAngle=0
 ;@MKR|TIME|seconds=25.8
-;@MKR|TOOLPATH|number=1|tool_number=5|name=[T5] STEP1_Dowel Pins
+;@MKR|TOOLPATH|number=1|tool_number=1|name=[T1] STEP1_Dowel Pins
 ;@MKR|END
 
 G90 G21
 ;@MKR|TOOLPATH_START|toolpath_number=1
 
-; T5-3.175*2*12mm Drill
+; T1-3.175*2*12mm Drill
 
-T5 M6
+T1 M6
 G0 X5 Y5
 S10000 M3
 G0 Z15

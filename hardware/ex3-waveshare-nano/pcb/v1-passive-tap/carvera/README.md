@@ -15,7 +15,15 @@
 - **Files:**
   - KiCad 10 Project: [`kicad/`](kicad/)
   - Ready-to-mill Gerbers & Drills ZIP: [`fab/echenon_v1_passive_tap_gerbers.zip`](fab/echenon_v1_passive_tap_gerbers.zip)
-  - Makera CAM Project: [`cam/echenon_v1_passive.mkc`](cam/echenon_v1_passive.mkc) *(⚠️ **old r1 `70 × 50 mm` layout** — re-create from the r2 Gerbers in `fab/` before milling; `cam/` is never wiped by `generate_pcbs.py`)*
+  - **Step-by-step Carvera Air Production Runbook:** [`RUNBOOK.md`](RUNBOOK.md)
+  - **6 Staged Carvera Air `.nc` Files (`cam/`):**
+    - [`cam/1_v1_TOP_dowels.nc`](cam/1_v1_TOP_dowels.nc) — `2 mm` alignment dowel pins (`T1`)
+    - [`cam/2_v1_BOT_copper.nc`](cam/2_v1_BOT_copper.nc) — Clipper2 `1 mm` clearing (`T3`) + `0.2 mm 30°` V-bit isolation (`T2`), `Z-0.09 mm` (0 crossings verified)
+    - [`cam/3_v1_TOP_silk.nc`](cam/3_v1_TOP_silk.nc) — Top laser silkscreen (`2.5% @ 80 mm/min × 3`, synced with `2d3a82a`)
+    - [`cam/4_v1_BOT_silk.nc`](cam/4_v1_BOT_silk.nc) — Mirrored bottom laser silkscreen (`2.5% @ 80 mm/min × 3`)
+    - [`cam/5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc) — UV solder-mask pad clearing (`T5`, re-runnable independently)
+    - [`cam/6_v1_BOT_cut.nc`](cam/6_v1_BOT_cut.nc) — `0.9 mm` PCB drill (`T4`, 34 peck-drills to `Z-2.20 mm`) + `1 mm` corn bit (`T3`, 58 drills, M2.5 mounting holes & tabbed outline to `Z-2.00 mm`)
+  - Makera Studio / CAM Projects: [`cam/echenon_v1_passive.mks`](cam/echenon_v1_passive.mks) *(legacy `.mkc` kept for archive)*
   - Printable Schematic PDF: [`previews/echenon_v1_passive_tap.pdf`](previews/echenon_v1_passive_tap.pdf)
   - Printable PCB Layout PDF: [`previews/echenon_v1_passive_tap_pcb.pdf`](previews/echenon_v1_passive_tap_pcb.pdf)
   - Mirrored `B.Cu` Sanity-Check SVG: [`previews/echenon_v1_passive_tap_bottom_copper.svg`](previews/echenon_v1_passive_tap_bottom_copper.svg)
@@ -48,44 +56,15 @@
 
 ---
 
-## 3. Makera CAM & Carvera Air Production Runbook
+## 3. Carvera Air Production Runbook
 
-### Step 1: Stock Setup
-1. Secure a clean **single-sided copper-clad blank (`100 × 150 mm`)** **copper-side UP** onto your Carvera Air wasteboard/sub-spoiler using flat double-sided tape across the full underside (essential so the board does not vibrate or lift during V-bit isolation).
-2. Register the lower-left corner against the L-bracket origin.
-3. Put **bit collars** on your 4 tools (matching your Makera PCB Fabrication Pack):
-   - **Isolation:** `1/8"` `0.2 mm 30°` V-bit (or `0.1 mm 60°` V-bit)
-   - **Drill 1:** `0.90 mm` PCB drill bit
-   - **Drill 2:** `1.00 mm` PCB drill bit
-   - **Contour / Cutout:** `0.80 mm` corn endmill
+Follow the complete shop-floor checklist in **[`RUNBOOK.md`](RUNBOOK.md)** — it covers stock setup, tool slot assignments (`T1`–`T5`, unique per physical bit and different from the calibration coupon!), Auto-Leveling `OFF`/`ON` rules per stage, off-machine green UV mask application, all 6 staged `.nc` files in [`cam/`](cam/), and troubleshooting.
 
-### Step 2: Import & Mirror in Makera CAM (CRITICAL FOR SINGLE-SIDED `B.Cu`)
-1. Open **Makera CAM** → create a **3-Axis Project**.
-2. Click **Import PCB** and select the unzipped Gerbers + `.drl` files from `fab/` (or `calibration-test/fab/`): `*-bottom_layer.gbl`, `*-B_Mask.gbs`, `*-Edge_Cuts.gm1`, `*-PTH.drl`.
-3. **CRITICAL — Mirror Together Before Generating Toolpaths:**
-   - Standard KiCad `B.Cu` Gerbers and `.drl` files are exported in **top-down X-ray coordinates**, whereas your single-sided copper blank sits **copper-side UP** on the Carvera bed.
-   - Select **all imported PCB layers together** (`B.Cu`, `B.Mask`, `Edge.Cuts`, `PTH.drl`) → **Adjust Object → Mirror (Horizontal / across Y-axis around Stock Center)**.
-   - **Visual Sanity Check (Do Not Skip!):** Compare Makera CAM against the mirrored preview SVG:
-     - Coupon: [`calibration-test/previews/carvera_calibration_coupon_bottom_copper.svg`](calibration-test/previews/carvera_calibration_coupon_bottom_copper.svg)
-     - v1 r2 Board: [`previews/echenon_v1_passive_tap_bottom_copper.svg`](previews/echenon_v1_passive_tap_bottom_copper.svg) (**`SW0` on the RIGHT**, **`J1/J2` 9-pin bank on the TOP-LEFT**, **`J3/J4` 3-pin bank on the TOP-RIGHT**, and `ECHENON v1 r2 B.Cu` text readable left-to-right).
+To verify mirrored bottom-layer orientation visually before cutting, compare against:
+- Coupon: [`calibration-test/previews/carvera_calibration_coupon_bottom_copper.svg`](calibration-test/previews/carvera_calibration_coupon_bottom_copper.svg)
+- v1 r2 Board: [`previews/echenon_v1_passive_tap_bottom_copper.svg`](previews/echenon_v1_passive_tap_bottom_copper.svg) (**`SW0` on the RIGHT**, **`J1/J2` 9-pin bank on the TOP-LEFT**, **`J3/J4` 3-pin bank on the TOP-RIGHT**, and `ECHENON v1 r2 B.Cu` text readable left-to-right).
 
-### Step 3: Toolpaths & Milling Parameters
-1. **Isolation Routing (`*-bottom_layer.gbl`):**
-   - Bit: `0.2 mm 30°` V-bit (`12,000–13,000 RPM`, feed `150–250 mm/min`, plunge `60 mm/min`).
-   - Cut depth: `-0.08 mm` to `-0.10 mm` (`1 oz` copper is `0.035 mm` thick).
-   - Isolation passes: **2–3 passes** (`~0.25–0.35 mm` total moat width; `0.45 mm` minimum DRC clearance gives plenty of margin).
-2. **Drilling (`*-PTH.drl`):**
-   - `T1 = 0.90 mm` (`10,000 RPM`, plunge `120–150 mm/min`, depth `-1.85 mm` for `1.5 mm` FR-4/FR-1 blank).
-   - `T2 = 1.00 mm` (same speed/feed/depth).
-3. **Contour & Mounting Holes (`*-Edge_Cuts.gm1`):**
-   - Bit: `0.80 mm` corn endmill (`10,000–12,000 RPM`, `2–3` step-downs to `-1.85 mm` depth, feed `150–200 mm/min`).
-   - Add **4 small holding tabs** (`1.5 mm` wide × `0.6 mm` high) on the outer board rectangle (not inside the mounting-hole circles).
-
-### Step 4: Carvera Controller Execution & Safety
-1. Enable **Auto-Leveling (`G32` wireless Z-probe mesh)** across the PCB bounding box (e.g. `5 × 4` or `7 × 5` grid points) before cutting traces.
-2. Follow **Carvera Controller** prompts during **`M6` Quick Tool Changes** (each bit swap automatically runs the tool-length offset setter).
-3. **Dust Safety (especially for FR-4 blanks):** Keep the Carvera Air enclosure closed and run vacuum extraction throughout the cut. Wear an N95/P100 mask when opening the lid, **never** use compressed air, and wipe clean with a damp paper towel or IPA wipe.
-4. *(Optional)* **UV Solder Mask (final bike board only):** Skip UV mask on your first test board for easy probing. For the final bike-installed board, roll a thin coat of UV solder mask onto the copper side, cure under a `365 nm` lamp, and run Makera CAM's pad-clearing pass from `*-B_Mask.gbs`.
+*(If ever re-exporting from scratch in Makera Studio, mirror all `B.Cu` / `B.Mask` / `Edge.Cuts` / `PTH.drl` layers horizontally across the stock centerline together before generating toolpaths.)*
 
 ---
 
