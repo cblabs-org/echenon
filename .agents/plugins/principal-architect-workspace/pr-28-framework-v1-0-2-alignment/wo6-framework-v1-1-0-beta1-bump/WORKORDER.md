@@ -7,7 +7,7 @@ title: Bump framework to v1.1.0-beta.1 (ca8852ca), verify clean 3-env builds, an
 complexity: standard
 depends_on:
 - WO-28.5
-status: PENDING
+status: COMPLETED
 allowed_files:
 - framework
 - platformio.ini
@@ -30,7 +30,22 @@ verification_command: pio test -e native --verbose
 max_attempts: 5
 max_structural_failures: 2
 spec_hash: 6b84f812894484d14bd314020cccd59c684f83613ae06e6a371aea0274ba118b
-completion: null
+completion:
+  status: COMPLETED
+  attempt_num: 1
+  receipt_id: rcpt_1dbe3f23e612
+  commit_sha: 28f35bf80b84b24057e5dfd5f9179457f74a8cff
+  files_modified:
+  - CHANGELOG.md
+  - docs/beta-build-guide.md
+  - docs/release-audit-v1.0.0.md
+  - framework
+  verification_summary: 'pio test -e native --verbose: ================ 289 test cases:
+    289 succeeded in 00:00:00.662 ================'
+  out_of_scope_findings: []
+  escalation_request: null
+  decisions_made: []
+  dead_ends: []
 ---
 
 # WO-28.6 — Bump `framework` to `v1.1.0-beta.1` (`ca8852ca`), Verify Clean 3-Env Builds & Sync Docs

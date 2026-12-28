@@ -77,9 +77,9 @@ work_orders:
   title: Bump framework to v1.1.0-beta.1 (ca8852ca), verify clean 3-env builds, and
     sync docs + CHANGELOG
   complexity: standard
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 28f35bf80b84b24057e5dfd5f9179457f74a8cff
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
