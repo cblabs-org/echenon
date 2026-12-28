@@ -72,6 +72,14 @@ work_orders:
   status: COMPLETED
   attempts: 1
   commit_sha: e86601b690069d386afbabefd4834ed7343aa262
+- id: WO-28.6
+  slug: wo6-framework-v1-1-0-beta1-bump
+  title: Bump framework to v1.1.0-beta.1 (ca8852ca), verify clean 3-env builds, and
+    sync docs + CHANGELOG
+  complexity: standard
+  status: PENDING
+  attempts: 0
+  commit_sha: null
 ---
 
 # PR-28 — Framework v1.0.2-beta.1 Alignment, Dependency Upgrades & Hardening Verification
@@ -168,11 +176,12 @@ Sequential single-writer DAG matching the owner pause gate (`2026-12-24`): execu
 | **Wave 1** | `WO-28.1` | `wo1-framework-pin-and-deps` | `standard` | — | `framework`, `platformio.ini`, `src/idf_component.yml` | Pin `framework` to `4513fcc640f0007a7a6c27b2b50b678cf4d82af0` (or `v1.0.2-beta.1` if tagged), upgrade `PsychicHttp@^3.1.2` & `esp-nimble-cpp@^2.6.0`, remove dead `ASYNC_TCP` flags, add `joltwallet/littlefs@^1.23.4` preserving `espressif/esp-dl >=3.3.12,<3.3.16`, verify `semver_tags.py` tooling |
 | **Wave 2** | `WO-28.2` | `wo2-tickable-names-and-tests` | `standard` | `WO-28.1` | `src/Sensors/BikeSensorModule.hpp`, `src/Ble/FTMSServer.hpp`, `src/Ble/HRMClient.hpp`, `src/Ble/HRSynthetic.hpp`, `src/Session/SessionManager.hpp`, `test/test_native/test_v102_alignment.cpp` | Add `ITickable::getTickName()` overrides (`#362`) to all 5 Echenon tickables with D1 docs + native tests covering `getTickName()` and `AppFoundation.h` `SemVer.hpp` (`#379`) |
 | **Wave 3** | `WO-28.3` | `wo3-pre-hw-docs-and-audit-sync` | `standard` | `WO-28.2` | `SPEC.md`, `README.md`, `CHANGELOG.md`, `docs/beta-build-guide.md`, `docs/release-audit-v1.0.0.md` | Sync `.sig`-first push-OTA docs (`#370`), upgraded dependency refs, clean 3-env build/ELF metrics (PA-measured after `WO-28.2`), `CHANGELOG.md` (`## [Unreleased]` only), and pre-hardware audit baseline noting `WO-28.4` pending |
-| **Wave 4 (STOP)** | `WO-28.4` | `wo4-hw-verification-and-evidence` | `interactive` | `WO-28.3` | `docs/measurements/phase3/evidence/pr28-v102-hardening-verification.md`, `docs/release-audit-v1.0.0.md`, `CHANGELOG.md` | **PAUSED (Owner Gate):** Beta tag (`v0.3.0-beta.7+`) → clean build → flash → BLE 2.6.0, PsychicHttp 3.1.2 / CPU-0 `httpd` `#358`, hardened OTA `#355`–`#360` checks → evidence + final audit/changelog update |
+| **Wave 4 (STOP)** | `WO-28.4` | `wo4-hw-verification-and-evidence` | `interactive` | `WO-28.3`, `WO-28.6` | `docs/measurements/phase3/evidence/pr28-v102-hardening-verification.md`, `docs/release-audit-v1.0.0.md`, `CHANGELOG.md` | **PAUSED (Owner Gate):** Beta tag (`v0.3.0-beta.7+`) → clean build → flash → BLE 2.6.0, PsychicHttp 3.1.2 / CPU-0 `httpd` `#358`, hardened OTA `#355`–`#360`, `DataManager` Wi-Fi gate `#380` checks → evidence + final audit/changelog update |
 | **Wave 4 (Doc)** | `WO-28.5` | `wo5-contributing-evergreen` | `mechanical` | `WO-28.3` | `CONTRIBUTING.md` | Remove hardcoded framework version pin (`L42`) and stale native test counts (`L53`, `L93`) after Tier 1 Charter amendment (`3bdd9cd`) |
+| **Wave 5** | `WO-28.6` | `wo6-framework-v1-1-0-beta1-bump` | `standard` | `WO-28.5` | `framework`, `platformio.ini`, `docs/`, `CHANGELOG.md` | Bump `framework` `4513fcc6 → ca8852cab5` (`v1.1.0-beta.1`), confirm zero `U8G2GLDisplay`/`U8g2` pull-in on clean 3-env builds, sync `docs/release-audit-v1.0.0.md`, `docs/beta-build-guide.md`, and `CHANGELOG.md` |
 
 ### 3.2 Out-of-Scope Pre-Existing Notes
 
-- None (`CONTRIBUTING.md` added to `charter.allowed_modules` via `3bdd9cd` and addressed by `WO-28.5`).
+- `SPEC.md` (`L135-136, L225, L468-469, L595, L2157-2158, L3858, L4087`) still references interim `4513fcc6` / `v1.0.2-beta.1` target; outside `WO-28.6`'s specified `allowed_files` (`[framework, platformio.ini, docs/, CHANGELOG.md]`) and flagged to Tier 1 as follow-up.
 
 ## 4. Outcome & Session Log
