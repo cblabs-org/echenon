@@ -77,6 +77,9 @@
 ### [docseed-d4599601] Confirm serial logs redact `client_secret`, `access_token`, and `refresh_token` (`***REDACTED***`), `internal_free_bytes` remains $> 40\text{ KB}$ during TLS handshakes (`BLEManager::ScanInhibit` active), `/rides/ride_<id>.tcx.gz` is deleted upon `STAGE_COMPLETE`, and the activity appears on Strava with power, cadence, heart rate, virtual speed, and distance curves.
 `invariant · kind: semantic · anchors: SPEC.md · source_doc: docs/measurements/phase4/C09-20261026-session-strava-verification.md · evidence: doc:docs/measurements/phase4/C09-20261026-session-strava-verification.md`
 
+### [docseed-d512d257] Published signed pre-release **`v0.3.0-beta.7`** (`5bca7d1`, `manifest.json` + `.sig` at `origin/main` `a6b7dc0`, clean build `esp_app_desc_t.version: '0.3.0-beta.7'`, `RAM: 67,956 B` / `20.7%`, `Flash: 1,943,915 B` / `30.9%`, `134.62 s`).
+`invariant · kind: semantic · anchors: manifest.json · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
+
 ### [docseed-e15986d4] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` official tagged release **`v1.1.0-beta.1`** (`ca8852cab51b789ef9576ec0fa5f1b1e50489b63`) in `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap acti...
 `invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
