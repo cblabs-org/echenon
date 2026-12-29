@@ -29,7 +29,7 @@ charter:
   - pio test -e native --verbose
   charter_locked: true
   charter_hash: 8e31499daa695bff398a1caee9ce452c5a806f1dcc85639f68c22ccfc17df0c9
-status: AUDIT_APPROVED
+status: GRADUATED
 approved_at: '2026-12-24T12:16:17.336348Z'
 github_pr: 13
 work_orders:
@@ -194,3 +194,21 @@ Sequential single-writer DAG matching the owner pause gate (`2026-12-24`): execu
 - None (`SPEC.md` swept by `WO-28.7`; `CONTRIBUTING.md` swept by `WO-28.5`).
 
 ## 4. Outcome & Session Log
+
+<!-- pa:graduation-summary start -->
+### Graduation Summary (`PR-28` / `pr-28-framework-v1-0-2-alignment` — `GRADUATED`)
+
+- **Completed Date:** 2026-12-24
+- **Graduation Mode:** `external`
+- **Latest Audit:** Round 1 — `APPROVED` (`1ffadb6e7a7c`)
+
+| WO-ID | Status | Attempts | Commit SHA |
+|---|---|---|---|
+| WO-28.1 | COMPLETED | 1 | `9179b10bcfeb` |
+| WO-28.2 | COMPLETED | 1 | `363a874f2d7c` |
+| WO-28.3 | COMPLETED | 1 | `790d9597ffd5` |
+| WO-28.4 | COMPLETED | 1 | `5bca7d16972e` |
+| WO-28.5 | COMPLETED | 1 | `e86601b69006` |
+| WO-28.6 | COMPLETED | 1 | `28f35bf80b84` |
+| WO-28.7 | COMPLETED | 1 | `913497de8813` |
+<!-- pa:graduation-summary end -->
