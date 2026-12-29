@@ -62,9 +62,9 @@ work_orders:
   title: Run on-device ex3-waveshare-nano hardening verification and commit PR-28
     evidence (INTERACTIVE STOP GATE)
   complexity: interactive
-  status: PENDING
-  attempts: 0
-  commit_sha: null
+  status: COMPLETED
+  attempts: 1
+  commit_sha: 5bca7d16972ef61e113e0176c0564a1244af7410
 - id: WO-28.5
   slug: wo5-contributing-evergreen
   title: Remove hardcoded framework version pin and native test counts from CONTRIBUTING.md
