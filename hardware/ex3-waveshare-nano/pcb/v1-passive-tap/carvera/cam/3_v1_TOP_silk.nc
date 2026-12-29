@@ -1,10 +1,10 @@
 ;@MKR|BEGIN
 ;@MKR|SCHEMA|v=1.0.0
 ;@MKR|MACHINE|id=CA1|name=Carvera Air
-;@MKR|MATERIAL|id=1511001150100002|name3=1.5mm Blank PCB Boards - Single Sided / 100mm * 150mm|name1=PCB|name2=PCB|uuid1=019bfadc-e599-776d-b16b-b8b7e5a7b4ad
+;@MKR|MATERIAL|id=1511001150100002|name3=1.5mm Blank PCB Boards - Single Sided / 100mm * 150mm|name1=PCB|name2=PCB
 ;@MKR|STOCK|id=cuboid|length=150|width=100|height=1.5|diameter=50
 ;@MKR|ORIGIN|id=0|type_name=topFrontLeft|x=-75|y=-50|z=0.75
-;@MKR|CAM|id=MakeraStudio|name=MakeraStudio|v=0.1.4.0
+;@MKR|CAM|id=makera-pcb|name=echenon-generate-carvera-cam|v=1.0.0
 ;@MKR|UNIT|value=mm
 ;@MKR|MAXFEEDRATE|value=3000
 ;@MKR|TIME|seconds=2636.0

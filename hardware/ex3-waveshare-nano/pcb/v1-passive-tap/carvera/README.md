@@ -80,5 +80,13 @@ To verify mirrored bottom-layer orientation visually before cutting, compare aga
 ## 5. Regenerating
 
 ```bash
+# 1. Regenerate KiCad projects, Gerbers, drills & previews
 python3 hardware/ex3-waveshare-nano/pcb/generate_pcbs.py --only coupon,carvera
+
+# 2. Regenerate & geometrically verify all 6 Carvera Air .nc files (zero Makera Studio)
+#    (requires tools/makera-pcb submodule with runtime deps installed once via `npm ci --omit=dev`)
+node hardware/ex3-waveshare-nano/pcb/generate_carvera_cam.mjs --board v1-passive-tap
+node hardware/ex3-waveshare-nano/pcb/generate_carvera_cam.mjs --board calibration-test
 ```
+
+Board registration offsets, tool slots (`T1`–`T5`), depths, feeds, and verification thresholds live in [`../carvera_boards.json`](../carvera_boards.json). Pass `--out-dir <path>` for a dry run or `--verify-only` to audit existing `.nc` files.

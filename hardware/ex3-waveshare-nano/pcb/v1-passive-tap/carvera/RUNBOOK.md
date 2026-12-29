@@ -44,13 +44,13 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 
 | Stage | File (`cam/`) | Side Facing UP | Auto-Leveling | Tools | Z Depth | Est. Time* |
 |---|---|---|---|---|---|---|
-| **1** | [`1_v1_TOP_dowels.nc`](cam/1_v1_TOP_dowels.nc) | **Copper DOWN** (top/FR4 up) | **OFF** (Auto-Z only!) | `T1` 2 mm drill | `-8.0 mm` | ~0.5 min |
-| **2** | [`2_v1_BOT_copper.nc`](cam/2_v1_BOT_copper.nc) | **Copper UP** (flip L↔R) | **ON** (`7 × 7`) | `T3` 1 mm → `T2` 0.2 mm V-bit | `-0.09 mm` | ~42 min |
+| **1** | [`1_v1_TOP_dowels.nc`](cam/1_v1_TOP_dowels.nc) | **Copper DOWN** (top/FR4 up) | **OFF** (Auto-Z only!) | `T1` 2 mm drill | `-8.0 mm` | ~0.6 min |
+| **2** | [`2_v1_BOT_copper.nc`](cam/2_v1_BOT_copper.nc) | **Copper UP** (flip L↔R) | **ON** (`7 × 7`) | `T3` 1 mm → `T2` 0.2 mm V-bit | `-0.09 mm` | ~40 min |
 | *Off-Machine* | *UV Green Mask* | *Both sides* | — | Roller + cellophane + UV lamp | — | *~15–20 min* |
 | **3** | [`3_v1_TOP_silk.nc`](cam/3_v1_TOP_silk.nc) | **Top / Component UP** | **ON** (`5 × 5`) | 5 W Laser | `Z0` focus | **~44 min** |
 | **4** | [`4_v1_BOT_silk.nc`](cam/4_v1_BOT_silk.nc) | **Copper UP** (flip L↔R) | **ON** (`5 × 5`) | 5 W Laser | `Z0` focus | ~3 min |
-| **5** | [`5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc) | **Copper UP** | **ON** (`5 × 5`) | `T5` mask removal | `-0.20 mm` | ~7 min |
-| **6** | [`6_v1_BOT_cut.nc`](cam/6_v1_BOT_cut.nc) | **Copper UP** | **ON** (`5 × 5`) | `T4` 0.9 mm drill → `T3` 1.0 mm corn | `T4 -2.20 / T3 -2.00 mm` | ~16 min |
+| **5** | [`5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc) | **Copper UP** | **ON** (`5 × 5`) | `T5` mask removal | `-0.20 mm` | ~13 min |
+| **6** | [`6_v1_BOT_cut.nc`](cam/6_v1_BOT_cut.nc) | **Copper UP** | **ON** (`5 × 5`) | `T4` 0.9 mm drill → `T3` 1.0 mm corn | `T4 -2.20 / T3 -2.00 mm` | ~17 min |
 
 *\*Estimated times reflect full G0/G1 path-length estimates from the `@MKR|TIME` headers (actual wall-clock time varies slightly with acceleration overhead and tool-change pauses).*
 
@@ -67,7 +67,7 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 6. [ ] Press two `2.0 mm` dowel pins snugly into the wasteboard holes. Verify the blank lifts off and drops cleanly back onto the pins.
 
 ### Stage 2 — Bottom Copper Clearing & Isolation (`2_v1_BOT_copper.nc`)
-> *Generated via Clipper2 (`makera-pcb`) to eliminate Makera Studio v0.1.4.0's unlifted `T3` return chords. Verified 0 copper crossings (`T3` min distance `1.17 mm`, `T2` min distance `0.12 mm`).*
+> *Generated directly from Gerbers via [`generate_carvera_cam.mjs`](../../generate_carvera_cam.mjs) + Clipper2 (`clearing.margin = 0.05 mm`). Zero Makera Studio dependency, 0 copper crossings (`T3` min distance `1.17 mm`, `T2` min distance `0.12 mm`).*
 
 1. [ ] Flip the blank **left-to-right** onto the two dowel pins so the **COPPER side faces UP**. Back the entire underside with **full-sheet thin double-sided tape** to eliminate center FR4 bow between edge clamps (keep top clamps clear of `X ∈ [66, 142]`, `Y ∈ [16, 84]`).
 2. [ ] Load [`2_v1_BOT_copper.nc`](cam/2_v1_BOT_copper.nc).
@@ -101,15 +101,16 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 5. [ ] Run with the **5 W laser module** (~3 min). Wipe residual paste cleanly with IPA, confirm bottom text reads left-to-right, and **post-cure for 1–2 min under the `365 nm` UV lamp** to harden before Stage 5/6 handling.
 
 ### Stage 5 — Solder Mask Pad Clearing (`5_v1_BOT_mask.nc`)
-> *Split into its own file so you can inspect all 184 pads and re-run cleanly if any green mask residue remains — before drilling or cutting out the board.*
+> *Generated directly from `B_Mask.gbs` via [`generate_carvera_cam.mjs`](../../generate_carvera_cam.mjs) (concentric inward sweeps covering all 92 pad openings, zero cuts outside mask). Split into its own file so you can inspect and re-run cleanly before drilling.*
 
 1. [ ] Leave the board **BOTTOM / COPPER side UP** on the dowel pins.
 2. [ ] Load [`5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc).
 3. [ ] Run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0` (mask film slightly changes Z0!).
-4. [ ] When prompted, insert **`T5` (`3.175 mm` spring-loaded solder mask removal bit, `0.3 mm` tip)** and run (~7 min at `6,000 RPM`, `Z-0.20 mm` — the `0.20 mm` depth intentionally compresses the spring so the tip scrapes cured green mask cleanly without gouging copper).
+4. [ ] When prompted, insert **`T5` (`3.175 mm` spring-loaded solder mask removal bit, `0.3 mm` tip)** and run (~13 min at `6,000 RPM`, `Z-0.20 mm` — the `0.20 mm` depth intentionally compresses the spring so the tip scrapes cured green mask cleanly without gouging copper).
 5. [ ] Clean with IPA and inspect every pad under magnification. All pads should show bright exposed copper; if any green/frosted film remains on thicker spots, **re-run Stage 5 once at the exact same `Z-0.20 mm`** (verified shop sweet spot — do **not** push Z deeper across already-exposed copper pads).
 
 ### Stage 6 — Drilling, Mounting Holes & Outline (`6_v1_BOT_cut.nc`)
+> *Generated directly from `PTH.drl` and `Edge_Cuts.gm1` via [`generate_carvera_cam.mjs`](../../generate_carvera_cam.mjs) (Clipper2 `generateOutline` with zero tabs on inner cutouts and 4 tabs on the outer profile).*
 1. [ ] Keep the board **BOTTOM / COPPER side UP** on the dowel pins. Confirm clamps are completely clear of `X ∈ [65.5, 142.5]`, `Y ∈ [15.5, 84.5]`.
 2. [ ] Load [`6_v1_BOT_cut.nc`](cam/6_v1_BOT_cut.nc).
 3. [ ] Auto-leveling can be skipped if untouched since Stage 5 (or re-run `5 × 5` if you moved/re-clamped the board).

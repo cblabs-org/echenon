@@ -1,0 +1,140 @@
+{
+  "stock": {
+    "length": 150,
+    "width": 100,
+    "height": 1.5,
+    "materialId": "1511001150100002",
+    "materialName": "1.5mm Blank PCB Boards - Single Sided / 100mm * 150mm"
+  },
+  "dowels": [
+    [5, 5],
+    [145, 5]
+  ],
+  "safeZ": 15,
+  "travelZ": 3,
+  "tools": {
+    "T1": {
+      "number": 1,
+      "id": "111218200000",
+      "name": "3.175*2*12mm Drill",
+      "type": "Drill",
+      "diameter": 2.0,
+      "fluteLength": 12,
+      "rpm": 10000,
+      "depth": 8.0,
+      "peck": 1.0,
+      "plungeFeed": 200,
+      "reentryFeed": 600
+    },
+    "T2": {
+      "number": 2,
+      "id": "122111023830",
+      "name": "3.175*0.2mm*30º Engraving(Metal)",
+      "type": "Engraving",
+      "diameter": 3.175,
+      "tipDiameter": 0.2,
+      "vbitAngleDeg": 30,
+      "halfAngle": 15,
+      "fluteLength": 5,
+      "rpm": 12000,
+      "cutDepth": 0.09,
+      "passes": 3,
+      "overlap": 0.4,
+      "feedXY": 300,
+      "plungeFeed": 120
+    },
+    "T3": {
+      "number": 3,
+      "id": "111218103807",
+      "name": "3.175*1*7mm Corn",
+      "type": "Flat End",
+      "diameter": 1.0,
+      "fluteLength": 7,
+      "rpm": 12000,
+      "clearing": {
+        "cutDepth": 0.09,
+        "stepoverFrac": 0.4,
+        "margin": 0.05,
+        "gap": 0.05,
+        "feedXY": 400,
+        "plungeFeed": 200
+      },
+      "cut": {
+        "steps": [-0.27, -0.53, -0.8, -1.07, -1.33, -1.6, -1.85, -2.0],
+        "depth": 2.0,
+        "feedXY": 300,
+        "plungeFeed": 200,
+        "reentryFeed": 1000,
+        "tabs": 4,
+        "tabWidth": 3.0,
+        "tabFloor": -0.8
+      }
+    },
+    "T4": {
+      "number": 4,
+      "id": "111218090000",
+      "name": "3.175*0.9mm PCB Drill",
+      "type": "Drill",
+      "diameter": 0.9,
+      "fluteLength": 8,
+      "rpm": 12000,
+      "maxDrillDiameter": 0.92,
+      "pecks": [-0.45, -0.9, -1.35, -1.8, -2.2],
+      "depth": 2.2,
+      "plungeFeed": 120,
+      "reentryFeed": 600
+    },
+    "T5": {
+      "number": 5,
+      "id": "122011034730",
+      "name": "3.175mm Solder Mask Removal",
+      "type": "Engraving",
+      "diameter": 3.175,
+      "tipDiameter": 0.3,
+      "halfAngle": 15,
+      "fluteLength": 3,
+      "rpm": 6000,
+      "cutDepth": 0.2,
+      "stepover": 0.19,
+      "feedXY": 400,
+      "plungeFeed": 200
+    }
+  },
+  "laser": {
+    "power": 0.025,
+    "feed": 80,
+    "passes": 3
+  },
+  "boards": {
+    "v1-passive-tap": {
+      "prefix": "v1",
+      "fabDir": "v1-passive-tap/carvera/fab",
+      "camDir": "v1-passive-tap/carvera/cam",
+      "gerberPrefix": "echenon_v1_passive_tap",
+      "offsetX": 8.0,
+      "offsetY": 16.0,
+      "expected": {
+        "drillsT4": 34,
+        "drillsT3": 58,
+        "innerCutouts": 4,
+        "outerTabs": 4,
+        "maskPads": 92
+      }
+    },
+    "calibration-test": {
+      "prefix": "cal",
+      "fabDir": "v1-passive-tap/carvera/calibration-test/fab",
+      "camDir": "v1-passive-tap/carvera/calibration-test/cam",
+      "gerberPrefix": "carvera_calibration_coupon",
+      "offsetX": 3.0,
+      "offsetY": 73.5,
+      "expected": {
+        "drillsT4": 6,
+        "drillsT3": 13,
+        "innerCutouts": 1,
+        "outerTabs": 4,
+        "maskPads": 19
+      }
+    }
+  }
+}
