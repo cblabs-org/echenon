@@ -318,28 +318,28 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "echenon:FitTest_FT_XA_CNC"
+	(footprint "echenon:FitTest_FT_XHB_CNC"
 		(layer "F.Cu")
-		(uuid "4ff0d94c-14df-4076-aa4c-da712487dfae")
+		(uuid "aab4e459-b01c-49f7-aa55-733deed45ab6")
 		(at 155.5000 98.0000)
-		(descr "Fit test: JST XA B03B-XASK-1 tails, 2.50mm pitch, 1.0mm unplated")
-		(property "Reference" "FT_XA"
+		(descr "Fit test: XHB (HCTL HC-XHB-3A) tails, 2.50mm pitch, 1.0mm unplated")
+		(property "Reference" "FT_XHB"
 			(at 0.0000 -3.2000 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "61de0b80-cf27-4760-ab37-b77a2a79985d")
+			(uuid "2125353f-69f0-4c65-aecc-22b47d083962")
 			(effects (font (size 0.80 0.80) (thickness 0.12)))
 		)
 		(property "Value" "FIT_TEST"
 			(at 0.0000 3.2000 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "c7053cc1-410f-4910-a02c-e88c3377b44f")
+			(uuid "9e76e3f6-0a41-4b5d-a452-e61ff5dcbd38")
 			(effects (font (size 0.75 0.75) (thickness 0.12)))
 		)
-		(property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "dff744fd-0b70-44f7-a19a-36a4f6a83a11") (effects (font (size 1 1))))
-		(property "Description" "Fit test: JST XA B03B-XASK-1 tails, 2.50mm pitch, 1.0mm unplated" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "ec8f9a90-3174-4a1d-a231-dc1abd5f8397") (effects (font (size 1 1))))
-		(path "/252cdeb7-dbe5-43d6-a6bd-f6259f1a64a2")
+		(property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "fee103f6-94c2-4de1-aa50-a84501b57def") (effects (font (size 1 1))))
+		(property "Description" "Fit test: XHB (HCTL HC-XHB-3A) tails, 2.50mm pitch, 1.0mm unplated" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "2c30a47e-94f5-4efa-ab5b-7930720e0f76") (effects (font (size 1 1))))
+		(path "/0d6cd82a-eea8-462b-a8e3-93273762c176")
 		(sheetname "/")
 		(sheetfile "carvera_calibration_coupon.kicad_sch")
 		(units
@@ -355,7 +355,7 @@
 			(drill 1.0000)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(uuid "66149d02-a775-4e7e-af92-78ba06fa71c0")
+			(uuid "ae4533c7-49b8-473f-a1c7-0b9ce6afe46e")
 		)
 		(pad "" thru_hole oval
 			(at 2.5000 0.0000)
@@ -363,7 +363,7 @@
 			(drill 1.0000)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(uuid "82358ff4-91ee-46e4-a964-df040aad579e")
+			(uuid "62c1df46-5ace-4ab5-a504-dda85dd614fb")
 		)
 		(pad "" thru_hole oval
 			(at 5.0000 0.0000)
@@ -371,7 +371,7 @@
 			(drill 1.0000)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(uuid "79b6ea04-926b-4b0d-abae-d96ee9477fa4")
+			(uuid "392637a4-2074-4c27-ac70-8eb921835a85")
 		)
 		(embedded_fonts no)
 	)
@@ -509,7 +509,7 @@
 		(uuid "0c3810bb-dd88-4569-a62b-e9993b5c4b0d")
 		(effects (font (size 0.95 0.95) (thickness 0.14)) (justify mirror))
 	)
-	(gr_text "XA"
+	(gr_text "XHB"
 		(at 158.0000 95.1000 0.0)
 		(layer "F.SilkS")
 		(uuid "787ecd53-0651-43ec-a302-58155cf3370e")

@@ -128,7 +128,7 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 
 1. [ ] Cut the holding tabs cleanly with flush cutters or a fine razor saw and dress the edges lightly with a sanding block (outdoors or over a damp paper towel).
 2. [ ] Clean thoroughly with IPA.
-3. [ ] Test-fit one `JST XA` header, `Molex SL` header, `Samtec` Nano socket, and `1N5819` diode before soldering.
+3. [ ] Test-fit one `XHB` (`HCTL HC-XHB-3A`) header, `Molex SL` header, `Samtec` Nano socket, and `1N5819` diode before soldering.
 4. [ ] Solder low-profile parts first (`RS1–RS8`, `R1a/b`, `R2a/b` flat at `10.16 mm` pitch → `C1_1–C1_5` → `D1` matching cathode band to square pad → `SW0` → `J5`/`U1` sockets → `J1–J4` shrouded headers).
 5. [ ] **Before seating `U1`**, complete every multimeter check in [../CIRCUIT_DESIGN.md §4](../CIRCUIT_DESIGN.md#4-pre-power-sanity-checks-critical--perform-with-u1-unseated).
 6. [ ] Proceed to [docs/beta-build-guide.md](../../../../../docs/beta-build-guide.md) to seat the Nano, flash firmware, calibrate, and commission on the EX-3.

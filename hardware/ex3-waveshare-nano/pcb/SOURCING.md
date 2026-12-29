@@ -10,7 +10,7 @@ Supplier notes, verified alternates, and personal procurement inventory for the 
 |---|---|---|
 | **Schottky Diode (`D1`, axial)** | Taiwan Semi `1N5819 A0G` (`821-1N5819A0G`) | Mouser's automated **Design Risk** column flags this specific ammo-pack SKU as *"Verify Status with Factory / not recommended for new design"* and `Pb Free: No` (EU RoHS Exemption 7(a) internal die solder). It is electrically fine and active for prototypes. For future reorders, any DO-41 `1N5819` (e.g. Vishay `1N5819-E3/54`, Mouser `78-1N5819-E3/54`) is a direct drop-in — the Carvera r2 board drills `D1` at `1.00 mm`. |
 | **9-Pin Connector (`J1`, `J2`)** | Molex SL `171971-0009` (`538-171971-0009`) | Matte-tin LCP vertical shrouded header (`2.54 mm` pitch). Matches the tin-plated `50-57-9409` jumper contacts (`219680-1122` / `16-02-0102`) to avoid gold-to-tin fretting corrosion. Footprint-identical to gold `70543-0008`. |
-| **3-Pin Connector (`J3`, `J4`)** | JST XA `B03B-XASK-1(LF)(SN)` (`306-B03BXASK1LFSNP`) | **Standard non-bossed** version (`2.50 mm` exact pitch — do **not** use `2.54 mm`). Avoid the `-A` bossed suffix unless adding an NPTH alignment hole. UK backup if Mouser restricts JST: RS `602-7613` (header), RS `602-8486` (housing). |
+| **3-Pin Connector (`J3`, `J4`)** | **XHB `2.50 mm` locking** — HCTL `HC-XHB-3A` (`LCSC` [`C3011963`](https://www.lcsc.com/product-detail/C3011963.html)) | **Exact `2.50 mm` pitch** vertical header with central locking buckle (`0.64 mm` square posts, `10.0 × 5.8 × 7.0 mm` body; cross-refs: Konnra `KR2502`/`YH2.5`, DLL `TJC3B`, `FG-XHB`, cross-mateable with Yeonho `SMW250`/`SMH250`). **Drop-in replacement** on existing Carvera (`1.00 mm`) & JLCPCB (`0.95 mm`) `J3`/`J4` footprints — no PCB re-mill needed. **Avoid `BOOMELE XHB-3A` (`C68817`)**, whose datasheet specifies `2.54 mm` pitch. **NOT `JST XA`** (extra outer corner rails/feet collide with the EX-3 socket/plug) and **NOT unlatched `JST XH`** (`B3B-XH-A` / `XHP-3`, friction-fit only). Jumper cable parts: housing **HCTL `HC-XHB-3Y`** ([`C5124196`](https://www.lcsc.com/product-detail/C5124196.html); white `HC-XHB-3Y-05` [`C20417832`](https://www.lcsc.com/product-detail/C20417832.html); alt `FG-XHB-3Y` `C54529763`), crimp pins **HCTL `HC-XHB-T-05`** ([`C20417845`](https://www.lcsc.com/product-detail/C20417845.html), `22–28 AWG`; or `HC-XHB-T17.5` [`C5124210`](https://www.lcsc.com/product-detail/C5124210.html), `22–30 AWG`; alt `FG-XHB-T` `C54529768`). **UK sourcing:** Mouser, RS, and Farnell do **not** stock latched `XHB`. Order exact `2.50 mm` parts from **LCSC** (ships to UK ~4–7 days via courier), or 10-set 3P straight `XHB` kits (China dispatch to UK): [eBay UK](https://www.ebay.co.uk/itm/354357293562?var=623755806955), [AliExpress (listing 1)](https://www.aliexpress.com/item/1005009346117463.html), [AliExpress (listing 2)](https://www.aliexpress.com/item/1005010784659647.html) *(marketplace kits often label `XHB` colloquially as `"2.54mm"` — across 3 pins that is only `0.08 mm` total span difference)*. |
 | **Nano Sockets (`U1` / `J5`)** | Samtec `SSW-115-01-F-S` (`200-SSW11501FS`) | Solid-body `1×15` vertical female socket strip (`8.5 mm` tall, `0.64 mm` square tails). Do **not** order Harwin `M20-7821546` (it is only 14 pins on a carrier comb). |
 | **VIN Jumper (`SW0`)** | Harwin `M20-9990246` (`855-M20-9990246`) + `M7567-05` (`855-M7567-05`) | Plain `2.54 mm` 2-pin header + red handled shunt. Fits over `2.54 mm` pins only and does **not** physically block the raised USB-C port on the socketed Nano — follow the silkscreen warning and checklist in [CIRCUIT_DESIGN.md](v1-passive-tap/CIRCUIT_DESIGN.md). |
 | **Local Receipts & Spreadsheets** | `components/` *(gitignored)* | Raw Mouser BOM export (`32 - MouserBom.xlsx`), sourcing notes PDF, and order receipt PDF stay locally on disk out of git. |
@@ -26,7 +26,10 @@ Placed **17 Dec 2026** — merchandise total **£66.46 ex-VAT** (**£0.00 FedEx 
 | Part | Manufacturer / MPN | Mouser No. | Ordered | Per Board | Boards Covered | Line Total (ex-VAT) |
 |---|---|---|---|---|---|---|
 | `J1`/`J2` header | Molex `171971-0009` | `538-171971-0009` | 10 | 2 | **5** | £12.10 |
-| `J3`/`J4` header | JST `B03B-XASK-1(LF)(SN)` | `306-B03BXASK1LFSNP` | 10 | 2 | **5** | £1.30 |
+| `J3`/`J4` header | JST `B03B-XASK-1(LF)(SN)` | `306-B03BXASK1LFSNP` | 10 | 2 | **0 (superseded)** | £1.30 |
+
+> [!WARNING]
+> **Historical order correction (`J3`/`J4` & 3-pin jumper):** Bench fit-testing on Board 2 confirmed the EX-3 3-pin encoder connector is **XHB (`2.50 mm` pitch with central locking buckle)**, **not** `JST XA`. The three `JST XA` line items in Mouser order `41468570` (`B03B-XASK-1(LF)(SN)`, `XAP-03V-1`, `SXA-001T-P0.6L`) do **not** mate with the EX-3 console or encoder plug (extra outer corner feet collide) and are **superseded — do not use on EX-3 builds**. Replace with **HCTL `HC-XHB-3A` / `HC-XHB-3Y` / `HC-XHB-T-05`** (see §1).
 | `U1` socket strip | Samtec `SSW-115-01-F-S` | `200-SSW11501FS` | 12 | 2 | 6 | £16.32 |
 | `SW0` header | Harwin `M20-9990246` | `855-M20-9990246` | 10 | 1 | 10 | £0.60 |
 | `SW0` red shunt | Harwin `M7567-05` | `855-M7567-05` | 10 | 1 | 10 | £2.77 |
@@ -44,11 +47,12 @@ Placed **17 Dec 2026** — merchandise total **£66.46 ex-VAT** (**£0.00 FedEx 
 | 9-pin SL housing | Molex `50-57-9409` | `538-50-57-9409` | 10 | 2 | 5 | £4.87 |
 | 9-pin pre-crimped lead (150 mm) | Molex `219680-1122` | `538-219680-1122` | 20 | 9 | 2 zero-crimp cables | £18.00 |
 | 9-pin loose crimp pin | Molex `16-02-0102` | `538-16-02-0102` | 50 | 18 | +2 crimped cables | £3.85 |
-| 3-pin XA housing | JST `XAP-03V-1` | `306-XAP-03V-1LPP` | 10 | 2 | 5 | £0.60 |
-| 3-pin loose crimp pin | JST `SXA-001T-P0.6L` | `306-SXA-001T-P0.6L` | 50 | 6 | 8 | £1.05 |
+| 3-pin XA housing *(superseded)* | JST `XAP-03V-1` | `306-XAP-03V-1LPP` | 10 | 2 | **0 (do not use)** | £0.60 |
+| 3-pin loose crimp pin *(superseded)* | JST `SXA-001T-P0.6L` | `306-SXA-001T-P0.6L` | 50 | 6 | **0 (do not use)** | £1.05 |
 
 ### Summary Build Capacity
 
-- **Max boards:** **5 boards** (any mix of Carvera r2 and JLCPCB), limited by `171971-0009` and `B03B-XASK-1(LF)(SN)`.
-- **Max jumper sets:** **4 complete 9-pin jumpers** (2 zero-crimp + 2 crimped) and **5 complete 3-pin jumpers**.
+- **Max boards (9-pin & passives):** **5 boards** (any mix of Carvera r2 and JLCPCB), limited by `171971-0009` — **pending `J3`/`J4` `HC-XHB-3A` headers** (not included in Mouser order `41468570`).
+- **Max jumper sets (9-pin only):** **4 complete 9-pin jumpers** (2 zero-crimp + 2 crimped). **3-pin encoder jumpers still required** (`HCTL HC-XHB-3Y` + `HC-XHB-T-05`, or a 3P straight `XHB` kit).
+- **Remaining parts needed:** **HCTL `HC-XHB-3A`** PCB headers (`LCSC C3011963`, 2/board), **HCTL `HC-XHB-3Y`** plug housings (`LCSC C5124196`, 2/set), and **HCTL `HC-XHB-T-05`** crimp contacts (`LCSC C20417845`, 6/set) — or a 3P straight `XHB` kit (see §1) — before mating the 3-pin encoder harness.
 - **Supplied separately:** `100 nF` radial ceramic capacitors (for Carvera/coupon), Waveshare ESP32-S3-Nano modules (`U1`), single-sided `100 × 150 mm` copper blanks, and `22–24 AWG` stranded hookup wire.

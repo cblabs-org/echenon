@@ -15,7 +15,7 @@ All three builds implement the **exact same v1 electrical circuit** ([CIRCUIT_DE
 | Option | Folder | Best For | Current Status |
 |---|---|---|---|
 | **Breadboard / Stripboard** | [breadboard-stripboard/](breadboard-stripboard/README.md) | Proven hand-wired build without a CNC mill or factory PCB order | **Ride-proven** (`70 × 50 mm`) — currently installed & ride-tested on the EX-3 |
-| **Carvera Air CNC (`B.Cu`)** | [carvera/](carvera/README.md) | Home-milled single-sided board using Molex SL + JST XA shrouded headers | **In fabrication / bench testing** (`r2`, `76 × 68 mm` — run [calibration-test/](carvera/calibration-test/README.md) first) |
+| **Carvera Air CNC (`B.Cu`)** | [carvera/](carvera/README.md) | Home-milled single-sided board using Molex SL + XHB shrouded headers | **In fabrication / bench testing** (`r2`, `76 × 68 mm` — run [calibration-test/](carvera/calibration-test/README.md) first) |
 | **JLCPCB 2-Layer SMD PCBA** | [jlcpcb/](jlcpcb/README.md) | Compact factory-populated SMD carrier (18 Basic SMDs; hand-solder headers only) | **KiCad design — not yet ordered or physically tested** (`r2`, `60 × 48 mm`, ERC/DRC clean) |
 
 ## 2. Shared v1 Documentation
@@ -33,11 +33,11 @@ You need **one jumper set per bike install**. The bike-frame 9-pin harness and r
 > [!IMPORTANT]
 > Wire both jumpers **straight through, Pin 1 → Pin 1** (do not mirror). Both the stock console PCB header and your tap board's `J2`/`J4` headers are shrouded male headers.
 
-| Cable | Manufacturer / MPN | Mouser No. | Qty per Set | Notes |
+| Cable | Manufacturer / MPN | Supplier / Part No. | Qty per Set | Notes |
 |---|---|---|---|---|
-| **9-pin Molex SL jumper** | Molex `50-57-9409` (plug housing) | `538-50-57-9409` | 2 | Version G positive-latch housing |
-| *(Option A — Zero Crimp)* | Molex `219680-1122` (150 mm F-F lead) | `538-219680-1122` | 9 | All black wire — insert one pin at a time (`1→1` .. `9→9`) |
-| *(Option B — DIY Crimp)* | Molex `16-02-0102` (female crimp pin) | `538-16-02-0102` | 18 | Pair with `22–24 AWG` stranded wire (colour-coded recommended) |
-| **3-pin JST XA jumper** | JST `XAP-03V-1` (plug housing) | `306-XAP-03V-1LPP` | 2 | Locking XA plug housing (not JST-XH) |
-| | JST `SXA-001T-P0.6L` (female crimp pin) | `306-SXA-001T-P0.6L` | 6 | `22–28 AWG`; pair with `22–24 AWG` stranded wire |
+| **9-pin Molex SL jumper** | Molex `50-57-9409` (plug housing) | Mouser `538-50-57-9409` | 2 | Version G positive-latch housing |
+| *(Option A — Zero Crimp)* | Molex `219680-1122` (150 mm F-F lead) | Mouser `538-219680-1122` | 9 | All black wire — insert one pin at a time (`1→1` .. `9→9`) |
+| *(Option B — DIY Crimp)* | Molex `16-02-0102` (female crimp pin) | Mouser `538-16-02-0102` | 18 | Pair with `22–24 AWG` stranded wire (colour-coded recommended) |
+| **3-pin XHB jumper** | HCTL `HC-XHB-3Y` (plug housing) | LCSC [`C5124196`](https://www.lcsc.com/product-detail/C5124196.html) *(white: `HC-XHB-3Y-05` `C20417832`)* | 2 | `2.50 mm` locking XHB plug (**NOT** JST XA and **NOT** unlatched JST-XH; see [SOURCING.md](../SOURCING.md) for eBay UK / AliExpress 3P straight kits) |
+| | HCTL `HC-XHB-T-05` (female crimp pin) | LCSC [`C20417845`](https://www.lcsc.com/product-detail/C20417845.html) *(or `HC-XHB-T17.5` `C5124210`)* | 6 | `22–28 AWG` tin-plated phosphor bronze (`22–30 AWG` for `T17.5`); pair with `22–24 AWG` stranded wire |
 | Hookup wire *(Option B & 3-pin)* | `22–24 AWG` stranded wire | *(own stock)* | ~1.5 m total | Recommended for colour-matching the stock harness |

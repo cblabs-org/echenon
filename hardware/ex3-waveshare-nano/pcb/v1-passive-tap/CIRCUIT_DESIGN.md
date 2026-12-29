@@ -30,14 +30,14 @@
 The **v1 Passive Tap Board** is a non-destructive, inline pass-through harness board that installs inside the Echelon EX-3 handlebar console housing between two factory connectors:
 
 1. **Main 9-pin Molex SL loom (`J1` ↔ `J2`, `2.54 mm` pitch):** Passes all 9 conductors straight through between the lower bike frame and the stock console PCB while tapping high-impedance sense lines for the resistance potentiometer, cadence reed switch, and motor drive voltage. *(Historically referred to as JST-SM in early docs; confirmed from teardown photos as **Molex SL Series** — `171971-0009` header / `50-57-9409` plug.)*
-2. **Handlebar 3-pin JST XA encoder loom (`J3` ↔ `J4`, `2.50 mm` pitch):** Passes all 3 rotary encoder wires straight through from the red resistance knob to the stock console PCB while tapping quadrature channels A/B (`PCNT`) and the `3.3 V` reference monitor. *(Confirmed from teardown photos as locking **JST XA** — `B03B-XASK-1` header / `XAP-03V-1` plug, not friction-fit JST-XH.)*
+2. **Handlebar 3-pin XHB encoder loom (`J3` ↔ `J4`, `2.50 mm` pitch):** Passes all 3 rotary encoder wires straight through from the red resistance knob to the stock console PCB while tapping quadrature channels A/B (`PCNT`) and the `3.3 V` reference monitor. *(Early docs/BOMs misidentified this connector as `JST XA`; bench fit-testing against the EX-3 console confirmed **XHB** — `2.50 mm` pitch with central locking buckle/latch and no outer corner feet, e.g. **HCTL `HC-XHB-3A`** header / **`HC-XHB-3Y`** plug; **NOT** `JST XA` and **NOT** unlatched `JST XH`. Identical `2.50 mm` PCB footprint.)*
 
 ### Key Architectural Properties
 - **Zero factory wire cutting:** Unplugging the tap board and reconnecting the factory plugs restores the bike to 100% stock hardware.
 - **High-impedance, zero-bias observation:** Every signal tap uses a series protection resistor (`22 kΩ` on potentiometer DC lines, `4.7 kΩ + 100 nF` low-pass filter on cadence/encoder lines, and `30 kΩ / 10 kΩ` ÷4 dividers on motor lines). All ESP32-S3 GPIO pins are configured as inputs with **no internal pull-up or pull-down resistors**, ensuring the board never back-powers or loads the stock console.
 - **Passive / read-only in v1:** The stock Echelon console retains full control of the resistance motor. Echenon computes calibrated power (Watts), cadence (RPM), resistance level (1–32), and heart-rate relay telemetry, broadcasting via **BLE FTMS (`0x1826`)**, the **Live Ride Web UI (`/ride`)**, and post-ride cloud uploads.
 
-| Stock Console Connectors (Rear PCB) | 9-Pin Molex SL & 3-Pin JST XA Harness |
+| Stock Console Connectors (Rear PCB) | 9-Pin Molex SL & 3-Pin XHB Harness |
 |---|---|
 | ![Console PCB sockets](../../../../docs/echelon-teardown/attachments/image_cabf0c.jpg) | ![9-pin and 3-pin connectors](../../../../docs/echelon-teardown/attachments/image_cac24b.jpg) |
 
@@ -67,10 +67,10 @@ All 12 harness conductors (`9` on `J1 ↔ J2`, `3` on `J3 ↔ J4`) pass straight
 | **8** | **White** | `V9_SUPPLY` (`+9 V DC`) | Direct (`J1-8` → `J2-8`) | **`SW0` Interlock** (+ `D1` Schottky) | `VIN` | — *(Power)* | Feeds `U1` onboard MP2322 regulator (**NEVER connect to a GPIO!**) |
 | **9** | **Brown** | `GND` | Direct (`J1-9` → `J2-9`) | Direct common ground bus | `GND` | — *(Ground)* | Common ground for `U1 GND`, `R1b`, `R2b`, and all 5× `C1` caps |
 
-### 2.2 Handlebar Encoder 3-Pin Loom (`J3` Resistance Knob ↔ `J4` Console PCB — JST XA, `2.50 mm`)
+### 2.2 Handlebar Encoder 3-Pin Loom (`J3` Resistance Knob ↔ `J4` Console PCB — XHB, `2.50 mm`)
 
 > [!NOTE]
-> **Verified EX-3 Encoder Wire Colours:** On the 3-pin JST XA connector (`J3`/`J4`), **Orange *(or Yellow)* is the centre pin (`3.3 V` common reference)**, **Black is Left (`Ch A`)**, and **Red is Right (`Ch B`)**. Always verify pin 1 against the connector latch orientation before crimping or soldering.
+> **Verified EX-3 Encoder Wire Colours:** On the 3-pin XHB locking connector (`J3`/`J4`, HCTL `HC-XHB-3A` / `HC-XHB-3Y`), **Orange *(or Yellow)* is the centre pin (`3.3 V` common reference)**, **Black is Left (`Ch A`)**, and **Red is Right (`Ch B`)**. Always verify pin 1 against the connector latch orientation before crimping or soldering.
 
 | `J3`/`J4` Pin | Position | Factory Wire Colour | Signal Name | Pass-Through (`J3` → `J4`) | Tap Component(s) | `U1` Waveshare Silkscreen | `U1` ESP32-S3 GPIO | Firmware Role (`board.h`) |
 |---|---|---|---|---|---|---|---|---|
@@ -101,7 +101,7 @@ All 12 harness conductors (`9` on `J1 ↔ J2`, `3` on `J3 ↔ J4`) pass straight
 flowchart LR
     subgraph Bike["Echelon EX-3 Frame & Handlebar"]
         J1["J1 (9-Pin Molex SL)<br/>From Lower Frame"]
-        J3["J3 (3-Pin JST XA)<br/>From Resistance Knob"]
+        J3["J3 (3-Pin XHB)<br/>From Resistance Knob"]
     end
 
     subgraph TapBoard["Echenon v1 Passive Tap Board"]
@@ -116,7 +116,7 @@ flowchart LR
 
     subgraph Console["Stock EX-3 Console PCB"]
         J2["J2 (9-Pin Molex SL)"]
-        J4["J4 (3-Pin JST XA)"]
+        J4["J4 (3-Pin XHB)"]
     end
 
     J1 --> PT9 --> J2

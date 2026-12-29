@@ -1146,7 +1146,7 @@ def build_coupon_project():
     """Deliverable A (v2): 34 x 23 mm Carvera Air Calibration Coupon.
 
     v2 adds board-only fit-test sites (no schematic symbols, no nets) for the purchased
-    bench-finish parts: JST XA B03B-XASK-1 tails at 2.50 mm pitch, 0.64 mm square posts
+    bench-finish parts: XHB (HCTL HC-XHB-3A) tails at 2.50 mm pitch, 0.64 mm square posts
     (Molex SL 171971 / Samtec SSW-115-01 / Harwin M20) at 2.54 mm, and 1N5819 DO-41 leads,
     all in unplated T2 = 1.00 mm holes. Both axial resistors mount flat at 10.16 mm.
     """
@@ -1269,11 +1269,11 @@ def build_coupon_project():
             attr="through_hole board_only exclude_from_pos_files exclude_from_bom",
         )
 
-    fit_xa = fit_site("FT_XA", 24.00, 4.50, 2.50, 3, "oval", 1.75, 3.00, "Fit test: JST XA B03B-XASK-1 tails, 2.50mm pitch, 1.0mm unplated")
+    fit_xhb = fit_site("FT_XHB", 24.00, 4.50, 2.50, 3, "oval", 1.75, 3.00, "Fit test: XHB (HCTL HC-XHB-3A) tails, 2.50mm pitch, 1.0mm unplated")
     fit_sq = fit_site("FT_SQ", 24.00, 10.50, 2.54, 3, "oval", 1.75, 3.00, "Fit test: 0.64mm square posts (Molex SL / Samtec SSW / Harwin M20), 1.0mm unplated")
     fit_d41 = fit_site("FT_D41", 24.00, 16.50, 7.62, 2, "circle", 2.30, 2.30, "Fit test: 1N5819 DO-41 leads, 1.0mm unplated")
 
-    components = [j_loom1, j_test1, r_div1, r_div2, c_filt1, fit_xa, fit_sq, fit_d41]
+    components = [j_loom1, j_test1, r_div1, r_div2, c_filt1, fit_xhb, fit_sq, fit_d41]
     segments: List[TrackSegment] = []
 
     add_chain(segments, [j_loom1.pad_board_xy("1"), j_loom1.pad_board_xy("2"), r_div1.pad_board_xy("1")], 1.00, "/MOT_RAW")
@@ -1304,7 +1304,7 @@ def build_coupon_project():
     silk_texts = [
         SilkText("CARVERA AIR COUPON v2", 12.5, 21.3, "F.SilkS", 0.95, 0.14),
         SilkText("ECHENON V1 TEST", 12.5, 21.3, "B.SilkS", 0.95, 0.14, mirror=True),
-        SilkText("XA", 26.50, 1.60, "F.SilkS", 0.80, 0.12),
+        SilkText("XHB", 26.50, 1.60, "F.SilkS", 0.80, 0.12),
         SilkText("SQ", 26.54, 7.60, "F.SilkS", 0.80, 0.12),
         SilkText("DO41", 27.81, 14.40, "F.SilkS", 0.80, 0.12),
     ]
@@ -1443,7 +1443,7 @@ def build_v1_passive_tap_project():
     """Deliverable B (r2): 76 x 68 mm Echenon v1 Passive Tap Board (100% B.Cu single-sided).
 
     r2 lays the board out around the real purchased bench-finish parts (Mouser order 41468570):
-    Molex SL 171971-0009 (J1/J2), JST XA B03B-XASK-1 at 2.50 mm pitch (J3/J4), Samtec
+    Molex SL 171971-0009 (J1/J2), XHB HCTL HC-XHB-3A at 2.50 mm pitch (J3/J4), Samtec
     SSW-115-01-F-S sockets (U1), Harwin M20-9990246 + M7567-05 plain jumper (SW0).
     Connector rows sit 11 mm apart for latch access, nothing is soldered under the Nano
     module, and all 12 axial 1/4W resistors mount flat at 10.16 mm pitch.
@@ -1522,11 +1522,11 @@ def build_v1_passive_tap_project():
         val_offset=(17.78, 10.20),
     )
 
-    # ---- J3 / J4: JST XA B03B-XASK-1 vertical shrouded headers (2.50 mm pitch) ----
-    xa_body = '(fp_rect (start -2.91 -3.61) (end 7.50 3.20) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
-    xa_pin1 = '(fp_circle (center -2.10 -2.20) (end -1.80 -2.20) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
+    # ---- J3 / J4: XHB (HCTL HC-XHB-3A) vertical shrouded locking headers (2.50 mm pitch) ----
+    xhb_body = '(fp_rect (start -2.91 -3.61) (end 7.50 3.20) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
+    xhb_pin1 = '(fp_circle (center -2.10 -2.20) (end -1.80 -2.20) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))'
 
-    def xa_pads(nets: List[str]) -> List[PadSpec]:
+    def xhb_pads(nets: List[str]) -> List[PadSpec]:
         return [
             PadSpec(str(i + 1), round(i * 2.50, 4), 0.0, "rect" if i == 0 else "oval", CONN_PAD_W, CONN_PAD_H, 1.00, nets[i])
             for i in range(3)
@@ -1535,31 +1535,31 @@ def build_v1_passive_tap_project():
     j3_nets = ["/NET_J3_1_ENC_A", "/NET_J3_2_ENC_VCC", "/NET_J3_3_ENC_B"]
     j4 = ComponentSpec(
         ref="J4",
-        value="JST_XA_3P_CONSOLE",
+        value="XHB_3P_CONSOLE",
         lib_id="Connector_Generic:Conn_01x03",
-        fp_name="echenon:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical_CNC",
+        fp_name="echenon:XHB_HC-XHB-3A_1x03_P2.50mm_Vertical_CNC",
         x=11.00,
         y=ROW_CONSOLE,
-        pads=xa_pads(j3_nets),
+        pads=xhb_pads(j3_nets),
         sch_x=152.40,
         sch_y=266.70,
-        descr="JST XA B03B-XASK-1 3-pin 2.50mm vertical header to stock console encoder socket",
-        extra_fp_graphics=[xa_body, xa_pin1],
+        descr="XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header to stock console encoder socket",
+        extra_fp_graphics=[xhb_body, xhb_pin1],
         ref_offset=(-4.20, 0.0),
         hide_val=True,
     )
     j3 = ComponentSpec(
         ref="J3",
-        value="JST_XA_3P_KNOB",
+        value="XHB_3P_KNOB",
         lib_id="Connector_Generic:Conn_01x03",
-        fp_name="echenon:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical_CNC",
+        fp_name="echenon:XHB_HC-XHB-3A_1x03_P2.50mm_Vertical_CNC",
         x=11.00,
         y=ROW_BIKE,
-        pads=xa_pads(j3_nets),
+        pads=xhb_pads(j3_nets),
         sch_x=114.30,
         sch_y=266.70,
-        descr="JST XA B03B-XASK-1 3-pin 2.50mm vertical header from handlebar resistance knob",
-        extra_fp_graphics=[xa_body, xa_pin1],
+        descr="XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header from handlebar resistance knob",
+        extra_fp_graphics=[xhb_body, xhb_pin1],
         ref_offset=(-4.20, 0.0),
         hide_val=True,
     )
@@ -2121,7 +2121,7 @@ def build_v1_passive_tap_project():
     j3_sx, j4_sx = 109.22, 144.78
     sch_syms.append(
         SchSymbolInstance(
-            ref="J3", value="JST_XA_3P_KNOB", lib_id="Connector_Generic:Conn_01x03",
+            ref="J3", value="XHB_3P_KNOB", lib_id="Connector_Generic:Conn_01x03",
             sx=j3_sx, sy=j34_sy, rot=270, mirror=None, pins=["1", "2", "3"],
             footprint=j3.fp_name, descr=j3.descr,
             on_board=True, in_bom=True, in_pos_files=True, dnp=False,
@@ -2131,7 +2131,7 @@ def build_v1_passive_tap_project():
     )
     sch_syms.append(
         SchSymbolInstance(
-            ref="J4", value="JST_XA_3P_CONSOLE", lib_id="Connector_Generic:Conn_01x03",
+            ref="J4", value="XHB_3P_CONSOLE", lib_id="Connector_Generic:Conn_01x03",
             sx=j4_sx, sy=j34_sy, rot=270, mirror=None, pins=["1", "2", "3"],
             footprint=j4.fp_name, descr=j4.descr,
             on_board=True, in_bom=True, in_pos_files=True, dnp=False,
@@ -2390,8 +2390,8 @@ def build_v1_passive_tap_project():
 def build_v1_passive_tap_jlcpcb_project():
     """Deliverable C (r2): 60 x 48 mm Echenon v1 Passive Tap Board — 2-Layer JLCPCB SMD PCBA Edition.
 
-    r2 uses the exact purchased bench-finish through-hole footprints (Mouser order 41468570):
-    Molex SL 171971-0009 (J1/J2), JST XA B03B-XASK-1 at 2.50 mm pitch (J3/J4), Samtec
+    r2 uses the exact bench-finish through-hole footprints:
+    Molex SL 171971-0009 (J1/J2), XHB HCTL HC-XHB-3A (LCSC C3011963) at 2.50 mm pitch (J3/J4), Samtec
     SSW-115-01-F-S sockets (U1), Harwin M20-9990246 + M7567-05 jumper (SW0), and drops SR1-SR3.
     All 18 JLCPCB Basic SMD parts sit inside the 8.5 mm-tall socketed Nano cavity (>= 10 mm
     from board edges) over an unbroken B.Cu GND plane.
@@ -2459,8 +2459,8 @@ def build_v1_passive_tap_jlcpcb_project():
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
 
-    # Exact KiCad 10 official graphics for JST XA B03B-XASK-1 (1x03, 2.50 mm pitch, vertical)
-    xa_graphics = [
+    # 2.50 mm pitch 1x03 vertical shrouded locking header graphics for XHB (HCTL HC-XHB-3A)
+    xhb_graphics = [
         '(fp_line (start -2.91 -3.61) (end -2.91 -2.36) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
         '(fp_line (start -2.61 -3.31) (end -2.61 3.31) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
         '(fp_line (start -2.61 0) (end -1.6 0) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
@@ -2490,9 +2490,9 @@ def build_v1_passive_tap_jlcpcb_project():
     j3_nets = ["/NET_J3_1_ENC_A", "/NET_J3_2_ENC_VCC", "/NET_J3_3_ENC_B"]
     j4 = ComponentSpec(
         ref="J4",
-        value="JST_XA_3P_CONSOLE",
+        value="XHB_3P_CONSOLE",
         lib_id="Connector_Generic:Conn_01x03",
-        fp_name="Connector_JST:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical",
+        fp_name="echenon:XHB_HC-XHB-3A_1x03_P2.50mm_Vertical",
         x=11.00,
         y=6.50,
         pads=[
@@ -2501,17 +2501,17 @@ def build_v1_passive_tap_jlcpcb_project():
         ],
         sch_x=152.40,
         sch_y=266.70,
-        descr="JST XA B03B-XASK-1(LF)(SN) 3-pin 2.50mm vertical header (user-populated)",
-        extra_fp_graphics=list(xa_graphics),
+        descr="XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header (user-populated)",
+        extra_fp_graphics=list(xhb_graphics),
         ref_offset=(-4.20, 0.0),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
     )
     j3 = ComponentSpec(
         ref="J3",
-        value="JST_XA_3P_KNOB",
+        value="XHB_3P_KNOB",
         lib_id="Connector_Generic:Conn_01x03",
-        fp_name="Connector_JST:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical",
+        fp_name="echenon:XHB_HC-XHB-3A_1x03_P2.50mm_Vertical",
         x=11.00,
         y=17.50,
         pads=[
@@ -2520,8 +2520,8 @@ def build_v1_passive_tap_jlcpcb_project():
         ],
         sch_x=114.30,
         sch_y=266.70,
-        descr="JST XA B03B-XASK-1(LF)(SN) 3-pin 2.50mm vertical header (user-populated)",
-        extra_fp_graphics=list(xa_graphics),
+        descr="XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header (user-populated)",
+        extra_fp_graphics=list(xhb_graphics),
         ref_offset=(-4.20, 0.0),
         hide_val=True,
         attr="through_hole exclude_from_pos_files exclude_from_bom",
@@ -3127,8 +3127,8 @@ def build_v1_passive_tap_jlcpcb_project():
 
     j34_sy = 248.92
     j3_sx, j4_sx = 109.22, 144.78
-    sch_syms.append(SchSymbolInstance("J3", "JST_XA_3P_KNOB", "Connector_Generic:Conn_01x03", j3_sx, j34_sy, 270, None, ["1", "2", "3"], j3.fp_name, j3.descr, True, False, False, False, j3.sym_uuid, (j3_sx, j34_sy + 4.318, 90), (j3_sx, j34_sy + 7.112, 90)))
-    sch_syms.append(SchSymbolInstance("J4", "JST_XA_3P_CONSOLE", "Connector_Generic:Conn_01x03", j4_sx, j34_sy, 270, None, ["1", "2", "3"], j4.fp_name, j4.descr, True, False, False, False, j4.sym_uuid, (j4_sx, j34_sy + 4.318, 90), (j4_sx, j34_sy + 7.112, 90)))
+    sch_syms.append(SchSymbolInstance("J3", "XHB_3P_KNOB", "Connector_Generic:Conn_01x03", j3_sx, j34_sy, 270, None, ["1", "2", "3"], j3.fp_name, j3.descr, True, False, False, False, j3.sym_uuid, (j3_sx, j34_sy + 4.318, 90), (j3_sx, j34_sy + 7.112, 90)))
+    sch_syms.append(SchSymbolInstance("J4", "XHB_3P_CONSOLE", "Connector_Generic:Conn_01x03", j4_sx, j34_sy, 270, None, ["1", "2", "3"], j4.fp_name, j4.descr, True, False, False, False, j4.sym_uuid, (j4_sx, j34_sy + 4.318, 90), (j4_sx, j34_sy + 7.112, 90)))
     for idx, k in enumerate([1, 2, 3]):
         j3_px, j3_py = sym_pin_to_sheet(j3_sx, j34_sy, -5.08, 2.54 - idx * 2.54, 270, None)
         j4_px, j4_py = sym_pin_to_sheet(j4_sx, j34_sy, -5.08, 2.54 - idx * 2.54, 270, None)

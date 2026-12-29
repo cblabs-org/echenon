@@ -6,7 +6,7 @@
 > **Build Status (`r2` — In Active Fabrication / Bench Testing):** Implements the identical DR-1 circuit as the ride-proven hand-wired prototype, currently undergoing Carvera Air milling and physical fit/bench testing. Review the previews and test the calibration coupon below before committing a full board.
 
 > [!TIP]
-> **Mill the calibration coupon first:** [`calibration-test/`](calibration-test/README.md) (`34 × 23 mm`) verifies V-bit isolation depth and `T2 = 1.00 mm` unplated fits for the JST XA pins, `0.64 mm` square posts, and `1N5819` leads before you commit a full board.
+> **Mill the calibration coupon first:** [`calibration-test/`](calibration-test/README.md) (`34 × 23 mm`) verifies V-bit isolation depth and `T2 = 1.00 mm` unplated fits for the XHB (`HC-XHB-3A`) pins, `0.64 mm` square posts, and `1N5819` leads before you commit a full board.
 
 - **Circuit, pin map, schematics & pre-power multimeter checks:** [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md)
 - **Console jumper cables (shared by all v1 builds):** [../README.md §3](../README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)
@@ -40,7 +40,7 @@
 - **Minimum Copper Clearance:** `0.45 mm` everywhere (sized for `0.2 mm 30°` V-bits with 2–3 isolation passes).
 - **Standardized Tooling (Only 2 Drill Sizes):**
   - `T1 = 0.90 mm`: Axial resistors (`RS1–RS8`, `R1a/b`, `R2a/b`) and ceramic capacitors (`C1_1–C1_5`).
-  - `T2 = 1.00 mm`: Samtec `SSW-115-01-F-S` Nano socket tails (`J5` / `U1`), Molex SL `171971-0009` (`J1/J2`) and JST XA `B03B-XASK-1` (`J3/J4`) header pins, `SW0` jumper header, and the `1N5819` diode (`D1`, DO-41 leads up to `0.86 mm`). The `0.64 mm` square posts (`0.905 mm` diagonal) are a snug fit in an unplated `1.00 mm` hole — prove it on [`calibration-test/`](calibration-test/README.md) first.
+  - `T2 = 1.00 mm`: Samtec `SSW-115-01-F-S` Nano socket tails (`J5` / `U1`), Molex SL `171971-0009` (`J1/J2`) and XHB `HCTL HC-XHB-3A` (`J3/J4`, LCSC `C3011963`) header pins, `SW0` jumper header, and the `1N5819` diode (`D1`, DO-41 leads up to `0.86 mm`). The `0.64 mm` square posts (`0.905 mm` diagonal) are a snug fit in an unplated `1.00 mm` hole — prove it on [`calibration-test/`](calibration-test/README.md) first.
   - `0.80 mm` corn endmill (`Edge.Cuts`): Board perimeter and corner `M2.5` mounting holes (`2.70 mm` dia) — milled automatically on the contour pass with zero extra drill bits.
 
 ---

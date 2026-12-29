@@ -376,18 +376,18 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "echenon:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical_CNC"
+	(footprint "echenon:XHB_HC-XHB-3A_1x03_P2.50mm_Vertical_CNC"
 		(layer "F.Cu")
 		(uuid "21f2e9a1-6555-4cdf-a283-8efc8461dc37")
 		(at 121.5000 76.0000)
-		(descr "JST XA B03B-XASK-1 3-pin 2.50mm vertical header to stock console encoder socket")
+		(descr "XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header to stock console encoder socket")
 		(property "Reference" "J4"
 			(at -4.2000 0.0000 0)
 			(layer "F.SilkS")
 			(uuid "2439b37c-f71a-4e85-af19-06399de36b9f")
 			(effects (font (size 0.80 0.80) (thickness 0.12)))
 		)
-		(property "Value" "JST_XA_3P_CONSOLE"
+		(property "Value" "XHB_3P_CONSOLE"
 			(at 0.0000 3.2000 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -395,7 +395,7 @@
 			(effects (font (size 0.75 0.75) (thickness 0.12)))
 		)
 		(property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "6d1609aa-0b5b-40ce-a5a9-b44ce5662d4e") (effects (font (size 1 1))))
-		(property "Description" "JST XA B03B-XASK-1 3-pin 2.50mm vertical header to stock console encoder socket" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "c88a7f64-eb5a-468a-a9ee-36324cf64ec9") (effects (font (size 1 1))))
+		(property "Description" "XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header to stock console encoder socket" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "c88a7f64-eb5a-468a-a9ee-36324cf64ec9") (effects (font (size 1 1))))
 		(path "/c5ffc993-27e1-4072-a7e6-3da7abd688c0")
 		(sheetname "/")
 		(sheetfile "echenon_v1_passive_tap.kicad_sch")
@@ -441,18 +441,18 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "echenon:JST_XA_B03B-XASK-1_1x03_P2.50mm_Vertical_CNC"
+	(footprint "echenon:XHB_HC-XHB-3A_1x03_P2.50mm_Vertical_CNC"
 		(layer "F.Cu")
 		(uuid "5701c907-bb9d-4207-a07b-440cf7588fb2")
 		(at 121.5000 87.0000)
-		(descr "JST XA B03B-XASK-1 3-pin 2.50mm vertical header from handlebar resistance knob")
+		(descr "XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header from handlebar resistance knob")
 		(property "Reference" "J3"
 			(at -4.2000 0.0000 0)
 			(layer "F.SilkS")
 			(uuid "8bbe68ce-dea2-45eb-ae21-aca5ccb8c097")
 			(effects (font (size 0.80 0.80) (thickness 0.12)))
 		)
-		(property "Value" "JST_XA_3P_KNOB"
+		(property "Value" "XHB_3P_KNOB"
 			(at 0.0000 3.2000 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -460,7 +460,7 @@
 			(effects (font (size 0.75 0.75) (thickness 0.12)))
 		)
 		(property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "cb9a555a-5bb7-4118-aed5-35a35bd85104") (effects (font (size 1 1))))
-		(property "Description" "JST XA B03B-XASK-1 3-pin 2.50mm vertical header from handlebar resistance knob" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "5eceb166-db66-40e5-a7b6-fef10aa1a597") (effects (font (size 1 1))))
+		(property "Description" "XHB (HCTL HC-XHB-3A, LCSC C3011963) 3-pin 2.50mm vertical locking header from handlebar resistance knob" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "5eceb166-db66-40e5-a7b6-fef10aa1a597") (effects (font (size 1 1))))
 		(path "/3fa3a41a-6563-4817-a937-b912ed15c41c")
 		(sheetname "/")
 		(sheetfile "echenon_v1_passive_tap.kicad_sch")

@@ -42,12 +42,12 @@ Pick whichever fabrication method matches your setup — all three build the exa
 | Build Option | Guide & Fabrication Files | Per-Board BOM | Status |
 |---|---|---|---|
 | **Breadboard / Stripboard** | [`pcb/v1-passive-tap/breadboard-stripboard/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/breadboard-stripboard/BOM.md) | **Ride-proven** (`70 × 50 mm` hand-wired prototype installed and ride-tested on the EX-3) |
-| **Carvera Air CNC (`B.Cu`)** | [`pcb/v1-passive-tap/carvera/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) *(mill [`calibration-test/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/calibration-test/README.md) first)* | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/BOM.md) | **In fabrication / bench testing** (`r2`, `76 × 68 mm`, Molex SL + JST XA shrouded headers) |
-| **JLCPCB 2-Layer SMD PCBA** | [`pcb/v1-passive-tap/jlcpcb/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/BOM.md) | **KiCad design — not yet ordered or physically tested** (`r2`, `60 × 48 mm`, 18 Basic SMDs + Molex SL & JST XA footprints; ERC/DRC clean) |
+| **Carvera Air CNC (`B.Cu`)** | [`pcb/v1-passive-tap/carvera/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/README.md) *(mill [`calibration-test/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/calibration-test/README.md) first)* | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/carvera/BOM.md) | **In fabrication / bench testing** (`r2`, `76 × 68 mm`, Molex SL + XHB shrouded headers) |
+| **JLCPCB 2-Layer SMD PCBA** | [`pcb/v1-passive-tap/jlcpcb/`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/README.md) | [BOM](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/jlcpcb/BOM.md) | **KiCad design — not yet ordered or physically tested** (`r2`, `60 × 48 mm`, 18 Basic SMDs + Molex SL & XHB `2.50 mm` footprints; ERC/DRC clean) |
 
 **Shared v1 hardware docs:**
 - **Canonical Circuit Design, Pin Map, Schematics & Known v1 Limitations:** [`pcb/v1-passive-tap/CIRCUIT_DESIGN.md`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/CIRCUIT_DESIGN.md) (includes teardown connector photos, complete `J1–J4` wire-colour tables, Mermaid & ASCII schematics, and printable KiCad PDF links)
-- **Console Jumper Cable Set (9-pin Molex SL + 3-pin JST XA):** [`pcb/v1-passive-tap/README.md §3`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)
+- **Console Jumper Cable Set (9-pin Molex SL + 3-pin XHB `2.50 mm` locking):** [`pcb/v1-passive-tap/README.md §3`](../hardware/ex3-waveshare-nano/pcb/v1-passive-tap/README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)
 - **Supplier Notes, Alternates & Stock On Hand:** [`pcb/SOURCING.md`](../hardware/ex3-waveshare-nano/pcb/SOURCING.md)
 
 ---

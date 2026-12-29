@@ -14,10 +14,10 @@ Self-contained parts list for the Carvera Air calibration coupon. For supplier a
 
 ## Non-Soldered Fit-Test Parts (Reusable)
 
-| Site | Part to Test-Fit | MPN | Mouser No. | Drill / Pitch |
+| Site | Part to Test-Fit | MPN | Supplier / Part No. | Drill / Pitch |
 |---|---|---|---|---|
-| `XA` | 3-pin JST XA header | JST `B03B-XASK-1(LF)(SN)` | `306-B03BXASK1LFSNP` | `T2 = 1.00 mm`, `2.50 mm` |
-| `SQ` | 9-pin Molex SL header | Molex `171971-0009` | `538-171971-0009` | `T2 = 1.00 mm`, `2.54 mm` |
-| `SQ` | `1×15` Nano socket strip | Samtec `SSW-115-01-F-S` | `200-SSW11501FS` | `T2 = 1.00 mm`, `2.54 mm` |
-| `SQ` | `1×2` `SW0` pin header | Harwin `M20-9990246` | `855-M20-9990246` | `T2 = 1.00 mm`, `2.54 mm` |
-| `DO41` | `1N5819` axial diode | Taiwan Semi `1N5819 A0G` | `821-1N5819A0G` | `T2 = 1.00 mm`, `7.62 mm` |
+| `XHB` | 3-pin XHB locking header (`2.50 mm`) | HCTL `HC-XHB-3A` | LCSC [`C3011963`](https://www.lcsc.com/product-detail/C3011963.html) *(not on Mouser)* | `T2 = 1.00 mm`, `2.50 mm` |
+| `SQ` | 9-pin Molex SL header | Molex `171971-0009` | Mouser `538-171971-0009` | `T2 = 1.00 mm`, `2.54 mm` |
+| `SQ` | `1×15` Nano socket strip | Samtec `SSW-115-01-F-S` | Mouser `200-SSW11501FS` | `T2 = 1.00 mm`, `2.54 mm` |
+| `SQ` | `1×2` `SW0` pin header | Harwin `M20-9990246` | Mouser `855-M20-9990246` | `T2 = 1.00 mm`, `2.54 mm` |
+| `DO41` | `1N5819` axial diode | Taiwan Semi `1N5819 A0G` | Mouser `821-1N5819A0G` | `T2 = 1.00 mm`, `7.62 mm` |
