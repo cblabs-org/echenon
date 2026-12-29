@@ -7,6 +7,7 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 - **Design overview & previews:** [README.md](README.md)
 - **Mirrored `B.Cu` sanity-check SVG:** [`previews/echenon_v1_passive_tap_bottom_copper.svg`](previews/echenon_v1_passive_tap_bottom_copper.svg)
 - **Top View SVG (silkscreen reference):** [`previews/echenon_v1_passive_tap_top_view.svg`](previews/echenon_v1_passive_tap_top_view.svg)
+- **Build & calibration photo archive:** [`photos/README.md`](photos/README.md)
 
 ---
 
@@ -78,6 +79,11 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 5. [ ] Insert **`T2` (30° × 0.2 mm V-bit)** when prompted for fine trace isolation (`Z-0.09 mm`, 3 passes, `0.248 mm` effective groove width, `F300` XY / `F120` plunge).
 6. [ ] Vacuum dust (lid closed, wait for settle), inspect isolation moats under bright light, and lightly deburr with Scotch-Brite + IPA. Check continuity across adjacent nets with a multimeter before masking!
 
+| After `T3` (`1.0 mm` corn) clearing | After `T2` (`30° × 0.2 mm` V-bit) isolation |
+|---|---|
+| <img src="photos/14_board2_stage2_clipper2_t3_clearing.jpg" alt="Board 2 after T3 1mm corn clearing at Z-0.09mm" width="360" /> | <img src="photos/15_board2_stage2_clipper2_t2_isolation.jpg" alt="Board 2 after T2 30-degree V-bit isolation at Z-0.09mm" width="360" /> |
+| <sub><em>Clean uniform clearing with full underside tape &amp; `7 × 7` leveling; zero trace slices.</em></sub> | <sub><em>Crisp isolated traces &amp; pads; thin margin slivers are harmless under UV mask.</em></sub> |
+
 ### Off-Machine — Dual-Side Green UV Solder Mask
 1. [ ] Clean both sides thoroughly with IPA and let dry completely.
 2. [ ] Apply a small bead of **green UV solder mask** onto the **TOP (component)** side, lay **clear cellophane** flat over it, and roll into a thin, even film (no air bubbles or thick ridges).
@@ -95,6 +101,11 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
    - **Option B — Direct Green-Mask Micro-Blister ([`3b_v1_TOP_silk_etch.nc`](cam/3b_v1_TOP_silk_etch.nc), ~12 min):** **No white paste, no IPA wipe.** Run directly on the clean, cured green UV mask at `S0.035 F100 × 1` to lightly frost/micro-blister pale-white text without charring or exposing copper. *(Baseline tuned from [`photos/07_silk_grid_v2_bare_green_mask_ref.jpg`](photos/07_silk_grid_v2_bare_green_mask_ref.jpg) — always test on scrap green mask if you change resin brand.)*
 5. [ ] Inspect labels (`J1`–`J4`, `SW0`, `RS1`–`RS8`, `D1`, pin-1 markings).
 
+| Option A — White UV Paste (`3a`/`4a`) | Option B — Direct Green-Mask Etch (`3b`/`4b`) |
+|---|---|
+| <img src="photos/08_silk_grid_v3_multipass.jpg" alt="Silkscreen test matrix v3 showing 2.5 percent at F80 x 3 passes" width="360" /> | <img src="photos/07_silk_grid_v2_bare_green_mask_ref.jpg" alt="Bare green UV solder mask laser etch reference grid" width="360" /> |
+| <sub><em>`2.5% @ F80 × 3 passes` gives crisp white without charring (`1–2` passes flake, `3.0–3.5%` scorch).</em></sub> | <sub><em>No paste or IPA wipe — `3.5% @ F100 × 1` lightly frosts pale text directly in cured mask.</em></sub> |
+
 ### Stage 4 — Bottom Silkscreen (Choose `4a` **or** `4b`)
 1. [ ] Flip the board **left-to-right** onto the dowel pins so the **BOTTOM / COPPER side faces UP**.
 2. [ ] Run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0`.
@@ -111,6 +122,12 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 3. [ ] Run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0` (mask film slightly changes Z0!).
 4. [ ] When prompted, insert **`T5` (`3.175 mm` spring-loaded solder mask removal bit, `0.3 mm` tip)** and run (~13 min at `6,000 RPM`, `Z-0.20 mm` — the `0.20 mm` depth intentionally compresses the spring so the tip scrapes cured green mask cleanly without gouging copper).
 5. [ ] Clean with IPA and inspect every pad under magnification. All pads should show bright exposed copper; if any green/frosted film remains on thicker spots, **re-run Stage 5 once at the exact same `Z-0.20 mm`** (verified shop sweet spot — do **not** push Z deeper across already-exposed copper pads).
+
+<p align="center">
+  <img src="photos/16_board2_stage5_mask_pass1_partial.jpg" alt="Board 2 after pass 1 of Stage 5 mask removal showing frosted Nano pads" width="380" />
+  <br />
+  <sub><em>After pass 1 at `Z-0.20 mm`: ~15 frosted/light-green Nano pads indicate a second pass at the same `Z-0.20 mm` is needed (do not increase Z depth).</em></sub>
+</p>
 
 ### Stage 6 — Drilling, Mounting Holes & Outline (`6_v1_BOT_cut.nc`)
 > *Generated directly from `PTH.drl` and `Edge_Cuts.gm1` via [`generate_carvera_cam.mjs`](../../generate_carvera_cam.mjs) (Clipper2 `generateOutline` with zero tabs on inner cutouts and 4 tabs on the outer profile).*
@@ -133,6 +150,17 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 5. [ ] **Before seating `U1`**, complete every multimeter check in [../CIRCUIT_DESIGN.md §4](../CIRCUIT_DESIGN.md#4-pre-power-sanity-checks-critical--perform-with-u1-unseated).
 6. [ ] Proceed to [docs/beta-build-guide.md](../../../../../docs/beta-build-guide.md) to seat the Nano, flash firmware, calibrate, and commission on the EX-3.
 
+| Finished Bottom (`B.Cu`) | Finished Top (Component Side) |
+|---|---|
+| <img src="photos/17_board2_finished_bottom.jpg" alt="Finished Board 2 bottom copper side with exposed pads and crisp silkscreen" width="360" /> | <img src="photos/18_board2_finished_top.jpg" alt="Finished Board 2 top component side with white UV paste silkscreen" width="360" /> |
+| <sub><em>Clean exposed copper pads after 2-pass Stage 5 &amp; centered Stage 6 drilling.</em></sub> | <sub><em>Full component legends (`J1–J4`, `SW0`, `RS1–RS8`, `R1a/b`, `R2a/b`, `U1`).</em></sub> |
+
+<p align="center">
+  <img src="photos/19_board2_populated_soldered.jpg" alt="Populated and soldered Board 2 prior to seating U1" width="380" />
+  <br />
+  <sub><em>Populated Board 2 before seating `U1` (note: prototype shown with early JST XA headers on `J3`/`J4`; production builds use drop-in HCTL `HC-XHB-3A`).</em></sub>
+</p>
+
 ---
 
 ## 6. Troubleshooting
@@ -146,3 +174,8 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 | Thin green / frosted film left on pads after Stage 5 | Uneven UV mask thickness | Re-run [`5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc) **a second time at the same `Z-0.20 mm`** before Stage 6 — do **not** push Z deeper across already-exposed copper pads. |
 | Tool breaks on Stage 6 `T4` drilling | Wrong tool loaded in slot `T4` (e.g., `0.6 mm` corn bit instead of drill) | Double-check `T4 = 0.9 mm` PCB drill bit, `T3 = 1.0 mm` corn bit (different from coupon!). |
 | `0.6 mm` corn bit snaps in FR4 | Makera Studio's default `0.6 mm` corn preset uses the same aggressive `F500` XY / `F300` plunge / `0.3 mm` stepdown as `1.0 mm` | Do **not** use Makera Studio's default `0.6 mm` corn bit preset. Stage 6 now uses a `0.9 mm` PCB twist drill (`T4`) with pure vertical peck-drilling (`F120`). |
+
+| Shallow `T4` Twist Drill (`Z-1.70 mm`) | Makera Studio `v0.1.4.0` `T3` Trace-Slice Bug |
+|---|---|
+| <img src="photos/12_trial1_stage6_drilled_top_z170_dimples.jpg" alt="Trial 1 top face showing tented FR4 dimples at Z-1.70mm and clean 4-tab outline" width="360" /> | <img src="photos/09_trial1_stage2_studio_t3_bug.jpg" alt="Trial 1 Stage 2 showing unlifted G1 return chords slicing copper traces" width="360" /> |
+| <sub><em>Tented FR4 dimples from conical drill tip (fixed by `Z-2.20 mm`); also shows clean 4-tab outline.</em></sub> | <sub><em>Unlifted `G1` return chords (`MakeraCAM#112`) — avoided by generating `.nc` files via `generate_carvera_cam.mjs`.</em></sub> |

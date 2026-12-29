@@ -8,6 +8,11 @@
 > [!TIP]
 > **Mill the calibration coupon first:** [`calibration-test/`](calibration-test/README.md) (`34 × 23 mm`) verifies V-bit isolation depth and `T2 = 1.00 mm` unplated fits for the XHB (`HC-XHB-3A`) pins, `0.64 mm` square posts, and `1N5819` leads before you commit a full board.
 
+| Finished `B.Cu` | Finished Top | Populated Board 2 |
+|---|---|---|
+| <img src="photos/17_board2_finished_bottom.jpg" alt="Finished Board 2 bottom copper side" width="260" /> | <img src="photos/18_board2_finished_top.jpg" alt="Finished Board 2 top component side" width="260" /> | <img src="photos/19_board2_populated_soldered.jpg" alt="Populated Board 2 before seating U1" width="260" /> |
+| <sub><em>2-pass Stage 5 + Stage 6 drilling</em></sub> | <sub><em>White UV paste silkscreen</em></sub> | <sub><em>Prototype `J3`/`J4` shown prior to `HC-XHB-3A` swap</em></sub> |
+
 - **Circuit, pin map, schematics & pre-power multimeter checks:** [../CIRCUIT_DESIGN.md](../CIRCUIT_DESIGN.md)
 - **Console jumper cables (shared by all v1 builds):** [../README.md §3](../README.md#3-console-jumper-cable-set-shared-by-all-v1-builds)
 - **Bill of Materials:** [BOM.md](BOM.md)
@@ -30,6 +35,7 @@
   - Printable PCB Layout PDF: [`previews/echenon_v1_passive_tap_pcb.pdf`](previews/echenon_v1_passive_tap_pcb.pdf)
   - Mirrored `B.Cu` Sanity-Check SVG: [`previews/echenon_v1_passive_tap_bottom_copper.svg`](previews/echenon_v1_passive_tap_bottom_copper.svg)
   - Top View SVG: [`previews/echenon_v1_passive_tap_top_view.svg`](previews/echenon_v1_passive_tap_top_view.svg)
+  - Bench & Calibration Photos (19-photo archive): [`photos/README.md`](photos/README.md)
 
 ---
 
