@@ -36,7 +36,7 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 | `T3` | `3.175 × 1.0 × 7 mm` Corn Bit | Stage 2 (clearing) & Stage 6 (58 drills, 4 × M2.5 mounting holes, outline) | `Z-0.09 mm` (copper) / `Z-2.00 mm` (cut, `F200–300`) |
 | `T4` | `3.175 × 0.9 mm` PCB Drill Bit | Stage 6 (34 × `0.90 mm` axial holes) | `Z-2.20 mm` (5 pecks, clears drill point + dual mask), `12,000 RPM`, `F120` |
 | `T5` | `3.175 mm` Spring-Loaded Solder Mask Removal (`0.3 mm` tip) | Stage 5 (mask clearing) | `Z-0.20 mm` (spring preload), `6,000 RPM`, `F200–400` |
-| Laser | 5 W `450 nm` Diode Laser Module | Stages 3 & 4 (silkscreen) | `2.5%` (`S0.025`), `80 mm/min`, **3 passes** |
+| Laser | 5 W `450 nm` Diode Laser Module | Stages `3a`/`4a` (white paste) **or** `3b`/`4b` (direct green-mask etch) | `3a`/`4a`: `2.5%`, `F80`, **3 passes** · `3b`/`4b`: `3.5%`, `F100`, **1 pass** (no paste) |
 
 ---
 
@@ -47,8 +47,10 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 | **1** | [`1_v1_TOP_dowels.nc`](cam/1_v1_TOP_dowels.nc) | **Copper DOWN** (top/FR4 up) | **OFF** (Auto-Z only!) | `T1` 2 mm drill | `-8.0 mm` | ~0.6 min |
 | **2** | [`2_v1_BOT_copper.nc`](cam/2_v1_BOT_copper.nc) | **Copper UP** (flip L↔R) | **ON** (`7 × 7`) | `T3` 1 mm → `T2` 0.2 mm V-bit | `-0.09 mm` | ~40 min |
 | *Off-Machine* | *UV Green Mask* | *Both sides* | — | Roller + cellophane + UV lamp | — | *~15–20 min* |
-| **3** | [`3_v1_TOP_silk.nc`](cam/3_v1_TOP_silk.nc) | **Top / Component UP** | **ON** (`5 × 5`) | 5 W Laser | `Z0` focus | **~44 min** |
-| **4** | [`4_v1_BOT_silk.nc`](cam/4_v1_BOT_silk.nc) | **Copper UP** (flip L↔R) | **ON** (`5 × 5`) | 5 W Laser | `Z0` focus | ~3 min |
+| **3a** | [`3a_v1_TOP_silk_paste.nc`](cam/3a_v1_TOP_silk_paste.nc) | **Top / Component UP** | **ON** (`5 × 5`) | 5 W Laser (white paste) | `Z0` focus | **~44 min** |
+| **3b** | [`3b_v1_TOP_silk_etch.nc`](cam/3b_v1_TOP_silk_etch.nc) | **Top / Component UP** | **ON** (`5 × 5`) | 5 W Laser (green-mask blister) | `Z0` focus | **~12 min** |
+| **4a** | [`4a_v1_BOT_silk_paste.nc`](cam/4a_v1_BOT_silk_paste.nc) | **Copper UP** (flip L↔R) | **ON** (`5 × 5`) | 5 W Laser (white paste) | `Z0` focus | ~2.8 min |
+| **4b** | [`4b_v1_BOT_silk_etch.nc`](cam/4b_v1_BOT_silk_etch.nc) | **Copper UP** (flip L↔R) | **ON** (`5 × 5`) | 5 W Laser (green-mask blister) | `Z0` focus | ~0.8 min |
 | **5** | [`5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc) | **Copper UP** | **ON** (`5 × 5`) | `T5` mask removal | `-0.20 mm` | ~13 min |
 | **6** | [`6_v1_BOT_cut.nc`](cam/6_v1_BOT_cut.nc) | **Copper UP** | **ON** (`5 × 5`) | `T4` 0.9 mm drill → `T3` 1.0 mm corn | `T4 -2.20 / T3 -2.00 mm` | ~17 min |
 
@@ -82,23 +84,24 @@ Shop-floor checklist for fabricating the **single-sided `B.Cu` Echenon v1 Passiv
 3. [ ] Cure under the `365 nm` UV lamp until rock hard, then peel off the cellophane.
 4. [ ] Repeat on the **BOTTOM (copper)** side. Do **not** leave wet or tacky mask anywhere — it will smear during lasering.
 
-### Stage 3 — Top Silkscreen (`3_v1_TOP_silk.nc`)
-> *Regenerated from updated `F_Silkscreen.gto` (includes the upward-latch `J1`/`J2` Molex SL outlines, single-centerline strokes, `2.5% @ 80 mm/min × 3` passes, ~44 min).*
+### Stage 3 — Top Silkscreen (Choose `3a` **or** `3b`)
+> *Generated directly from updated `F_Silkscreen.gto` (includes upward-latch `J1`/`J2` Molex SL outlines, single-centerline strokes, `0` unblanked rapids).*
 
-1. [ ] **Put on laser safety goggles.**
+1. [ ] **Put on laser safety goggles.** Keep the enclosure closed with active fume extraction running (laser-ablating cured epoxy resin releases hazardous fumes).
 2. [ ] Mount the board **TOP / COMPONENT side UP** onto the dowel pins (unmirrored — `J1`/`J2` and `J3`/`J4` near the upper edge, Nano outline near bottom-left).
-3. [ ] Load [`3_v1_TOP_silk.nc`](cam/3_v1_TOP_silk.nc).
-4. [ ] Because the board was unmounted for masking, run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0`.
-5. [ ] Spread a **thin, even coat of white UV silkscreen paste** over the top side (`X ∈ [11, 78]`, `Y ∈ [20, 84]`).
-6. [ ] Swap to the **5 W laser module** and run the job (~44 min; `M321` auto-focuses to `Z0`, executes 3 full passes at `S0.025 F80`, and parks with `M322` / `G28`).
-7. [ ] Gently wipe away uncured white paste with IPA and inspect labels (`J1`–`J4`, `SW0`, `RS1`–`RS8`, `D1`, pin-1 markings). **Post-cure for 1–2 min under the `365 nm` UV lamp** so the silkscreen hardens fully before touching double-sided tape when flipped face-down.
+3. [ ] Because the board was unmounted for masking, run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0`.
+4. [ ] **Choose ONE mode:**
+   - **Option A — White UV Paste ([`3a_v1_TOP_silk_paste.nc`](cam/3a_v1_TOP_silk_paste.nc), ~44 min):** Spread a thin, even coat of white UV silkscreen paste (`X ∈ [11, 78]`, `Y ∈ [20, 84]`), run at `S0.025 F80 × 3`, gently wipe uncured paste with IPA, and **post-cure for 1–2 min under the `365 nm` UV lamp** so the silkscreen hardens fully before touching double-sided tape when flipped face-down.
+   - **Option B — Direct Green-Mask Micro-Blister ([`3b_v1_TOP_silk_etch.nc`](cam/3b_v1_TOP_silk_etch.nc), ~12 min):** **No white paste, no IPA wipe.** Run directly on the clean, cured green UV mask at `S0.035 F100 × 1` to lightly frost/micro-blister pale-white text without charring or exposing copper. *(Baseline tuned from [`photos/07_silk_grid_v2_bare_green_mask_ref.jpg`](photos/07_silk_grid_v2_bare_green_mask_ref.jpg) — always test on scrap green mask if you change resin brand.)*
+5. [ ] Inspect labels (`J1`–`J4`, `SW0`, `RS1`–`RS8`, `D1`, pin-1 markings).
 
-### Stage 4 — Bottom Silkscreen (`4_v1_BOT_silk.nc`)
+### Stage 4 — Bottom Silkscreen (Choose `4a` **or** `4b`)
 1. [ ] Flip the board **left-to-right** onto the dowel pins so the **BOTTOM / COPPER side faces UP**.
-2. [ ] Load [`4_v1_BOT_silk.nc`](cam/4_v1_BOT_silk.nc).
-3. [ ] Run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0`.
-4. [ ] Spread a thin coat of white UV paste over the mirrored bottom text region (`X ∈ [99, 127]`, `Y ∈ [35, 37]`).
-5. [ ] Run with the **5 W laser module** (~3 min). Wipe residual paste cleanly with IPA, confirm bottom text reads left-to-right, and **post-cure for 1–2 min under the `365 nm` UV lamp** to harden before Stage 5/6 handling.
+2. [ ] Run a **fresh Auto-Z Probe + `5 × 5` Auto-Leveling** with `T0`.
+3. [ ] **Choose ONE mode:**
+   - **Option A — White UV Paste ([`4a_v1_BOT_silk_paste.nc`](cam/4a_v1_BOT_silk_paste.nc), ~2.8 min):** Spread a thin coat of white UV paste over the mirrored bottom text region (`X ∈ [99, 127]`, `Y ∈ [35, 37]`), run at `S0.025 F80 × 3`, wipe residual paste cleanly with IPA, and **post-cure for 1–2 min under the `365 nm` UV lamp** before Stage 5/6 handling.
+   - **Option B — Direct Green-Mask Micro-Blister ([`4b_v1_BOT_silk_etch.nc`](cam/4b_v1_BOT_silk_etch.nc), ~0.8 min):** **No white paste, no IPA wipe.** Run directly on the clean, cured green UV mask at `S0.035 F100 × 1` with fume extraction running.
+4. [ ] Confirm bottom text reads left-to-right.
 
 ### Stage 5 — Solder Mask Pad Clearing (`5_v1_BOT_mask.nc`)
 > *Generated directly from `B_Mask.gbs` via [`generate_carvera_cam.mjs`](../../generate_carvera_cam.mjs) (concentric inward sweeps covering all 92 pad openings, zero cuts outside mask). Split into its own file so you can inspect and re-run cleanly before drilling.*

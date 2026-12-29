@@ -19,8 +19,10 @@
   - **6 Staged Carvera Air `.nc` Files (`cam/`):**
     - [`cam/1_v1_TOP_dowels.nc`](cam/1_v1_TOP_dowels.nc) — `2 mm` alignment dowel pins (`T1`)
     - [`cam/2_v1_BOT_copper.nc`](cam/2_v1_BOT_copper.nc) — Clipper2 `1 mm` clearing (`T3`) + `0.2 mm 30°` V-bit isolation (`T2`), `Z-0.09 mm` (0 crossings verified)
-    - [`cam/3_v1_TOP_silk.nc`](cam/3_v1_TOP_silk.nc) — Top laser silkscreen (`2.5% @ 80 mm/min × 3`, synced with `2d3a82a`)
-    - [`cam/4_v1_BOT_silk.nc`](cam/4_v1_BOT_silk.nc) — Mirrored bottom laser silkscreen (`2.5% @ 80 mm/min × 3`)
+    - [`cam/3a_v1_TOP_silk_paste.nc`](cam/3a_v1_TOP_silk_paste.nc) — Top laser silkscreen, white UV paste (`2.5% @ 80 mm/min × 3`, ~44 min)
+    - [`cam/3b_v1_TOP_silk_etch.nc`](cam/3b_v1_TOP_silk_etch.nc) — Top laser silkscreen, direct green-mask micro-blister (`3.5% @ 100 mm/min × 1`, no paste, ~12 min)
+    - [`cam/4a_v1_BOT_silk_paste.nc`](cam/4a_v1_BOT_silk_paste.nc) — Mirrored bottom laser silkscreen, white UV paste (`2.5% @ 80 mm/min × 3`, ~2.8 min)
+    - [`cam/4b_v1_BOT_silk_etch.nc`](cam/4b_v1_BOT_silk_etch.nc) — Mirrored bottom laser silkscreen, direct green-mask micro-blister (`3.5% @ 100 mm/min × 1`, no paste, ~0.8 min)
     - [`cam/5_v1_BOT_mask.nc`](cam/5_v1_BOT_mask.nc) — UV solder-mask pad clearing (`T5`, re-runnable independently)
     - [`cam/6_v1_BOT_cut.nc`](cam/6_v1_BOT_cut.nc) — `0.9 mm` PCB drill (`T4`, 34 peck-drills to `Z-2.20 mm`) + `1 mm` corn bit (`T3`, 58 drills, M2.5 mounting holes & tabbed outline to `Z-2.00 mm`)
   - Makera Studio / CAM Projects: [`cam/echenon_v1_passive.mks`](cam/echenon_v1_passive.mks) *(legacy `.mkc` kept for archive)*

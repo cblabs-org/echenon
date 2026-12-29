@@ -100,10 +100,15 @@
       "plungeFeed": 200
     }
   },
-  "laser": {
+  "laserPaste": {
     "power": 0.025,
     "feed": 80,
     "passes": 3
+  },
+  "laserEtch": {
+    "power": 0.035,
+    "feed": 100,
+    "passes": 1
   },
   "boards": {
     "v1-passive-tap": {

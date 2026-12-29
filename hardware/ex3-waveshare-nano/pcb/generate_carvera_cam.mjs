@@ -388,8 +388,8 @@ function buildStage2Copper(cfg, spec, data) {
   };
 }
 
-function buildLaserStage(cfg, spec, { gerberText, transform, side, stageNum, filename, tpName }) {
-  const { power, feed, passes } = cfg.laser;
+function buildLaserStage(cfg, spec, { gerberText, transform, side, stageNum, filename, tpName, laserCfg }) {
+  const { power, feed, passes } = laserCfg;
   const parsed = parseGerber(gerberText);
   const polylines = [];
   for (const s of parsed.strokes) {
@@ -970,48 +970,60 @@ function main() {
     console.log(`\n=== ${bname} -> ${outDir} ===`);
     const data = loadBoardData(spec, cfg.stock);
     const stageMap = {
-      1: () => buildStage1Dowels(cfg, spec),
-      2: () => buildStage2Copper(cfg, spec, data),
-      3: () => data.fSilkText ? buildLaserStage(cfg, spec, { gerberText: data.fSilkText, transform: data.topTx, side: 'top', stageNum: 3, filename: `3_${spec.prefix}_TOP_silk.nc`, tpName: 'STEP3_TOP_Silkscreen' }) : null,
-      4: () => data.bSilkText ? buildLaserStage(cfg, spec, { gerberText: data.bSilkText, transform: data.botTx, side: 'bottom', stageNum: 4, filename: `4_${spec.prefix}_BOT_silk.nc`, tpName: 'STEP4_BOT_Silkscreen' }) : null,
-      5: () => buildStage5Mask(cfg, spec, data),
-      6: () => buildStage6Cut(cfg, spec, data),
+      1: () => [buildStage1Dowels(cfg, spec)],
+      2: () => [buildStage2Copper(cfg, spec, data)],
+      3: () => data.fSilkText
+        ? [
+            buildLaserStage(cfg, spec, { gerberText: data.fSilkText, transform: data.topTx, side: 'top', stageNum: 3, filename: `3a_${spec.prefix}_TOP_silk_paste.nc`, tpName: 'STEP3A_TOP_Silk_Paste', laserCfg: cfg.laserPaste }),
+            buildLaserStage(cfg, spec, { gerberText: data.fSilkText, transform: data.topTx, side: 'top', stageNum: 3, filename: `3b_${spec.prefix}_TOP_silk_etch.nc`, tpName: 'STEP3B_TOP_Silk_Etch', laserCfg: cfg.laserEtch }),
+          ]
+        : [],
+      4: () => data.bSilkText
+        ? [
+            buildLaserStage(cfg, spec, { gerberText: data.bSilkText, transform: data.botTx, side: 'bottom', stageNum: 4, filename: `4a_${spec.prefix}_BOT_silk_paste.nc`, tpName: 'STEP4A_BOT_Silk_Paste', laserCfg: cfg.laserPaste }),
+            buildLaserStage(cfg, spec, { gerberText: data.bSilkText, transform: data.botTx, side: 'bottom', stageNum: 4, filename: `4b_${spec.prefix}_BOT_silk_etch.nc`, tpName: 'STEP4B_BOT_Silk_Etch', laserCfg: cfg.laserEtch }),
+          ]
+        : [],
+      5: () => [buildStage5Mask(cfg, spec, data)],
+      6: () => [buildStage6Cut(cfg, spec, data)],
     };
     const defaultNames = {
-      1: `1_${spec.prefix}_TOP_dowels.nc`,
-      2: `2_${spec.prefix}_BOT_copper.nc`,
-      3: `3_${spec.prefix}_TOP_silk.nc`,
-      4: `4_${spec.prefix}_BOT_silk.nc`,
-      5: `5_${spec.prefix}_BOT_mask.nc`,
-      6: `6_${spec.prefix}_BOT_cut.nc`,
+      1: [`1_${spec.prefix}_TOP_dowels.nc`],
+      2: [`2_${spec.prefix}_BOT_copper.nc`],
+      3: [`3a_${spec.prefix}_TOP_silk_paste.nc`, `3b_${spec.prefix}_TOP_silk_etch.nc`],
+      4: [`4a_${spec.prefix}_BOT_silk_paste.nc`, `4b_${spec.prefix}_BOT_silk_etch.nc`],
+      5: [`5_${spec.prefix}_BOT_mask.nc`],
+      6: [`6_${spec.prefix}_BOT_cut.nc`],
     };
 
     const errs = [];
     for (const s of opts.stages) {
-      let filename = defaultNames[s];
-      let content;
-      let estMin = null;
+      let entries = [];
       if (opts.verifyOnly) {
-        const p = path.join(outDir, filename);
-        if (!fs.existsSync(p)) { errs.push(`missing file ${p}`); continue; }
-        content = fs.readFileSync(p, 'utf8');
+        for (const fn of defaultNames[s]) {
+          const p = path.join(outDir, fn);
+          if (!fs.existsSync(p)) { errs.push(`missing file ${p}`); continue; }
+          entries.push({ filename: fn, content: fs.readFileSync(p, 'utf8'), estMin: null });
+        }
       } else {
-        const res = stageMap[s]();
-        if (!res) { console.log(`  Stage ${s}: skipped (no source layer)`); continue; }
-        filename = res.filename;
-        content = res.content;
-        estMin = (res.meta.seconds / 60).toFixed(1);
-        fs.writeFileSync(path.join(outDir, filename), content, 'utf8');
+        const results = stageMap[s]();
+        if (!results.length) { console.log(`  Stage ${s}: skipped (no source layer)`); continue; }
+        for (const res of results) {
+          fs.writeFileSync(path.join(outDir, res.filename), res.content, 'utf8');
+          entries.push({ filename: res.filename, content: res.content, estMin: (res.meta.seconds / 60).toFixed(1) });
+        }
       }
-      checkCommon(filename, content, errs);
-      const bytes = Buffer.byteLength(content, 'utf8');
-      const lines = content.split(/\r?\n/).length;
-      let detail = '';
-      if (s === 2) detail = JSON.stringify(verifyStage2(filename, content, cfg, data, errs));
-      else if (s === 3 || s === 4) detail = JSON.stringify(verifyLaser(filename, content, errs));
-      else if (s === 5) detail = JSON.stringify(verifyStage5(filename, content, cfg, spec, data, errs));
-      else if (s === 6) detail = JSON.stringify(verifyStage6(filename, content, cfg, spec, data, errs));
-      console.log(`  Stage ${s} ${filename}: ${(bytes / 1024).toFixed(1)} KB, ${lines} lines${estMin ? `, est ${estMin} min` : ''}${detail ? ` | ${detail}` : ''}`);
+      for (const { filename, content, estMin } of entries) {
+        checkCommon(filename, content, errs);
+        const bytes = Buffer.byteLength(content, 'utf8');
+        const lines = content.split(/\r?\n/).length;
+        let detail = '';
+        if (s === 2) detail = JSON.stringify(verifyStage2(filename, content, cfg, data, errs));
+        else if (s === 3 || s === 4) detail = JSON.stringify(verifyLaser(filename, content, errs));
+        else if (s === 5) detail = JSON.stringify(verifyStage5(filename, content, cfg, spec, data, errs));
+        else if (s === 6) detail = JSON.stringify(verifyStage6(filename, content, cfg, spec, data, errs));
+        console.log(`  Stage ${s} ${filename}: ${(bytes / 1024).toFixed(1)} KB, ${lines} lines${estMin ? `, est ${estMin} min` : ''}${detail ? ` | ${detail}` : ''}`);
+      }
     }
 
     if (errs.length) {

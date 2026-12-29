@@ -8,7 +8,7 @@
 ;@MKR|UNIT|value=mm
 ;@MKR|MAXFEEDRATE|value=3000
 ;@MKR|TIME|seconds=2636.0
-;@MKR|TOOLPATH|number=1|tool_number=0|name=STEP3_TOP_Silkscreen
+;@MKR|TOOLPATH|number=1|tool_number=0|name=STEP3A_TOP_Silk_Paste
 ;@MKR|END
 
 G90 G21
