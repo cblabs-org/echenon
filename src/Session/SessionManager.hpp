@@ -19,6 +19,7 @@
  *
  *   ITickable:
  *   - tick():                    Advance auto-start, inactivity, SNTP sync, and 2 Hz sampling
+ *   - getTickName():             Return module name for diagnostics ("SessionManager")
  *
  *   IConfigurable:
  *   - getConfigNamespace():      Return namespace ("echenon_session")
@@ -126,6 +127,8 @@ public:
     // --- ITickable ---
     /** @brief Advance auto-start, inactivity timeout, SNTP wall-clock sync, and 2 Hz sampling. */
     void tick(uint32_t currentMillis) override;
+    /** @brief Return static module name for ITickable diagnostics. */
+    const char* getTickName() const override { return "SessionManager"; }
     /** @brief Return module name identifier. */
     const char* getName() const { return "SessionManager"; }
 

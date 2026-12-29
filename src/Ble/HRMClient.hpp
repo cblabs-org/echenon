@@ -31,6 +31,7 @@
  *
  *   ITickable:
  *   - tick():                           Enforce 10 s stale-heartbeat timeout
+ *   - getTickName():                    Return module name for diagnostics ("HRMClient")
  */
 
 #ifdef WITH_BLE
@@ -83,6 +84,8 @@ public:
 
     /** @brief Enforce 10 s stale-heartbeat timeout and transition to NO_CONTACT on expiry. */
     void tick(uint32_t currentMillis) override;
+    /** @brief Return static module name for ITickable diagnostics. */
+    const char* getTickName() const override { return "HRMClient"; }
 
     /** @brief Attach the framework EventBus for publishing HrSample events. */
     void setEventBus(EventBus* bus) { _bus = bus; }

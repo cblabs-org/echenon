@@ -17,6 +17,7 @@
  *
  *   ITickable:
  *   - tick():                         Publish 60-120 BPM sine-wave HrSample at 1 Hz
+ *   - getTickName():                  Return module name for diagnostics ("HRSynthetic")
  */
 
 #ifdef WITH_HR_SYNTHETIC
@@ -46,6 +47,8 @@ public:
 
     /** @brief Publish a synthetic 60-120 BPM HrSample on HR_TOPIC at 1 Hz. */
     void tick(uint32_t currentMillis) override;
+    /** @brief Return static module name for ITickable diagnostics. */
+    const char* getTickName() const override { return "HRSynthetic"; }
 
 private:
     EventBus* _bus = nullptr;

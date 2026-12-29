@@ -5,6 +5,9 @@
 ### [docseed-00fe5b3e] [`sdkconfig.defaults`](../sdkconfig.defaults) sets `CONFIG_LWIP_MAX_SOCKETS=16` (`#353`), verified present as `#define CONFIG_LWIP_MAX_SOCKETS 16` in all 3 generated `.pio/build/*/config/sdkconfig.h` files.
 `invariant · kind: semantic · anchors: sdkconfig.defaults · source_doc: docs/release-audit-v1.0.0.md · evidence: doc:docs/release-audit-v1.0.0.md`
 
+### [docseed-1ca7a892] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` **`4513fcc640f0007a7a6c27b2b50b678cf4d82af0`** / `v1.0.2-dev.3-1-g4513fcc6`, target commit for **`v1.0.2-beta.1`**, in `PR-28`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`)...
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
+
 ### [docseed-1dea07ff] Inspected via `xtensa-esp32s3-elf-size -A` and `xtensa-esp32s3-elf-objdump -t` on `.pio/build/ex3-waveshare-nano/firmware.elf` (`v0.3.0-dev.51`): the largest `.dram0` symbol is `g_cnxMgr` at `3,880 B` (`1.18%` of 320 KB internal DRAM), well below the 10% (`~32.7 KB`) advisory threshold; `mcpServer` (`_ZL9mcpServer`) occupies `104 B` in `.dram0.data`.
 `invariant · kind: semantic · anchors: .pio/build/ex3-waveshare-nano/firmware.elf · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
 
@@ -16,6 +19,9 @@
 
 ### [docseed-46e81ac4] [`sdkconfig.defaults:245-254`](../sdkconfig.defaults#L245-L254) and [`CMakeLists.txt:3-49`](../CMakeLists.txt#L3-L49) incorporate `WO-09.12` alignment with `cblabs-org/esp32-app-foundation#320`:
 `invariant · kind: semantic · anchors: sdkconfig.defaults:245-254, CMakeLists.txt:3-49, sdkconfig.defaults, CMakeLists.txt · source_doc: docs/release-audit-v0.3.0-beta.1.md · evidence: doc:docs/release-audit-v0.3.0-beta.1.md`
+
+### [docseed-4e28160b] OTA (`WITH_OTA`) is enabled in `platformio.ini` (closing the remaining `WITH_OTA` half of `PR-04a` via `PR-23`, updated to `cblabs-org/esp32-app-foundation` **`v1.0.1-beta.11`** `d003d8d814` in `PR-24`). Production firmware ships with daily `03:00` signed HTTPS Pull-OTA (`autoCheck = true`, `checkOnBoot = false`) gated by the zero-heap active-ride deferral veto (`#226`), Dedicated OTA Maintenan...
+`invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`
 
 ### [docseed-5c1d6641] **Power:** VIN **or** USB, never both (below). **Manual OTA** for routine updates (§8.5, PR-04a; for **`v0.3.0-beta.1`**, `WITH_OTA` is intentionally disabled in `platformio.ini` and beta updates are performed over **USB-C** with the mechanical `SW0` `VIN`/`USB-C` interlock set to USB). UART0 pads left free.
 `invariant · kind: semantic · anchors: platformio.ini · source_doc: SPEC.md · evidence: doc:SPEC.md`

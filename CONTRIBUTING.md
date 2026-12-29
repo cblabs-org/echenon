@@ -39,7 +39,7 @@ When opening a GitHub Issue for a firmware build or ride test, please include:
 
 ### Cloning the Repository
 
-Echenon depends on the public [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) submodule under `framework/` (pinned to `v1.0.1-beta.11` / `d003d8d814`). Clone with submodules enabled:
+Echenon depends on the public [ESP32 App Foundation](https://github.com/cblabs-org/esp32-app-foundation) submodule under `framework/`. Clone with submodules enabled:
 
 ```bash
 git clone --recurse-submodules https://github.com/cblabs-org/echenon.git
@@ -50,7 +50,7 @@ cd echenon
 
 | Task | Command | Description |
 |---|---|---|
-| **Host Native Unit Tests** | `pio test -e native --verbose` | Runs the GoogleTest suite (`test/test_native/`, `281` tests) on your host machine without hardware |
+| **Host Native Unit Tests** | `pio test -e native --verbose` | Runs the GoogleTest suite (`test/test_native/`) on your host machine without hardware |
 | **Production v1 Build** | `pio run -e ex3-waveshare-nano` | Standard v1 production firmware (BLE FTMS + HR Relay with offline `PreconditionRole::Operational`, Session Recording, Strava/Intervals/Wahoo Upload, MCP tools, signed `WITH_OTA`) |
 | **Diagnostic Logger Build** | `pio run -e ex3-waveshare-nano-diag` | Adds `WITH_SIGNAL_LOGGER` (8-channel ADC1 DMA capture) and `WITH_HR_SYNTHETIC` |
 | **Calibration Rig Build** | `pio run -e ex3-waveshare-nano-rig` | Adds `WITH_CALIBRATION_RIG` (`echenon_rig_status` & `echenon_rig_command` MCP tools) |
@@ -93,7 +93,7 @@ Echenon/
 │   └── Upload/                      UploadQueue, UploadRoutes, Strava/Intervals/Wahoo uploaders
 ├── web/                             Portal & /ride UI sources (compiled to gzip PROGMEM by portalBuilder.py)
 ├── test/
-│   └── test_native/                 Host-side GoogleTest unit test suites (281 tests)
+│   └── test_native/                 Host-side GoogleTest unit test suites
 ├── SPEC.md                          Canonical system & firmware specification
 └── platformio.ini                   PlatformIO build matrix
 ```

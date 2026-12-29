@@ -27,6 +27,7 @@
  *
  *   ITickable:
  *   - tick():                         Encode and notify Indoor Bike Data at 2 Hz
+ *   - getTickName():                  Return module name for diagnostics ("FTMSServer")
  *
  *   IBLEServiceProvider (WITH_BLE):
  *   - getProviderId():                Return unique provider ID ("ftms")
@@ -83,6 +84,8 @@ public:
     // --- ITickable ---
     /** @brief Notify connected BLE centrals with latest Indoor Bike Data at 2 Hz. */
     void tick(uint32_t currentMillis) override;
+    /** @brief Return static module name for ITickable diagnostics. */
+    const char* getTickName() const override { return "FTMSServer"; }
     /** @brief Return module name identifier. */
     const char* getName() const { return "FTMSServer"; }
 

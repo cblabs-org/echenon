@@ -24,6 +24,7 @@
  *
  *   ITickable:
  *   - tick():                                   Advance sensors, compute power, detect runaway, fan out telemetry
+ *   - getTickName():                            Return module name for diagnostics ("BikeSensorModule")
  */
 
 #include "AppFoundation.h"
@@ -77,6 +78,8 @@ public:
     // --- ITickable ---
     /** @brief Advance sensors, compute power/levels, check runaway, and push telemetry to peers. */
     void tick(uint32_t currentMillis) override;
+    /** @brief Return static module name for ITickable diagnostics. */
+    const char* getTickName() const override { return "BikeSensorModule"; }
 
     // --- Dependency Injection (non-owning) ---
     /** @brief Inject the CalibrationWizard used for fitted potentiometer-to-level mapping. */
