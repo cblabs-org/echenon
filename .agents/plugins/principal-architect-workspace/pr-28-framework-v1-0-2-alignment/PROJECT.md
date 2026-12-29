@@ -31,7 +31,7 @@ charter:
   charter_hash: 8e31499daa695bff398a1caee9ce452c5a806f1dcc85639f68c22ccfc17df0c9
 status: STAGED_FOR_AUDIT
 approved_at: '2026-12-24T12:16:17.336348Z'
-github_pr: null
+github_pr: 13
 work_orders:
 - id: WO-28.1
   slug: wo1-framework-pin-and-deps
